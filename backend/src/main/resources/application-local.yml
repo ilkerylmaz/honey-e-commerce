@@ -1,0 +1,16 @@
+# Developer machine: Docker Postgres and Mailpit (docker-compose.yml at the repo root).
+spring:
+  config:
+    # Repo-root .env, relative to backend/.
+    import: optional:file:../.env[.properties]
+  # Throwaway credentials of the compose database. Deliberately not DB_*: those point at Supabase.
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/kovan
+    username: kovan
+    password: kovan
+
+management:
+  endpoints:
+    web:
+      cors:
+        allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}

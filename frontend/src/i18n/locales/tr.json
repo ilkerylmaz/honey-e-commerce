@@ -1,0 +1,62 @@
+{
+  "app": {
+    "name": "Kovan"
+  },
+  "common": {
+    "loading": "Yükleniyor…",
+    "retry": "Tekrar dene",
+    "skipToContent": "İçeriğe geç"
+  },
+  "nav": {
+    "main": "Ana menü",
+    "account": "Hesabım",
+    "accountMenu": "Hesap menüsü",
+    "admin": "Yönetim",
+    "adminMenu": "Yönetim menüsü",
+    "home": "Ana sayfa",
+    "login": "Giriş yap",
+    "status": "Sistem durumu",
+    "store": "Mağazaya dön"
+  },
+  "pages": {
+    "home": {
+      "title": "Ana sayfa"
+    },
+    "login": {
+      "title": "Giriş yap"
+    },
+    "account": {
+      "title": "Hesabım"
+    },
+    "admin": {
+      "title": "Yönetim paneli"
+    },
+    "placeholder": "Bu sayfa henüz hazır değil.",
+    "notFound": {
+      "title": "Sayfa bulunamadı",
+      "description": "Aradığınız sayfa yok veya taşınmış."
+    },
+    "error": {
+      "title": "Bir şeyler ters gitti",
+      "description": "Sayfa yüklenemedi. Sayfayı yenileyip tekrar deneyin."
+    }
+  },
+  "health": {
+    "title": "Sistem durumu",
+    "service": "Sunucu",
+    "loading": "Sunucu durumu kontrol ediliyor…",
+    "up": "Sunucu çalışıyor (UP).",
+    "down": "Sunucu yanıt veriyor ama sağlıklı değil.",
+    "unreachable": "Sunucuya ulaşılamıyor."
+  },
+  "errors": {
+    "VALIDATION_FAILED": "Girdiğiniz bilgileri kontrol edin.",
+    "RESOURCE_NOT_FOUND": "Aradığınız kayıt bulunamadı.",
+    "INTERNAL_ERROR": "Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.",
+    "REQUEST_NOT_SUPPORTED": "Bu istek desteklenmiyor.",
+    "AUTH_INVALID_CREDENTIALS": "E-posta veya şifre hatalı.",
+    "CART_ITEM_OUT_OF_STOCK": "Sepetinizdeki bir ürün için yeterli stok yok.",
+    "ORDER_INVALID_TRANSITION": "Sipariş bu duruma geçirilemez.",
+    "UNKNOWN": "İşlem tamamlanamadı. Lütfen tekrar deneyin."
+  }
+}

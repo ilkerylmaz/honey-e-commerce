@@ -1,0 +1,6 @@
+# Automated tests.
+management:
+  endpoints:
+    web:
+      cors:
+        allowed-origins: http://localhost:5173

@@ -1,0 +1,53 @@
+# API konvansiyonları
+
+## Yollar
+- Temel yol `/api/v1`. Kaynak adları İngilizce ve çoğul: `/products`, `/orders`.
+- Admin uçları `/api/v1/admin/...` altındadır.
+- Yetki izin bazlıdır: `@PreAuthorize("hasAuthority('catalog:write')")`.
+- Başka kullanıcının kaynağı istendiğinde `403` değil **`404`** döner.
+
+## İstek ve yanıt
+- DTO'lar Java `record`. Entity'ler API'den dönmez.
+- Tarihler ISO-8601, UTC. Gösterim `Europe/Istanbul`.
+- Para JSON'da string: `"349.90"`.
+- Sayfalama: `?page=0&size=20&sort=price,asc`
+
+```json
+{ "content": [], "page": { "number": 0, "size": 20, "totalElements": 0, "totalPages": 0 } }
+```
+
+## Idempotency
+`POST /checkout` ve `POST /orders/{id}/payments` için `Idempotency-Key` başlığı zorunlu.
+- Aynı anahtar + aynı gövde: önceki yanıt aynen döner.
+- Aynı anahtar + farklı gövde: `422`.
+
+## Hatalar
+RFC 9457 `ProblemDetail` (`application/problem+json`) ve makine tarafından okunabilir `code`. Backend kullanıcıya gösterilecek Türkçe cümle döndürmez; frontend mesajı `code` üzerinden kendi i18n dosyasından üretir.
+
+```json
+{
+  "type": "about:blank",
+  "title": "Bad Request",
+  "status": 400,
+  "instance": "/api/v1/auth/register",
+  "code": "VALIDATION_FAILED",
+  "errors": [{ "field": "email", "code": "Email" }]
+}
+```
+
+`errors` yalnızca validasyon hatalarında bulunur.
+
+## Hata kodları
+Biçim: `ALAN_DURUM`. Yeni bir kod eklendiğinde bu tabloya ve `tr.json`'a yazılır.
+
+| Kod | HTTP | Anlam |
+|---|---|---|
+| `VALIDATION_FAILED` | 400 | Girdi doğrulanamadı |
+| `RESOURCE_NOT_FOUND` | 404 | Kaynak yok veya erişilemez |
+| `INTERNAL_ERROR` | 500 | Beklenmeyen hata (ayrıntı sızdırılmaz) |
+| `REQUEST_NOT_SUPPORTED` | 4xx | İstek biçimi desteklenmiyor (yöntem 405, içerik tipi 415, kabul edilmeyen yanıt tipi 406 vb.) |
+| `AUTH_INVALID_CREDENTIALS` | 401 | E-posta veya şifre hatalı |
+| `CART_ITEM_OUT_OF_STOCK` | 409 | Stok yetersiz |
+| `ORDER_INVALID_TRANSITION` | 409 | Geçersiz durum geçişi |
+
+Sepet önizleme **uyarı** kodları (hata değildir): `PRICE_CHANGED`, `OUT_OF_STOCK`, `QUANTITY_REDUCED`, `UNAVAILABLE`.

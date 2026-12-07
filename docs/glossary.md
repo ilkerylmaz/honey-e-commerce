@@ -1,0 +1,69 @@
+# Domain sözlüğü
+
+Kodda **İngilizce** sütundaki ad kullanılır (bkz. [ADR-0009](adr/0009-dil-konvansiyonu.md)). Yeni bir domain terimi çıktığında önce buraya eklenir.
+
+## Ürün ve katalog
+| Türkçe | Kodda | Açıklama |
+|---|---|---|
+| Ürün | `Product` | Satılan şeyin tanımı (ör. kestane balı) |
+| Varyant | `ProductVariant` | Satın alınabilir birim: ağırlık + ambalaj. Fiyat ve stok buradadır |
+| Stok kodu | `sku` | Varyantın benzersiz kodu |
+| Kategori | `Category` | |
+| Bal / Polen / Propolis | `HONEY` / `POLLEN` / `PROPOLIS` | `ProductType` değerleri |
+| Arı sütü / Balmumu | `ROYAL_JELLY` / `BEESWAX` | |
+| Petek bal | comb honey | |
+| Menşe bölgesi | `originRegion` | |
+| Hasat yılı | `harvestYear` | |
+| Analiz raporu | `analysisReport` | İsteğe bağlı PDF |
+| Kullanım uyarıları | `usageWarnings` | ör. 1 yaş altına bal verilmez |
+| Saklama koşulları | `storageInfo` | |
+| Ambalaj | `packaging` | Cam, teneke |
+| Düşük stok eşiği | `lowStockThreshold` | |
+
+## Sepet ve sipariş
+| Türkçe | Kodda | Açıklama |
+|---|---|---|
+| Sepet | `Cart` | |
+| Sepet kalemi | `CartItem` | |
+| Misafir sepeti | guest cart | Yalnızca tarayıcıda |
+| Favori | `Favorite` | |
+| Ödeme adımı (satın alma) | `checkout` | |
+| Sipariş | `Order` | |
+| Sipariş numarası | `orderNumber` | `KV-2026-000123` |
+| Stok rezervasyonu | stock reservation | `reservedUntil` |
+| Kargo ücreti | `shippingFee` | |
+| Ücretsiz kargo eşiği | `freeShippingThreshold` | |
+| Ara toplam / Genel toplam | `subtotal` / `grandTotal` | |
+| KDV | `tax` (`taxRate`, `taxTotal`) | Fiyata dahildir |
+
+## Sipariş durumları
+| Türkçe | `OrderStatus` |
+|---|---|
+| Ödeme bekliyor | `PENDING_PAYMENT` |
+| Ödendi | `PAID` |
+| Hazırlanıyor | `PREPARING` |
+| Kargoya verildi | `SHIPPED` |
+| Teslim edildi | `DELIVERED` |
+| Süresi doldu | `EXPIRED` |
+| İptal edildi | `CANCELLED` |
+| İade edildi | `REFUNDED` |
+
+## Ödeme
+| Türkçe | Kodda | Açıklama |
+|---|---|---|
+| Ödeme | `Payment` | Siparişe ait tek bir deneme |
+| İptal | `cancel` | Aynı gün |
+| İade | `refund` | Sonraki günler |
+| 3D Secure doğrulaması | `threeDs` | |
+
+## Kimlik ve hukuk
+| Türkçe | Kodda | Açıklama |
+|---|---|---|
+| Üye / Müşteri | `User` / rol `CUSTOMER` | |
+| Rol / İzin | `Role` / `Permission` | İzin kodu: `catalog:write` |
+| Adres | `Address` | |
+| Ön bilgilendirme formu | `PRE_INFO_FORM` | |
+| Mesafeli satış sözleşmesi | `DISTANCE_SALES` | |
+| KVKK aydınlatma metni | privacy notice | |
+| Cayma hakkı | right of withdrawal | |
+| Denetim kaydı | `AuditLog` | |
