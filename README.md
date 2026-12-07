@@ -25,7 +25,7 @@ scripts/    Yardımcı scriptler (Claude Code hook'ları dahil)
 
 ## Lokal geliştirme
 
-Gereksinimler: Java 25, Node.js 22+, Docker.
+Gereksinimler: Java 25, Node.js (22.22.2+, 24.15+ veya 26+), Docker.
 
 ```bash
 cp .env.example .env               # değerleri doldur
