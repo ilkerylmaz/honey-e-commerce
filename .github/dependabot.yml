@@ -23,6 +23,9 @@ updates:
       # typescript-eslint does not support newer TypeScript lines yet.
       - dependency-name: typescript
         update-types: [version-update:semver-major, version-update:semver-minor]
+      # Must match the Node major used in CI.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /
