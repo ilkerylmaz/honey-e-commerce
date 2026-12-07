@@ -1,0 +1,16 @@
+# Supabase dev project through the Supavisor session pooler (port 5432).
+# Never use the transaction pooler (6543): it does not support prepared statements.
+spring:
+  datasource:
+    # jdbc:postgresql://<pooler-host>:5432/postgres?sslmode=require
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+
+management:
+  endpoints:
+    web:
+      cors:
+        allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}

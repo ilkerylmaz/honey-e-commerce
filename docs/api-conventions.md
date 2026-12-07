@@ -45,6 +45,7 @@ Biçim: `ALAN_DURUM`. Yeni bir kod eklendiğinde bu tabloya ve `tr.json`'a yazı
 | `VALIDATION_FAILED` | 400 | Girdi doğrulanamadı |
 | `RESOURCE_NOT_FOUND` | 404 | Kaynak yok veya erişilemez |
 | `INTERNAL_ERROR` | 500 | Beklenmeyen hata (ayrıntı sızdırılmaz) |
+| `REQUEST_NOT_SUPPORTED` | 4xx | İstek biçimi desteklenmiyor (yöntem 405, içerik tipi 415, kabul edilmeyen yanıt tipi 406 vb.) |
 | `AUTH_INVALID_CREDENTIALS` | 401 | E-posta veya şifre hatalı |
 | `CART_ITEM_OUT_OF_STOCK` | 409 | Stok yetersiz |
 | `ORDER_INVALID_TRANSITION` | 409 | Geçersiz durum geçişi |
