@@ -22,7 +22,7 @@ docs/api-conventions.md, docs/glossary.md, and the relevant sections of docs/PLA
   Never edit a migration that is already on `main`.
 - Never read `.env` files. Use `.env.example` to learn which variables exist.
 - Never delete tests or add `@Disabled` to make a build pass. If a test is wrong, report why.
-- If a skill named new-endpoint or new-migration exists, follow its checklist.
+- Follow the new-endpoint, new-migration and regen-api skill checklists in .claude/skills/.
 - Write integration tests (Testcontainers) for every endpoint: success, 401, 403, validation error, business-rule error.
 
 ## Finishing

@@ -34,7 +34,7 @@ cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 cd frontend && npm ci && npm run dev
 ```
 
-> Bu bölüm Faz 0 iskeleti tamamlandıkça güncellenecek.
+Sağlık sayfası: http://localhost:5173/durum · Claude Code kuralları: [CLAUDE.md](CLAUDE.md)
 
 ## Dokümanlar
 
