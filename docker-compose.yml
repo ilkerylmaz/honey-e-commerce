@@ -1,0 +1,30 @@
+# Local development only. The credentials below are throwaway and the ports are bound to the loopback interface.
+name: kovan
+
+services:
+  postgres:
+    # Same major as Supabase. Keep the tag in sync with IntegrationTest.
+    image: postgres:17.12-alpine3.24
+    environment:
+      POSTGRES_DB: kovan
+      POSTGRES_USER: kovan
+      POSTGRES_PASSWORD: kovan
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # -h forces TCP, so the temporary server of the first initialization does not count as ready.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "kovan", "-d", "kovan"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "127.0.0.1:1025:1025" # SMTP
+      - "127.0.0.1:8025:8025" # web UI
+
+volumes:
+  postgres-data:

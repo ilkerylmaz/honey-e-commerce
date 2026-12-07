@@ -1,6 +1,17 @@
 spring:
   application:
     name: kovan-shop
+  # Flyway owns the schema (ADR-0002); Hibernate only checks that the mappings match it.
+  flyway:
+    default-schema: shop
+    schemas: shop
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: shop
 
 server:
   shutdown: graceful

@@ -1,6 +1,9 @@
 # Supabase dev project through the Supavisor session pooler (port 5432).
 # Never use the transaction pooler (6543): it does not support prepared statements.
 spring:
+  config:
+    # Repo-root .env, relative to backend/.
+    import: optional:file:../.env[.properties]
   datasource:
     # jdbc:postgresql://<pooler-host>:5432/postgres?sslmode=require
     url: ${DB_URL}
