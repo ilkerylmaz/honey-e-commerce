@@ -1,0 +1,39 @@
+package com.kovan.shop.common.api.security;
+
+import static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+
+import java.util.stream.Stream;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
+
+/**
+ * Request matchers shared by the authorization rules, the X-Requested-With filter, the bearer token resolver and the
+ * error responder. They match the parsed, decoded path the way Spring MVC routes it, so an encoded path such as
+ * {@code /api/v1/%61uth/refresh} cannot slip past one check while reaching the controller.
+ */
+final class SecurityPaths {
+
+    /** Cookie-authenticated endpoints live here; the refresh cookie's Path. */
+    static final String AUTH = "/api/v1/auth";
+
+    static final RequestMatcher API = pathPattern("/api/**");
+    static final RequestMatcher API_V1 = pathPattern("/api/v1/**");
+    static final RequestMatcher ADMIN = pathPattern("/api/v1/admin/**");
+    static final RequestMatcher AUTH_POST = pathPattern(HttpMethod.POST, AUTH + "/**");
+
+    /** Public auth endpoints. They also ignore any Authorization header, so a stale access token cannot block them. */
+    static final RequestMatcher PUBLIC_AUTH = new OrRequestMatcher(Stream.of("register", "login", "refresh", "logout")
+            .map(name -> (RequestMatcher) pathPattern(HttpMethod.POST, AUTH + "/" + name))
+            .toList());
+
+    static final RequestMatcher HEALTH = pathPattern(HttpMethod.GET, "/actuator/health");
+    static final RequestMatcher LOCATIONS = pathPattern(HttpMethod.GET, "/api/v1/locations/**");
+    static final RequestMatcher API_DOCS = new OrRequestMatcher(
+            pathPattern(HttpMethod.GET, "/v3/api-docs"),
+            pathPattern(HttpMethod.GET, "/v3/api-docs/**"),
+            pathPattern(HttpMethod.GET, "/swagger-ui/**"),
+            pathPattern(HttpMethod.GET, "/swagger-ui.html"));
+
+    private SecurityPaths() {}
+}

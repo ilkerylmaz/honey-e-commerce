@@ -34,3 +34,25 @@ management:
     health:
       access: read-only
       show-details: never
+
+app:
+  # Frontend origins that may call /api/v1/** (comma separated). Empty means no cross-origin access.
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+  # Access tokens (ADR-0003, spec §5). Keys are PEM: PKCS#8 private key, X.509 public key.
+  jwt:
+    private-key: ${JWT_PRIVATE_KEY:}
+    public-key: ${JWT_PUBLIC_KEY:}
+    issuer: kovan-shop
+    access-token-ttl: 15m
+    # Only local and test may run without keys (an ephemeral pair is generated). dev and prod fail to start.
+    allow-ephemeral-keys: false
+  identity:
+    refresh-token-ttl: 30d
+    # A session ends this long after login, however often its refresh token is rotated (spec §5).
+    session-max-age: 90d
+    # Versions of the legal documents accepted at registration, stored with each consent.
+    legal:
+      membership-agreement-version: ${LEGAL_MEMBERSHIP_AGREEMENT_VERSION:1.0}
+      privacy-notice-version: ${LEGAL_PRIVACY_NOTICE_VERSION:1.0}
+      commercial-message-version: ${LEGAL_COMMERCIAL_MESSAGE_VERSION:1.0}

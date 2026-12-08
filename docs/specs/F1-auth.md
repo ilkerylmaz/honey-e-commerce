@@ -65,6 +65,7 @@ ADR-0003 geçerli. Ek ayrıntılar:
 - Refresh cookie adı `refresh_token`. `httpOnly; Secure; SameSite=Strict; Path=/api/v1/auth; Max-Age=30 gün`.
 - `/api/v1/auth/**` altındaki tüm `POST` istekleri `X-Requested-With: XMLHttpRequest` başlığı ister. Yoksa `403 AUTH_CSRF_CHECK_FAILED`.
 - Refresh token rotasyonu: Geçerli token gelirse yenisi üretilir, eskisi `revoked_at` ve `replaced_by_id` ile kapatılır. İptal edilmiş bir token gelirse aynı ailedeki tüm token'lar iptal edilir.
+- Oturum üst sınırı: Bir oturum (aile), kaç kez yenilenirse yenilensin girişten en fazla 90 gün yaşar (`app.identity.session-max-age`). Yeni token'ın ve cookie'nin ömrü `min(şimdi + 30 gün, giriş + 90 gün)`. Süre dolunca refresh `401 AUTH_REFRESH_INVALID` döner, aile iptal edilir, cookie silinir.
 - **Birden fazla sekme:** Frontend refresh'i Web Locks API (`navigator.locks`) ile sekmeler arasında sıraya koyar. Aynı anda iki sekmenin aynı token'la refresh yapıp yeniden kullanım tespitini tetiklemesi böylece önlenir.
 - **Deploy notu:** `SameSite=Strict` cookie'nin çalışması için frontend ve API aynı site altında olmalı (örneğin `shop.com` ve `api.shop.com`). Deploy kararında dikkate alınır.
 

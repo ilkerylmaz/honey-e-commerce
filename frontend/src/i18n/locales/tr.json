@@ -55,6 +55,11 @@
     "INTERNAL_ERROR": "Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.",
     "REQUEST_NOT_SUPPORTED": "Bu istek desteklenmiyor.",
     "AUTH_INVALID_CREDENTIALS": "E-posta veya şifre hatalı.",
+    "AUTH_UNAUTHENTICATED": "Oturumunuz sona erdi. Lütfen tekrar giriş yapın.",
+    "AUTH_REFRESH_INVALID": "Oturumunuz sona erdi. Lütfen tekrar giriş yapın.",
+    "AUTH_ACCESS_DENIED": "Bu işlem için yetkiniz yok.",
+    "AUTH_ACCOUNT_DISABLED": "Hesabınız kullanıma kapatılmış.",
+    "AUTH_CSRF_CHECK_FAILED": "İstek güvenlik kontrolünden geçemedi. Sayfayı yenileyip tekrar deneyin.",
     "CART_ITEM_OUT_OF_STOCK": "Sepetinizdeki bir ürün için yeterli stok yok.",
     "ORDER_INVALID_TRANSITION": "Sipariş bu duruma geçirilemez.",
     "UNKNOWN": "İşlem tamamlanamadı. Lütfen tekrar deneyin."

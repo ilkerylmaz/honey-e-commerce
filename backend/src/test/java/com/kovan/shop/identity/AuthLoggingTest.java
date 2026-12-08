@@ -1,0 +1,89 @@
+package com.kovan.shop.identity;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.logging.LogLevel;
+import org.springframework.boot.logging.LoggerConfiguration;
+import org.springframework.boot.logging.LoggingSystem;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.http.HttpHeaders;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+
+/**
+ * Acceptance criterion 32: the auth flows leave no password, token or e-mail address in the logs. Debug logging of the
+ * application, Spring MVC and Spring Security is switched on for this test only (and restored afterwards), so that
+ * request and response bodies would show up if they leaked.
+ */
+@ExtendWith(OutputCaptureExtension.class)
+class AuthLoggingTest extends AuthApiTest {
+
+    private static final List<String> DEBUG_LOGGERS =
+            List.of("com.kovan.shop", "org.springframework.web", "org.springframework.security");
+
+    private final LoggingSystem logging = LoggingSystem.get(getClass().getClassLoader());
+    private final Map<String, LogLevel> originalLevels = new LinkedHashMap<>();
+
+    /** After the context has started: Spring Boot's logging initialisation would otherwise reset the levels. */
+    @BeforeEach
+    void enableDebugLogging() {
+        for (String logger : DEBUG_LOGGERS) {
+            LoggerConfiguration configuration = logging.getLoggerConfiguration(logger);
+            originalLevels.put(logger, configuration == null ? null : configuration.getConfiguredLevel());
+            logging.setLogLevel(logger, LogLevel.DEBUG);
+        }
+    }
+
+    @AfterEach
+    void restoreLogLevels() {
+        originalLevels.forEach(logging::setLogLevel);
+    }
+
+    @Test
+    void secretsDoNotReachTheLogs(CapturedOutput output) {
+        String email = uniqueEmail();
+        String otherEmail = uniqueEmail();
+        List<String> secrets = new ArrayList<>(List.of(PASSWORD, "Wrong-Password-123", email, otherEmail));
+
+        register(email, PASSWORD);
+        register(email, PASSWORD);
+        login(email, "Wrong-Password-123");
+        login(otherEmail, "Wrong-Password-123");
+        MvcTestResult first = login(email, PASSWORD);
+        secrets.add(accessToken(first));
+        secrets.add(refreshCookieValue(first));
+        MvcTestResult second = postWithCookie("/refresh", refreshCookieValue(first));
+        secrets.add(accessToken(second));
+        secrets.add(refreshCookieValue(second));
+        postWithCookie("/refresh", refreshCookieValue(first)); // reuse
+        MvcTestResult third = login(email, PASSWORD);
+        secrets.add(accessToken(third));
+        secrets.add(refreshCookieValue(third));
+        postWithCookie("/logout", refreshCookieValue(third));
+        MvcTestResult fourth = login(email, PASSWORD);
+        secrets.add(accessToken(fourth));
+        secrets.add(refreshCookieValue(fourth));
+        MvcTestResult logoutAll = mvc.post()
+                .uri(AUTH + "/logout-all")
+                .header(X_REQUESTED_WITH, "XMLHttpRequest")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken(fourth))
+                .exchange();
+        assertThat(logoutAll).hasStatus(204);
+
+        assertThat(output.getAll())
+                .contains("Login succeeded")
+                .contains("Revoked refresh token reused")
+                .contains("Logout everywhere")
+                // Proves that debug logging was really on.
+                .contains("DEBUG");
+        secrets.forEach(secret -> assertThat(output.getAll()).doesNotContain(secret));
+    }
+}

@@ -28,6 +28,10 @@ public class RefreshToken {
     @Column(name = "family_id", nullable = false, updatable = false)
     private UUID familyId;
 
+    /** Login time of the session; copied to every token of the family. Caps the session's total lifetime. */
+    @Column(name = "session_started_at", nullable = false, updatable = false)
+    private Instant sessionStartedAt;
+
     @Column(name = "expires_at", nullable = false, updatable = false)
     private Instant expiresAt;
 
@@ -55,6 +59,7 @@ public class RefreshToken {
             UUID userId,
             String tokenHash,
             UUID familyId,
+            Instant sessionStartedAt,
             Instant expiresAt,
             String createdIp,
             String userAgent,
@@ -62,10 +67,30 @@ public class RefreshToken {
         this.userId = Objects.requireNonNull(userId);
         this.tokenHash = Objects.requireNonNull(tokenHash);
         this.familyId = Objects.requireNonNull(familyId);
+        this.sessionStartedAt = Objects.requireNonNull(sessionStartedAt);
         this.expiresAt = Objects.requireNonNull(expiresAt);
         this.createdIp = createdIp;
         this.userAgent = userAgent;
         this.createdAt = Objects.requireNonNull(now);
+    }
+
+    /** Revoked tokens are never valid again; presenting one means it was stolen or replayed. */
+    public boolean isRevoked() {
+        return revokedAt != null;
+    }
+
+    public boolean isExpired(Instant now) {
+        return !now.isBefore(expiresAt);
+    }
+
+    /** Closes this token after a successful rotation; {@code successor} carries the session on. */
+    public void rotate(RefreshToken successor, Instant now) {
+        if (isRevoked()) {
+            throw new IllegalStateException("A revoked refresh token cannot be rotated");
+        }
+        this.revokedAt = Objects.requireNonNull(now);
+        this.replacedById = Objects.requireNonNull(successor.getId(), "successor must be persisted first");
+        this.lastUsedAt = now;
     }
 
     public UUID getId() {
@@ -82,6 +107,10 @@ public class RefreshToken {
 
     public UUID getFamilyId() {
         return familyId;
+    }
+
+    public Instant getSessionStartedAt() {
+        return sessionStartedAt;
     }
 
     public Instant getExpiresAt() {
