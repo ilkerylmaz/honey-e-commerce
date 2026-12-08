@@ -69,9 +69,7 @@ class PasswordResetTest extends AuthApiTest {
         assertProblem(postWithCookie("/refresh", second.refreshToken()), 401, "AUTH_REFRESH_INVALID");
         assertProblem(login(email, PASSWORD), 401, "AUTH_INVALID_CREDENTIALS");
         assertThat(login(email, NEW_PASSWORD)).hasStatusOk();
-        // The owner proved the address; the lockout is lifted.
-        assertThat(userStatus(userId)).isEqualTo("ACTIVE");
-        assertThat(emailVerified(userId)).isTrue();
+        // The lockout is lifted.
         assertThat(jdbc.sql("SELECT failed_login_count = 0 AND locked_until IS NULL FROM shop.users WHERE id = :id")
                         .param("id", userId)
                         .query(Boolean.class)
@@ -79,9 +77,46 @@ class PasswordResetTest extends AuthApiTest {
                 .isTrue();
         RecordedMail changed = lastMailTo(email, CHANGED_SUBJECT);
         assertThat(changed.subject()).isEqualTo(CHANGED_SUBJECT);
-        assertThat(changed.text()).startsWith("Merhaba Ayşe,").doesNotContain("token=");
+        assertThat(changed.text()).doesNotContain("token=");
         // Single use.
         assertProblem(resetPassword(token, "Başka-Bir-Şifre-99"), 400, "AUTH_TOKEN_INVALID");
+    }
+
+    /**
+     * A reset does not verify the address: a pending account stays pending, and the "password changed" mail greets
+     * without the name, which whoever registered chose. The owner verifies afterwards with the new password.
+     */
+    @Test
+    void resetOfAPendingAccountKeepsItPending() {
+        String email = uniqueEmail();
+        UUID userId = registeredUser(email);
+        assertThat(forgotPassword(email)).hasStatus(202);
+
+        assertThat(resetPassword(resetToken(email), NEW_PASSWORD)).hasStatus(204);
+
+        assertThat(userStatus(userId)).isEqualTo("PENDING_VERIFICATION");
+        assertThat(emailVerified(userId)).isFalse();
+        assertThat(lastMailTo(email, CHANGED_SUBJECT).text())
+                .startsWith("Merhaba,")
+                .doesNotContain("Ayşe");
+        assertProblem(verifyEmail(verificationToken(email), PASSWORD), 400, "AUTH_TOKEN_INVALID");
+        assertThat(verifyEmail(verificationToken(email), NEW_PASSWORD)).hasStatus(204);
+        assertThat(userStatus(userId)).isEqualTo("ACTIVE");
+    }
+
+    /** A verified account stays active and verified, and its mail uses the stored name. */
+    @Test
+    void resetOfAVerifiedAccountKeepsItActiveAndUsesTheName() {
+        String email = uniqueEmail();
+        UUID userId = registeredUser(email);
+        assertThat(verifyEmail(verificationToken(email))).hasStatus(204);
+        assertThat(forgotPassword(email)).hasStatus(202);
+
+        assertThat(resetPassword(resetToken(email), NEW_PASSWORD)).hasStatus(204);
+
+        assertThat(userStatus(userId)).isEqualTo("ACTIVE");
+        assertThat(emailVerified(userId)).isTrue();
+        assertThat(lastMailTo(email, CHANGED_SUBJECT).text()).startsWith("Merhaba Ayşe,");
     }
 
     @Test

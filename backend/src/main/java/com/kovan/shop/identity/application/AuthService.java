@@ -9,7 +9,6 @@ import com.kovan.shop.identity.domain.User;
 import com.kovan.shop.identity.domain.UserStatus;
 import com.kovan.shop.identity.infrastructure.RefreshTokenRepository;
 import com.kovan.shop.identity.infrastructure.UserRepository;
-import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
@@ -17,7 +16,6 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,33 +25,26 @@ public class AuthService {
 
     private static final Logger log = LoggerFactory.getLogger(AuthService.class);
 
-    /** bcrypt ignores everything after 72 bytes, and Spring Security's encoder rejects longer input. */
-    private static final int BCRYPT_MAX_BYTES = 72;
-
     private final UserRepository users;
     private final RefreshTokenRepository refreshTokens;
     private final SessionTokens sessionTokens;
     private final SessionRevocation sessionRevocation;
-    private final PasswordEncoder passwordEncoder;
+    private final PasswordVerifier passwordVerifier;
     private final Clock clock;
-
-    /** Compared against when the e-mail is unknown, so that both cases take as long as a real check. */
-    private final String dummyPasswordHash;
 
     AuthService(
             UserRepository users,
             RefreshTokenRepository refreshTokens,
             SessionTokens sessionTokens,
             SessionRevocation sessionRevocation,
-            PasswordEncoder passwordEncoder,
+            PasswordVerifier passwordVerifier,
             Clock clock) {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.sessionTokens = sessionTokens;
         this.sessionRevocation = sessionRevocation;
-        this.passwordEncoder = passwordEncoder;
+        this.passwordVerifier = passwordVerifier;
         this.clock = clock;
-        this.dummyPasswordHash = passwordEncoder.encode(OpaqueToken.generate());
     }
 
     /**
@@ -70,12 +61,12 @@ public class AuthService {
         // Work package 1.4 adds the lockout check here: before the password check, for known and unknown e-mails alike.
 
         if (account.isEmpty()) {
-            passwordMatches(password, dummyPasswordHash);
+            passwordVerifier.spendCheck(password);
             log.info("Login failed: unknown account");
             throw invalidCredentials();
         }
         User user = account.get();
-        if (!passwordMatches(password, user.getPasswordHash())) {
+        if (!passwordVerifier.matches(password, user.getPasswordHash())) {
             log.info("Login failed: wrong password for user {}", user.getId());
             throw invalidCredentials();
         }
@@ -85,9 +76,8 @@ public class AuthService {
         }
         // Serialises with logout everywhere and password reset, so a revocation cannot miss this session.
         users.lockById(user.getId());
-        // The checks above used the row as it was before the lock. A password reset or ban may have committed while
-        // this
-        // request waited; with the lock held, look again at the committed row.
+        // The checks above used the row as it was before the lock. A password reset or ban may have committed
+        // while this request waited; with the lock held, look again at the committed row.
         UserRepository.Credentials current =
                 users.findCredentialsById(user.getId()).orElseThrow(AuthService::invalidCredentials);
         if (!current.getPasswordHash().equals(user.getPasswordHash())
@@ -153,7 +143,7 @@ public class AuthService {
         if (token.isExpired(now)) {
             return Optional.empty();
         }
-        Optional<User> user = users.findWithRolesById(token.getUserId()).filter(AuthService::mayHoldSession);
+        Optional<User> user = users.findWithRolesById(token.getUserId()).filter(User::isLive);
         if (user.isEmpty()) {
             refreshTokens.revokeFamily(token.getFamilyId(), now);
             log.info("Refresh refused: user {} may not hold sessions", token.getUserId());
@@ -184,19 +174,6 @@ public class AuthService {
     public void logoutEverywhere(UUID userId) {
         int revoked = sessionRevocation.revokeAll(userId);
         log.info("Logout everywhere: user {} ({} active tokens revoked)", userId, revoked);
-    }
-
-    private static boolean mayHoldSession(User user) {
-        return user.getStatus() == UserStatus.ACTIVE || user.getStatus() == UserStatus.PENDING_VERIFICATION;
-    }
-
-    private boolean passwordMatches(String password, String hash) {
-        if (password.getBytes(StandardCharsets.UTF_8).length > BCRYPT_MAX_BYTES) {
-            // Cannot be a valid password (registration rejects it); still spend the time of a check.
-            passwordEncoder.matches("x", dummyPasswordHash);
-            return false;
-        }
-        return passwordEncoder.matches(password, hash);
     }
 
     private static DomainException invalidCredentials() {

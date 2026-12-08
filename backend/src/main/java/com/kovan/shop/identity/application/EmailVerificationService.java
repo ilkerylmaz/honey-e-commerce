@@ -3,10 +3,12 @@ package com.kovan.shop.identity.application;
 import com.kovan.shop.common.domain.DomainException;
 import com.kovan.shop.common.domain.ErrorCodes;
 import com.kovan.shop.identity.domain.User;
-import com.kovan.shop.identity.domain.UserStatus;
+import com.kovan.shop.identity.domain.UserToken;
 import com.kovan.shop.identity.domain.UserTokenType;
 import com.kovan.shop.identity.infrastructure.UserRepository;
 import java.time.Clock;
+import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,42 +25,50 @@ public class EmailVerificationService {
     private final UserRepository users;
     private final EmailTokens emailTokens;
     private final IdentityMails mails;
-    private final SessionRevocation sessionRevocation;
+    private final PasswordVerifier passwordVerifier;
     private final Clock clock;
 
     EmailVerificationService(
             UserRepository users,
             EmailTokens emailTokens,
             IdentityMails mails,
-            SessionRevocation sessionRevocation,
+            PasswordVerifier passwordVerifier,
             Clock clock) {
         this.users = users;
         this.emailTokens = emailTokens;
         this.mails = mails;
-        this.sessionRevocation = sessionRevocation;
+        this.passwordVerifier = passwordVerifier;
         this.clock = clock;
     }
 
     /**
-     * Consumes a verification token: the account becomes ACTIVE. Malformed, unknown, used and expired tokens all fail
-     * with 400 AUTH_TOKEN_INVALID, and so does the token of a banned or deleted account.
+     * Verifies the address with the link's token and the account's password; the account becomes ACTIVE. The password
+     * proves that whoever opens the link also chose the account's password: a registration with someone else's address
+     * cannot be claimed by the registrant (no inbox access) nor activated by the owner with the registrant's password
+     * still in place (the owner resets it first, spec §6.1).
      *
-     * <p>Activating a pending account ends all its sessions: whoever registered may not be the address owner, and must
-     * not keep a session in the account the owner has just claimed. The owner logs in again.
+     * <p>Malformed, unknown, used and expired tokens, the token of a banned or deleted account and a wrong password all
+     * fail with the same 400 AUTH_TOKEN_INVALID, and every path does one bcrypt check. A wrong password leaves the token
+     * usable.
      */
     @Transactional
-    public void verify(String rawToken) {
-        UUID userId = emailTokens
-                .consume(rawToken, UserTokenType.EMAIL_VERIFY)
-                .orElseThrow(EmailVerificationService::invalidToken);
-        User user = users.findById(userId)
-                .filter(EmailVerificationService::isLive)
-                .orElseThrow(EmailVerificationService::invalidToken);
-        boolean wasPending = user.getStatus() == UserStatus.PENDING_VERIFICATION;
-        user.verifyEmail(clock.instant());
-        // The user row is already locked (consume); the token rows follow, as everywhere.
-        int revoked = wasPending ? sessionRevocation.revokeAll(userId) : 0;
-        log.info("E-mail verified: user {} ({} active tokens revoked)", userId, revoked);
+    public void verify(String rawToken, String password) {
+        Optional<UserToken> token = emailTokens.lockUsable(rawToken, UserTokenType.EMAIL_VERIFY);
+        Optional<User> account =
+                token.flatMap(t -> users.findById(t.getUserId())).filter(User::isLive);
+        if (account.isEmpty()) {
+            passwordVerifier.spendCheck(password);
+            throw EmailTokens.invalidToken();
+        }
+        User user = account.get();
+        if (!passwordVerifier.matches(password, user.getPasswordHash())) {
+            log.info("E-mail verification refused: wrong password for user {}", user.getId());
+            throw EmailTokens.invalidToken();
+        }
+        Instant now = clock.instant();
+        token.get().markUsed(now);
+        user.verifyEmail(now);
+        log.info("E-mail verified: user {}", user.getId());
     }
 
     /**
@@ -85,14 +95,6 @@ public class EmailVerificationService {
         }
         mails.emailVerification(user, emailTokens.issue(userId, UserTokenType.EMAIL_VERIFY));
         log.info("Verification mail requested again: user {}", userId);
-    }
-
-    static boolean isLive(User user) {
-        return user.getStatus() == UserStatus.ACTIVE || user.getStatus() == UserStatus.PENDING_VERIFICATION;
-    }
-
-    static DomainException invalidToken() {
-        return new DomainException(ErrorCodes.AUTH_TOKEN_INVALID, HttpStatus.BAD_REQUEST);
     }
 
     private static DomainException alreadyVerified() {

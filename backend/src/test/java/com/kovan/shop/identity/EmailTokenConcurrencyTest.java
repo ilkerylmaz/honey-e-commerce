@@ -48,8 +48,8 @@ class EmailTokenConcurrencyTest extends AuthApiTest {
         registeredUser(email);
         String token = verificationToken(email);
 
-        CountDownLatch release = holdOpen(() -> emailVerification.verify(token));
-        Future<?> second = pool.submit(() -> emailVerification.verify(token));
+        CountDownLatch release = holdOpen(() -> emailVerification.verify(token, PASSWORD));
+        Future<?> second = pool.submit(() -> emailVerification.verify(token, PASSWORD));
 
         assertBlocked(second);
         release.countDown();
@@ -74,6 +74,24 @@ class EmailTokenConcurrencyTest extends AuthApiTest {
     }
 
     /**
+     * A wrong password waits for a verification in flight like any other attempt, then finds the token used (one answer
+     * for both).
+     */
+    @Test
+    void wrongPasswordDuringAVerificationIsAnInvalidToken() throws Exception {
+        String email = uniqueEmail();
+        registeredUser(email);
+        String token = verificationToken(email);
+
+        CountDownLatch release = holdOpen(() -> emailVerification.verify(token, PASSWORD));
+        Future<?> second = pool.submit(() -> emailVerification.verify(token, "Wrong-Password-123"));
+
+        assertBlocked(second);
+        release.countDown();
+        assertInvalidToken(second);
+    }
+
+    /**
      * Issuing and consuming for one user serialise on the user row (same lock order, no deadlock): a resend that waits
      * for a verification in flight then sees the verified account.
      */
@@ -83,7 +101,7 @@ class EmailTokenConcurrencyTest extends AuthApiTest {
         java.util.UUID userId = registeredUser(email);
         String token = verificationToken(email);
 
-        CountDownLatch release = holdOpen(() -> emailVerification.verify(token));
+        CountDownLatch release = holdOpen(() -> emailVerification.verify(token, PASSWORD));
         Future<?> resend = pool.submit(() -> emailVerification.resend(userId));
 
         assertBlocked(resend);

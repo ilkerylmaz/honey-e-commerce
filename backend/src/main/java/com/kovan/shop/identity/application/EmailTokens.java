@@ -1,5 +1,7 @@
 package com.kovan.shop.identity.application;
 
+import com.kovan.shop.common.domain.DomainException;
+import com.kovan.shop.common.domain.ErrorCodes;
 import com.kovan.shop.identity.domain.OpaqueToken;
 import com.kovan.shop.identity.domain.UserToken;
 import com.kovan.shop.identity.domain.UserTokenType;
@@ -10,6 +12,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 /**
@@ -47,13 +50,26 @@ class EmailTokens {
     }
 
     /**
-     * Consumes a token. Locks the owner's user row, then the token row, so two concurrent uses of one link cannot both
-     * succeed, and a consumer that goes on to revoke sessions keeps the lock order of AuthService.
+     * Consumes a token: {@link #lockUsable}, then marks it used.
      *
      * @return the owner, or empty if the token is malformed, unknown, of another type, used or expired (one answer for
      *     all, spec §6.1)
      */
     Optional<UUID> consume(String rawToken, UserTokenType type) {
+        return lockUsable(rawToken, type).map(token -> {
+            token.markUsed(clock.instant());
+            return token.getUserId();
+        });
+    }
+
+    /**
+     * Finds a usable token without using it, for callers that check more before they consume it. Locks the owner's user
+     * row, then the token row, so two concurrent uses of one link cannot both succeed, and a consumer that goes on to
+     * revoke sessions keeps the lock order of AuthService. The caller marks the token used, in the same transaction.
+     *
+     * @return the token, or empty if it is malformed, unknown, of another type, used or expired
+     */
+    Optional<UserToken> lockUsable(String rawToken, UserTokenType type) {
         if (!OpaqueToken.isWellFormed(rawToken)) {
             return Optional.empty();
         }
@@ -63,10 +79,12 @@ class EmailTokens {
             return Optional.empty();
         }
         Instant now = clock.instant();
-        Optional<UserToken> token =
-                tokens.findByTokenHashAndTypeForUpdate(hash, type).filter(t -> t.isUsable(now));
-        token.ifPresent(t -> t.markUsed(now));
-        return token.map(UserToken::getUserId);
+        return tokens.findByTokenHashAndTypeForUpdate(hash, type).filter(t -> t.isUsable(now));
+    }
+
+    /** 400 AUTH_TOKEN_INVALID: the one answer for every link that cannot be used (spec §6.1). */
+    static DomainException invalidToken() {
+        return new DomainException(ErrorCodes.AUTH_TOKEN_INVALID, HttpStatus.BAD_REQUEST);
     }
 
     Duration validity(UserTokenType type) {
