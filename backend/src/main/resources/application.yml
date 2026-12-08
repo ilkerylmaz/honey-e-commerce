@@ -12,6 +12,28 @@ spring:
     properties:
       hibernate:
         default_schema: shop
+  # Outgoing mail (notification module). Defaults are the docker compose Mailpit; prod overrides them.
+  # Never enable mail.debug: it prints whole messages, including links with tokens.
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    properties:
+      # Milliseconds. A hanging SMTP server must not hold an executor thread forever.
+      "[mail.smtp.connectiontimeout]": 5000
+      "[mail.smtp.timeout]": 10000
+      "[mail.smtp.writetimeout]": 10000
+  # applicationTaskExecutor runs @Async work (mails). The queue is bounded: when it is full and max-size threads are
+  # busy, new mails are rejected and logged (IdentityMails) instead of piling up in memory. On shutdown, let queued
+  # mails go out first.
+  task:
+    execution:
+      pool:
+        core-size: 8
+        max-size: 16
+        queue-capacity: 500
+      shutdown:
+        await-termination: true
+        await-termination-period: 30s
 
 server:
   shutdown: graceful
@@ -34,6 +56,10 @@ management:
     health:
       access: read-only
       show-details: never
+  # An unreachable SMTP server must not mark the application as down; failed mails are logged instead.
+  health:
+    mail:
+      enabled: false
 
 app:
   # Frontend origins that may call /api/v1/** (comma separated). Empty means no cross-origin access.
@@ -47,7 +73,15 @@ app:
     access-token-ttl: 15m
     # Only local and test may run without keys (an ephemeral pair is generated). dev and prod fail to start.
     allow-ephemeral-keys: false
+  # The frontend, for links in e-mails. prod has no default (application-prod.yml).
+  frontend:
+    url: ${APP_FRONTEND_URL:http://localhost:5173}
+  mail:
+    from: "${MAIL_FROM:Kovan <no-reply@kovan.local>}"
   identity:
+    # Single-use links sent by e-mail (spec §3).
+    email-verification-ttl: 24h
+    password-reset-ttl: 1h
     refresh-token-ttl: 30d
     # A session ends this long after login, however often its refresh token is rotated (spec §5).
     session-max-age: 90d

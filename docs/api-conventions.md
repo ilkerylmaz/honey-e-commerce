@@ -35,7 +35,7 @@ RFC 9457 `ProblemDetail` (`application/problem+json`) ve makine tarafından okun
 }
 ```
 
-`errors` yalnızca validasyon hatalarında bulunur. `errors[].code` çoğunlukla kısıtın adıdır (`Email`, `Size`, `NotBlank`); bazı kurallar kendi kodunu verir (ör. şifre için `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `PASSWORD_TOO_COMMON`).
+`errors` yalnızca validasyon hatalarında bulunur. `errors[].code` çoğunlukla kısıtın adıdır (`Email`, `Size`, `NotBlank`); bazı kurallar kendi kodunu verir (ör. şifre için `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `PASSWORD_TOO_COMMON`; ad ve soyad için `NAME_INVALID_CHARACTERS`).
 
 `/api/**` dışında izin verilmeyen bir yol, var olmayan bir yol gibi `404 RESOURCE_NOT_FOUND` döner.
 
@@ -54,6 +54,8 @@ Biçim: `ALAN_DURUM`. Yeni bir kod eklendiğinde bu tabloya ve `tr.json`'a yazı
 | `AUTH_ACCESS_DENIED` | 403 | Yetki yok |
 | `AUTH_ACCOUNT_DISABLED` | 403 | Hesap engellenmiş |
 | `AUTH_CSRF_CHECK_FAILED` | 403 | `/api/v1/auth/**` altındaki `POST` isteğinde `X-Requested-With: XMLHttpRequest` başlığı eksik |
+| `AUTH_TOKEN_INVALID` | 400 | Doğrulama veya sıfırlama linki geçersiz, kullanılmış veya süresi dolmuş (üçü ayırt edilmez) |
+| `AUTH_EMAIL_ALREADY_VERIFIED` | 409 | E-posta zaten doğrulanmış |
 | `CART_ITEM_OUT_OF_STOCK` | 409 | Stok yetersiz |
 | `ORDER_INVALID_TRANSITION` | 409 | Geçersiz durum geçişi |
 

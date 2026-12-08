@@ -2,9 +2,13 @@ package com.kovan.shop.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.kovan.shop.AsyncTasks;
 import com.kovan.shop.IntegrationTest;
 import com.kovan.shop.MutableClock;
+import com.kovan.shop.RecordingMailSender;
+import com.kovan.shop.RecordingMailSender.RecordedMail;
 import jakarta.servlet.http.Cookie;
+import java.util.List;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -40,9 +44,82 @@ abstract class AuthApiTest extends IntegrationTest {
     @Autowired
     JsonMapper json;
 
+    @Autowired
+    RecordingMailSender mails;
+
+    @Autowired
+    AsyncTasks asyncTasks;
+
     @AfterEach
     void resetClock() {
         clock.reset();
+        mails.reset();
+    }
+
+    /** All mails sent to {@code email} so far, after the pending asynchronous sends have finished. */
+    List<RecordedMail> mailsTo(String email) {
+        asyncTasks.awaitIdle();
+        return mails.sentTo(email);
+    }
+
+    static final String VERIFICATION_SUBJECT = "E-posta adresinizi doğrulayın";
+    static final String EXISTING_ACCOUNT_SUBJECT = "Bu e-posta adresiyle zaten bir hesabınız var";
+    static final String RESET_SUBJECT = "Şifre sıfırlama isteği";
+    static final String CHANGED_SUBJECT = "Şifreniz değiştirildi";
+
+    /**
+     * The newest mail with this subject to {@code email}, which must exist. Selected by subject because mails of one
+     * request sequence are sent concurrently and may arrive in any order.
+     */
+    RecordedMail lastMailTo(String email, String subject) {
+        List<RecordedMail> sent = mailsTo(email).stream()
+                .filter(mail -> mail.subject().equals(subject))
+                .toList();
+        assertThat(sent).as("mails '%s' to the address", subject).isNotEmpty();
+        return sent.getLast();
+    }
+
+    String verificationToken(String email) {
+        return lastMailTo(email, VERIFICATION_SUBJECT).token();
+    }
+
+    String resetToken(String email) {
+        return lastMailTo(email, RESET_SUBJECT).token();
+    }
+
+    MvcTestResult verifyEmail(String token) {
+        return post("/verify-email", "{\"token\":%s}".formatted(quoted(token)));
+    }
+
+    MvcTestResult forgotPassword(String email) {
+        return post("/forgot-password", "{\"email\":%s}".formatted(quoted(email)));
+    }
+
+    MvcTestResult resetPassword(String token, String newPassword) {
+        return post(
+                "/reset-password", "{\"token\":%s,\"newPassword\":%s}".formatted(quoted(token), quoted(newPassword)));
+    }
+
+    MvcTestResult resendVerification(String accessToken) {
+        var request = mvc.post().uri(AUTH + "/resend-verification").header(X_REQUESTED_WITH, "XMLHttpRequest");
+        if (accessToken != null) {
+            request = request.header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
+        }
+        return request.exchange();
+    }
+
+    boolean emailVerified(UUID userId) {
+        return jdbc.sql("SELECT email_verified_at IS NOT NULL FROM shop.users WHERE id = :id")
+                .param("id", userId)
+                .query(Boolean.class)
+                .single();
+    }
+
+    String userStatus(UUID userId) {
+        return jdbc.sql("SELECT status FROM shop.users WHERE id = :id")
+                .param("id", userId)
+                .query(String.class)
+                .single();
     }
 
     static String uniqueEmail() {
@@ -115,6 +192,16 @@ abstract class AuthApiTest extends IntegrationTest {
                 .update();
     }
 
+    /**
+     * DELETED with deleted_at, but keeping the e-mail: real deletion (1.5) anonymises it, so this exercises the status
+     * guards behind that.
+     */
+    void markDeleted(UUID userId) {
+        jdbc.sql("UPDATE shop.users SET status = 'DELETED', deleted_at = now() WHERE id = :id")
+                .param("id", userId)
+                .update();
+    }
+
     String accessToken(MvcTestResult result) {
         return body(result).get("accessToken").asString();
     }
@@ -153,8 +240,16 @@ abstract class AuthApiTest extends IntegrationTest {
                 .doesNotHavePath("$.detail");
     }
 
-    private static String quoted(String value) {
-        return value == null ? "null" : "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+    static String quoted(String value) {
+        return value == null
+                ? "null"
+                : "\""
+                        + value.replace("\\", "\\\\")
+                                .replace("\"", "\\\"")
+                                .replace("\n", "\\n")
+                                .replace("\r", "\\r")
+                                .replace("\t", "\\t")
+                        + "\"";
     }
 
     record Session(UUID userId, String email, String accessToken, String refreshToken) {}

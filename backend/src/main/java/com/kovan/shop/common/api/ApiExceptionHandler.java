@@ -2,6 +2,7 @@ package com.kovan.shop.common.api;
 
 import com.kovan.shop.common.domain.DomainException;
 import com.kovan.shop.common.domain.ErrorCodes;
+import com.kovan.shop.common.domain.FieldValidationException;
 import jakarta.validation.ConstraintViolation;
 import java.net.URI;
 import java.util.List;
@@ -55,6 +56,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         HttpHeaders headers = new HttpHeaders();
         headers.addAll(ex.headers());
         return handleExceptionInternal(ex, body, headers, ex.status(), request);
+    }
+
+    /** A field rule checked in a service: the same response as a Bean Validation failure of that field. */
+    @ExceptionHandler(FieldValidationException.class)
+    ResponseEntity<Object> handleFieldValidation(FieldValidationException ex, WebRequest request) {
+        ProblemDetail body = validationProblem(ex.status(), List.of(new FieldViolation(ex.field(), ex.fieldCode())));
+        return handleExceptionInternal(ex, body, new HttpHeaders(), ex.status(), request);
     }
 
     /**

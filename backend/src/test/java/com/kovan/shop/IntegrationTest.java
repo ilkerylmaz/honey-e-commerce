@@ -10,12 +10,12 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 /**
  * Base class of integration tests: the full application against a real Postgres. One container is shared by the whole
  * test run and removed by Testcontainers when the JVM exits, so tests must not assume an empty database. The clock is a
- * {@link MutableClock}; a test that moves it resets it afterwards.
+ * {@link MutableClock}; a test that moves it resets it afterwards. Mails go to a {@link RecordingMailSender}.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(TestClockConfiguration.class)
+@Import({TestClockConfiguration.class, TestMailConfiguration.class})
 public abstract class IntegrationTest {
 
     /** Keep the tag in sync with docker-compose.yml. */

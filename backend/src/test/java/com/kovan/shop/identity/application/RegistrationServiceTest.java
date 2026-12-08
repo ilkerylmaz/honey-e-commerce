@@ -6,9 +6,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.kovan.shop.identity.RegistrationAttemptedForExistingEmail;
 import com.kovan.shop.identity.UserRegistered;
 import com.kovan.shop.identity.domain.Role;
 import com.kovan.shop.identity.domain.User;
@@ -39,6 +39,8 @@ class RegistrationServiceTest {
     private final UserRepository users = mock(UserRepository.class);
     private final RoleRepository roles = mock(RoleRepository.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
+    private final EmailTokens emailTokens = mock(EmailTokens.class);
+    private final IdentityMails mails = mock(IdentityMails.class);
     private RegistrationService service;
 
     @BeforeEach
@@ -53,9 +55,15 @@ class RegistrationServiceTest {
                 roles,
                 mock(UserConsentRepository.class),
                 encoder,
+                emailTokens,
+                mails,
                 events,
                 new IdentityProperties(
-                        Duration.ofDays(30), Duration.ofDays(90), new IdentityProperties.Legal("1.0", "1.0", "1.0")),
+                        Duration.ofDays(30),
+                        Duration.ofDays(90),
+                        Duration.ofHours(24),
+                        Duration.ofHours(1),
+                        new IdentityProperties.Legal("1.0", "1.0", "1.0")),
                 new TransactionTemplate(transactions),
                 Clock.systemUTC());
     }
@@ -71,7 +79,8 @@ class RegistrationServiceTest {
 
         service.register(command(), new ClientInfo("127.0.0.1", null));
 
-        verify(events).publishEvent(new RegistrationAttemptedForExistingEmail(winnerId));
+        verify(mails).existingAccount(winner);
+        verify(mails, never()).emailVerification(any(), any());
         verify(events, never()).publishEvent(any(UserRegistered.class));
     }
 
@@ -90,6 +99,7 @@ class RegistrationServiceTest {
         assertThatThrownBy(() -> service.register(command(), new ClientInfo("127.0.0.1", null)))
                 .isSameAs(other);
         verify(events, never()).publishEvent(any(Object.class));
+        verifyNoInteractions(mails);
     }
 
     private static RegisterCommand command() {

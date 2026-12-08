@@ -14,6 +14,8 @@ import org.springframework.validation.annotation.Validated;
  * @param refreshTokenTtl lifetime of a refresh token and its cookie; every rotation starts it again, up to the session
  *     cap
  * @param sessionMaxAge absolute lifetime of a session (refresh token family) from login, however often it is rotated
+ * @param emailVerificationTtl how long an e-mail verification link is valid (spec §3: 24 hours)
+ * @param passwordResetTtl how long a password reset link is valid (spec §3: 1 hour)
  * @param legal versions of the legal documents the user accepts at registration, stored with each consent
  */
 @ConfigurationProperties("app.identity")
@@ -21,6 +23,8 @@ import org.springframework.validation.annotation.Validated;
 public record IdentityProperties(
         @NotNull Duration refreshTokenTtl,
         @NotNull Duration sessionMaxAge,
+        @NotNull Duration emailVerificationTtl,
+        @NotNull Duration passwordResetTtl,
         @NotNull @Valid Legal legal) {
 
     /** Each version fits user_consents.document_version (varchar(20)). */

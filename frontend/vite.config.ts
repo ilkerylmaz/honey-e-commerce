@@ -14,6 +14,14 @@ export default defineConfig({
     // The backend's CORS allowlist names this origin, so never fall back to another port.
     port: 5173,
     strictPort: true,
+    // The frontend itself plus docs/, which src/i18n/error-codes.test.ts imports with ?raw. Without the explicit
+    // entry Vite denies the file on Windows whenever its cached transform is stale.
+    fs: {
+      allow: [
+        fileURLToPath(new URL('.', import.meta.url)),
+        fileURLToPath(new URL('../docs', import.meta.url)),
+      ],
+    },
   },
   test: {
     environment: 'jsdom',

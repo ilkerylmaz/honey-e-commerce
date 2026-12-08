@@ -1,6 +1,5 @@
 package com.kovan.shop.identity.application;
 
-import com.kovan.shop.identity.RegistrationAttemptedForExistingEmail;
 import com.kovan.shop.identity.UserRegistered;
 import com.kovan.shop.identity.domain.ConsentType;
 import com.kovan.shop.identity.domain.EmailAddress;
@@ -8,6 +7,7 @@ import com.kovan.shop.identity.domain.Role;
 import com.kovan.shop.identity.domain.User;
 import com.kovan.shop.identity.domain.UserConsent;
 import com.kovan.shop.identity.domain.UserStatus;
+import com.kovan.shop.identity.domain.UserTokenType;
 import com.kovan.shop.identity.infrastructure.RoleRepository;
 import com.kovan.shop.identity.infrastructure.UserConsentRepository;
 import com.kovan.shop.identity.infrastructure.UserRepository;
@@ -26,7 +26,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Registration (spec §6.1). The caller cannot tell whether the e-mail was new: both outcomes return normally and take
- * about as long, because both hash the password.
+ * about as long, because both hash the password, and both mails (verification or "you already have an account") are
+ * dispatched the same way, after commit and asynchronously (IdentityMails), so neither response waits for SMTP.
  */
 @Service
 public class RegistrationService {
@@ -39,6 +40,8 @@ public class RegistrationService {
     private final RoleRepository roles;
     private final UserConsentRepository consents;
     private final PasswordEncoder passwordEncoder;
+    private final EmailTokens emailTokens;
+    private final IdentityMails mails;
     private final ApplicationEventPublisher events;
     private final IdentityProperties properties;
     private final TransactionTemplate transaction;
@@ -49,6 +52,8 @@ public class RegistrationService {
             RoleRepository roles,
             UserConsentRepository consents,
             PasswordEncoder passwordEncoder,
+            EmailTokens emailTokens,
+            IdentityMails mails,
             ApplicationEventPublisher events,
             IdentityProperties properties,
             TransactionTemplate transaction,
@@ -57,6 +62,8 @@ public class RegistrationService {
         this.roles = roles;
         this.consents = consents;
         this.passwordEncoder = passwordEncoder;
+        this.emailTokens = emailTokens;
+        this.mails = mails;
         this.events = events;
         this.properties = properties;
         this.transaction = transaction;
@@ -92,10 +99,9 @@ public class RegistrationService {
     }
 
     private void existingAccount(User existing) {
+        // Deleted accounts carry an anonymised address and cannot match; this is a second line of defence.
         if (existing.getStatus() != UserStatus.DELETED) {
-            // Note for 1.3: the mails for this event and for UserRegistered must be dispatched the same way (both
-            // asynchronously or both after commit). Otherwise the response time reveals whether the e-mail exists.
-            events.publishEvent(new RegistrationAttemptedForExistingEmail(existing.getId()));
+            mails.existingAccount(existing);
         }
         log.info("Registration attempted for existing user {}", existing.getId());
     }
@@ -126,7 +132,7 @@ public class RegistrationService {
             consents.save(new UserConsent(
                     user.getId(), ConsentType.COMMERCIAL_MESSAGE, legal.commercialMessageVersion(), client.ip(), now));
         }
-        // Same dispatch as RegistrationAttemptedForExistingEmail in 1.3 (see existingAccount): no timing side channel.
+        mails.emailVerification(user, emailTokens.issue(user.getId(), UserTokenType.EMAIL_VERIFY));
         events.publishEvent(new UserRegistered(user.getId()));
         log.info("Registered user {}", user.getId());
     }

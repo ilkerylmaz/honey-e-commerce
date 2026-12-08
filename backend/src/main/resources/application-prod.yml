@@ -1,4 +1,15 @@
 spring:
+  # Required in prod: MAIL_HOST and MAIL_FROM (app.mail.from below) have no default; empty stops the application.
+  # STARTTLS is mandatory. MAIL_USERNAME / MAIL_PASSWORD are optional (empty means no SMTP AUTH).
+  # Never enable mail.debug: it prints whole messages, including links with tokens.
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      "[mail.smtp.starttls.enable]": true
+      "[mail.smtp.starttls.required]": true
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
@@ -16,3 +27,11 @@ logging:
   structured:
     format:
       console: ecs
+
+app:
+  # Required: links in e-mails must not point at localhost. Empty or plain http stops the application at startup.
+  frontend:
+    url: ${APP_FRONTEND_URL:}
+    require-https: true
+  mail:
+    from: ${MAIL_FROM:}

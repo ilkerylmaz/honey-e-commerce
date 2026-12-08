@@ -6,5 +6,8 @@
  */
 
 export * from './accessTokenResponse';
+export * from './forgotPasswordRequest';
 export * from './loginRequest';
 export * from './registerRequest';
+export * from './resetPasswordRequest';
+export * from './verifyEmailRequest';

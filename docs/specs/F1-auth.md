@@ -124,9 +124,12 @@ Hepsi `/api/v1` altında. "Oturum" sütunu: `—` herkese açık, `Bearer` acces
 - Yeni token üretilince aynı türdeki kullanılmamış eski token'lar geçersizleşir.
 - Link biçimi: `{APP_FRONTEND_URL}/eposta-dogrula?token=...` ve `{APP_FRONTEND_URL}/sifre-sifirla?token=...`.
 - E-postası zaten doğrulanmış kullanıcı `resend-verification` çağırırsa `409 AUTH_EMAIL_ALREADY_VERIFIED`.
+- Doğrulama `PENDING_VERIFICATION` hesabı `ACTIVE` yapınca hesabın tüm oturumları kapanır; adresi başkası kaydetmişse o kişi hesapta kalamaz. Kullanıcı yeniden giriş yapar.
+- E-postalarda ad yalnızca adres doğrulandıktan sonra kullanılır; doğrulama e-postası adsız hitap eder.
 
 **Şifre sıfırlama**
 - `forgot-password` her durumda `202`. Hesap yoksa, silinmişse veya banlıysa e-posta gitmez.
+- **Bilinen sınır (kabul edildi):** Yanıt SMTP'yi beklemez, ama dallar arasında küçük bir veritabanı süresi farkı kalır. `forgot-password`'da uygun hesap için kilit, eski token'ları geçersizleştirme ve yeni token yazma yapılır; diğer durumda yalnızca okuma. Kayıtta yeni e-posta kullanıcı, onay ve token yazar; kayıtlı e-posta yalnızca okur (bcrypt iki dalda da var ve süreye baskın). Bu farkla toplu keşif 1.4'teki rate limit'lerle (§6.3) sınırlanır.
 - Başarılı sıfırlamada: Şifre değişir, tüm refresh token'lar iptal olur, kilit kalkar. Kullanıcı `PENDING_VERIFICATION` ise `ACTIVE` olur (e-postanın sahibi olduğunu kanıtladı). Hesap sahibine "şifreniz değişti" e-postası gider.
 
 **Şifre değiştirme**
@@ -155,7 +158,7 @@ Hepsi `/api/v1` altında. "Oturum" sütunu: `—` herkese açık, `Bearer` acces
 |---|---|---|
 | email | Geçerli biçim, en fazla 254 karakter. Kırpılır, küçük harfe çevrilir | `Email`, `Size` |
 | password, newPassword | En az 10 karakter. UTF-8'de en fazla 72 bayt (bcrypt sınırı). Kara listede olmamalı, e-postanın kendisi olmamalı | `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `PASSWORD_TOO_COMMON` |
-| firstName, lastName | Kırpılır, 1–50 karakter | `NotBlank`, `Size` |
+| firstName, lastName | Kırpılır, 1–50 karakter. Yalnızca harf (her alfabe, birleşik işaretler dahil), boşluk ve `. ' -` | `NotBlank`, `Size`, `NAME_INVALID_CHARACTERS` |
 | phone | Türkiye numarası, `+90` ve 10 hane olarak saklanır. Frontend `05xx...` girişini dönüştürür | `Phone` |
 | title | 1–30 karakter | |
 | fullName | 1–100 karakter | |
@@ -203,19 +206,27 @@ IP, güvenilir proxy arkasında `X-Forwarded-For`'dan okunur. Hangi proxy'ye gü
 
 - Tüm kimlik kodu `identity` modülündedir. `common` yalnızca genel güvenlik altyapısını taşır: JWT doğrulama filtresi zinciri, `AUTH_*` hata yanıtları, CSRF başlık kontrolü.
 - **Açık arayüz (ADR-0010):** `identity` kök paketinde `IdentityApi` (örneğin `isEmailVerified(userId)`, `findContact(userId)`) ve event record'ları bulunur.
-- **E-posta:** `notification` modülü Mailpit'e (lokal) SMTP ile gönderir. Şablonlar backend'de, metinler `messages_tr.properties`'te.
+- **E-posta:** `notification` modülü SMTP ile gönderir (lokalde Mailpit). Şablonlar backend'de (`templates/mail/`, HTML ve düz metin), metinler `messages/mail_tr.properties`'te.
+- **E-postalar event ile değil, doğrudan çağrıyla tetiklenir** (1.3'te onaylanan sapma):
+  - `notification` kök paketinde `NotificationApi` vardır (ADR-0010). `identity` alıcının adresini, adını ve linki kendisi verir; bağımlılık tek yönlüdür: `identity → notification`.
+  - Çağrı transaction commit edildikten sonra yapılır, gönderim asenkrondur (Boot'un `applicationTaskExecutor`'ü). Yanıt SMTP'yi beklemez; bir akışın iki dalı (ör. yeni / kayıtlı e-posta) aynı şekilde gönderir.
+  - Gönderim başarısız olursa maskeli alıcıyla loglanır, istek yine başarılıdır; kullanıcı yeniden isteyebilir. Uygulama commit ile gönderim arasında durursa e-posta kaybolur; kabul edildi.
+  - Event publication registry bu fazda kurulmaz. Kaybolmaması gereken bildirimler (sipariş e-postaları) Faz 4'te registry ile gelir.
+  - Ham token yalnızca e-postadaki linkte bulunur; DB'de yalnızca SHA-256 hash'i, event'lerde ve loglarda hiç yoktur.
 
-| Event | Ne zaman | E-posta |
+| Tetikleyen | `NotificationApi` | E-posta |
 |---|---|---|
-| `EmailVerificationRequested` | Kayıt, yeniden gönderme | Doğrulama linki |
-| `RegistrationAttemptedForExistingEmail` | Kayıtlı e-postayla kayıt | "Zaten hesabınız var" |
-| `PasswordResetRequested` | forgot-password | Sıfırlama linki |
-| `PasswordChanged` | Sıfırlama, değiştirme | "Şifreniz değişti" |
-| `AccountLocked` | 5. hatalı deneme | "Hesabınız 15 dakika kilitlendi" |
-| `UserDeleted` | Hesap silme | Yok |
+| Kayıt (yeni e-posta), yeniden gönderme | `sendEmailVerification` | Doğrulama linki |
+| Kayıtlı e-postayla kayıt (silinmiş hesap hariç) | `sendExistingAccountNotice` | "Zaten hesabınız var" |
+| forgot-password (`ACTIVE` / `PENDING_VERIFICATION`) | `sendPasswordReset` | Sıfırlama linki |
+| Sıfırlama, değiştirme (1.5) | `sendPasswordChanged` | "Şifreniz değişti" |
+| 5. hatalı deneme (1.4) | eklenecek | "Hesabınız 15 dakika kilitlendi" |
 
-- Token içeren event'ler (`EmailVerificationRequested`, `PasswordResetRequested`) Spring Modulith'in event publication registry'sine **yazılmaz**, çünkü düz token DB'ye düşerdi. Transaction commit edildikten sonra senkron dinlenir. Gönderim başarısız olursa loglanır ve istek yine başarılı döner; kullanıcı yeniden isteyebilir.
-- Diğer event'ler registry üzerinden, kaybolmayacak şekilde dinlenir.
+| Event | Ne zaman | Dinleyen |
+|---|---|---|
+| `UserRegistered` | Kayıt | Henüz yok |
+| `UserDeleted` | Hesap silme | Sepet, favoriler (ileride) |
+
 - Loglarda token, şifre ve tam e-posta adresi bulunmaz (e-posta maskelenir: `a***@ornek.com`).
 
 ## 9. Frontend

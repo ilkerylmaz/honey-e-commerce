@@ -19,7 +19,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 /**
- * Acceptance criterion 32: the auth flows leave no password, token or e-mail address in the logs. Debug logging of the
+ * Acceptance criterion 32: the auth flows, the e-mail flows included, leave no password, token or e-mail address in the
+ * logs. Debug logging of the
  * application, Spring MVC and Spring Security is switched on for this test only (and restored afterwards), so that
  * request and response bodies would show up if they leaked.
  */
@@ -78,10 +79,34 @@ class AuthLoggingTest extends AuthApiTest {
                 .exchange();
         assertThat(logoutAll).hasStatus(204);
 
+        // E-mail flows (1.3): verification, resend, forgot and reset password.
+        String verification = verificationToken(email);
+        secrets.add(verification);
+        MvcTestResult fifth = login(email, PASSWORD);
+        secrets.add(accessToken(fifth));
+        secrets.add(refreshCookieValue(fifth));
+        assertThat(resendVerification(accessToken(fifth))).hasStatus(202);
+        String resent = verificationToken(email);
+        secrets.add(resent);
+        assertThat(verifyEmail(verification)).hasStatus(400);
+        assertThat(verifyEmail(resent)).hasStatus(204);
+        assertThat(forgotPassword(email)).hasStatus(202);
+        assertThat(forgotPassword(otherEmail)).hasStatus(202);
+        String reset = resetToken(email);
+        secrets.add(reset);
+        String newPassword = "Yeni-Petek-Şifresi-7";
+        secrets.add(newPassword);
+        assertThat(resetPassword(reset, email)).hasStatus(400);
+        assertThat(resetPassword(reset, newPassword)).hasStatus(204);
+        asyncTasks.awaitIdle();
+
         assertThat(output.getAll())
                 .contains("Login succeeded")
                 .contains("Revoked refresh token reused")
                 .contains("Logout everywhere")
+                .contains("E-mail verified")
+                .contains("Password reset: user")
+                .contains("Mail PASSWORD_CHANGED sent to MailRecipient[u***@example.com]")
                 // Proves that debug logging was really on.
                 .contains("DEBUG");
         secrets.forEach(secret -> assertThat(output.getAll()).doesNotContain(secret));

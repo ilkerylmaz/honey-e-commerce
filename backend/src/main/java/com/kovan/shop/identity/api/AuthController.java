@@ -5,11 +5,16 @@ import com.kovan.shop.common.api.security.SecurityConfig;
 import com.kovan.shop.common.domain.DomainException;
 import com.kovan.shop.common.domain.ErrorCodes;
 import com.kovan.shop.identity.api.dto.AccessTokenResponse;
+import com.kovan.shop.identity.api.dto.ForgotPasswordRequest;
 import com.kovan.shop.identity.api.dto.LoginRequest;
 import com.kovan.shop.identity.api.dto.RegisterRequest;
+import com.kovan.shop.identity.api.dto.ResetPasswordRequest;
+import com.kovan.shop.identity.api.dto.VerifyEmailRequest;
 import com.kovan.shop.identity.application.AuthService;
 import com.kovan.shop.identity.application.ClientInfo;
+import com.kovan.shop.identity.application.EmailVerificationService;
 import com.kovan.shop.identity.application.IssuedTokens;
+import com.kovan.shop.identity.application.PasswordResetService;
 import com.kovan.shop.identity.application.RegisterCommand;
 import com.kovan.shop.identity.application.RegistrationService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,7 +39,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Registration and sessions (spec §6). Every POST here needs {@code X-Requested-With: XMLHttpRequest}, otherwise 403
+ * Registration, e-mail verification, password reset and sessions (spec §6). Every POST here needs {@code X-Requested-With: XMLHttpRequest}, otherwise 403
  * AUTH_CSRF_CHECK_FAILED.
  */
 @RestController
@@ -44,10 +49,18 @@ class AuthController {
 
     private final RegistrationService registration;
     private final AuthService auth;
+    private final EmailVerificationService emailVerification;
+    private final PasswordResetService passwordReset;
 
-    AuthController(RegistrationService registration, AuthService auth) {
+    AuthController(
+            RegistrationService registration,
+            AuthService auth,
+            EmailVerificationService emailVerification,
+            PasswordResetService passwordReset) {
         this.registration = registration;
         this.auth = auth;
+        this.emailVerification = emailVerification;
+        this.passwordReset = passwordReset;
     }
 
     @Operation(
@@ -66,6 +79,49 @@ class AuthController {
                         request.lastName(),
                         request.wantsCommercialMessages()),
                 client(http));
+    }
+
+    @Operation(
+            summary = "Verify the e-mail address",
+            description = "Consumes the token of the verification link; the account becomes active.")
+    @ApiResponse(responseCode = "204", description = "No Content")
+    @ApiResponse(responseCode = "400", description = "AUTH_TOKEN_INVALID (invalid, used or expired), VALIDATION_FAILED")
+    @PostMapping(path = "/verify-email", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
+        emailVerification.verify(request.token());
+    }
+
+    @Operation(summary = "Send the verification e-mail again", description = "Earlier verification links stop working.")
+    @SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
+    @ApiResponse(responseCode = "202", description = "Accepted")
+    @ApiResponse(responseCode = "401", description = "AUTH_UNAUTHENTICATED")
+    @ApiResponse(responseCode = "403", description = "AUTH_ACCOUNT_DISABLED")
+    @ApiResponse(responseCode = "409", description = "AUTH_EMAIL_ALREADY_VERIFIED")
+    @PostMapping("/resend-verification")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    void resendVerification(@Parameter(hidden = true) @AuthenticationPrincipal Jwt principal) {
+        emailVerification.resend(UUID.fromString(principal.getSubject()));
+    }
+
+    @Operation(
+            summary = "Request a password reset link",
+            description = "Always 202 for a valid form, whether or not a mail is sent.")
+    @ApiResponse(responseCode = "202", description = "Accepted")
+    @ApiResponse(responseCode = "400", description = "VALIDATION_FAILED")
+    @PostMapping(path = "/forgot-password", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    void forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        passwordReset.requestReset(request.email());
+    }
+
+    @Operation(summary = "Set a new password with a reset link", description = "Ends every session of the account.")
+    @ApiResponse(responseCode = "204", description = "No Content")
+    @ApiResponse(responseCode = "400", description = "AUTH_TOKEN_INVALID (invalid, used or expired), VALIDATION_FAILED")
+    @PostMapping(path = "/reset-password", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        passwordReset.reset(request.token(), request.newPassword());
     }
 
     @Operation(summary = "Log in", description = "Starts a session and sets the refresh_token cookie.")

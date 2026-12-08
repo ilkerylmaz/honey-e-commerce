@@ -22,6 +22,10 @@ class ProdProfileTest extends IntegrationTest {
     static void jwtKeys(DynamicPropertyRegistry registry) {
         registry.add("app.jwt.private-key", KEYS::privatePem);
         registry.add("app.jwt.public-key", KEYS::publicPem);
+        // prod has no defaults for these either (see ProdSettingsRequiredTest).
+        registry.add("app.frontend.url", () -> "https://shop.example");
+        registry.add("spring.mail.host", () -> "smtp.example");
+        registry.add("app.mail.from", () -> "Kovan <no-reply@shop.example>");
     }
 
     @Autowired

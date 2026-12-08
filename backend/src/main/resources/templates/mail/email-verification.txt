@@ -1,0 +1,12 @@
+[# th:if="${firstName != null}"][(#{mail.greeting(${firstName})})][/][# th:unless="${firstName != null}"][(#{mail.greeting.anonymous})][/]
+
+[(#{mail.email-verification.intro})]
+
+[(${link})]
+
+[(#{mail.email-verification.validity(${validity})})]
+
+[(#{mail.email-verification.ignore})]
+
+--
+[(#{mail.footer})]

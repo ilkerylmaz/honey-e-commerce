@@ -60,6 +60,8 @@
     "AUTH_ACCESS_DENIED": "Bu işlem için yetkiniz yok.",
     "AUTH_ACCOUNT_DISABLED": "Hesabınız kullanıma kapatılmış.",
     "AUTH_CSRF_CHECK_FAILED": "İstek güvenlik kontrolünden geçemedi. Sayfayı yenileyip tekrar deneyin.",
+    "AUTH_TOKEN_INVALID": "Bu bağlantı geçersiz veya süresi dolmuş. Lütfen yeni bir bağlantı isteyin.",
+    "AUTH_EMAIL_ALREADY_VERIFIED": "E-posta adresiniz zaten doğrulanmış.",
     "CART_ITEM_OUT_OF_STOCK": "Sepetinizdeki bir ürün için yeterli stok yok.",
     "ORDER_INVALID_TRANSITION": "Sipariş bu duruma geçirilemez.",
     "UNKNOWN": "İşlem tamamlanamadı. Lütfen tekrar deneyin."

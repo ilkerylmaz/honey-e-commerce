@@ -1,0 +1,25 @@
+package com.kovan.shop.notification;
+
+import java.time.Duration;
+
+/**
+ * Transactional e-mails (spec §8, ADR-0010). Every method returns at once: the mail is rendered and sent on Spring
+ * Boot's {@code applicationTaskExecutor}. A failure is logged (recipient masked) and not reported to the caller, so the
+ * caller's response neither waits for nor depends on SMTP. Callers invoke these after their transaction has committed.
+ *
+ * <p>Links carry single-use secrets. They exist only in the mail; this module never logs or stores them.
+ */
+public interface NotificationApi {
+
+    /** "Verify your e-mail address" with the verification link, valid for {@code validity}. */
+    void sendEmailVerification(MailRecipient recipient, String link, Duration validity);
+
+    /** "You already have an account" after a registration attempt with the recipient's address. */
+    void sendExistingAccountNotice(MailRecipient recipient, String loginLink, String resetLink);
+
+    /** "Reset your password" with the reset link, valid for {@code validity}. */
+    void sendPasswordReset(MailRecipient recipient, String link, Duration validity);
+
+    /** "Your password was changed". */
+    void sendPasswordChanged(MailRecipient recipient);
+}

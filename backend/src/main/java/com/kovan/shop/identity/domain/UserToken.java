@@ -50,6 +50,19 @@ public class UserToken {
         this.createdAt = Objects.requireNonNull(now);
     }
 
+    /** Not used yet and not expired. */
+    public boolean isUsable(Instant now) {
+        return usedAt == null && now.isBefore(expiresAt);
+    }
+
+    /** Consumes the token; it is never valid again. */
+    public void markUsed(Instant now) {
+        if (usedAt != null) {
+            throw new IllegalStateException("The token has already been used");
+        }
+        this.usedAt = Objects.requireNonNull(now);
+    }
+
     public UUID getId() {
         return id;
     }

@@ -1,0 +1,13 @@
+[# th:if="${firstName != null}"][(#{mail.greeting(${firstName})})][/][# th:unless="${firstName != null}"][(#{mail.greeting.anonymous})][/]
+
+[(#{mail.existing-account.intro})]
+
+[(#{mail.existing-account.login})]: [(${loginLink})]
+
+[(#{mail.existing-account.reset-hint})]
+[(${resetLink})]
+
+[(#{mail.existing-account.ignore})]
+
+--
+[(#{mail.footer})]

@@ -16,6 +16,8 @@ class IdentityPropertiesTest {
             .withPropertyValues(
                     "app.identity.refresh-token-ttl=30d",
                     "app.identity.session-max-age=90d",
+                    "app.identity.email-verification-ttl=24h",
+                    "app.identity.password-reset-ttl=1h",
                     "app.identity.legal.membership-agreement-version=1.0",
                     "app.identity.legal.privacy-notice-version=1.0",
                     "app.identity.legal.commercial-message-version=1.0");
@@ -40,9 +42,18 @@ class IdentityPropertiesTest {
                 .withUserConfiguration(Properties.class)
                 .withPropertyValues(
                         "app.identity.refresh-token-ttl=30d",
+                        "app.identity.email-verification-ttl=24h",
+                        "app.identity.password-reset-ttl=1h",
                         "app.identity.legal.membership-agreement-version=1.0",
                         "app.identity.legal.privacy-notice-version=1.0",
                         "app.identity.legal.commercial-message-version=1.0")
+                .run(context -> assertThat(context).hasFailed());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"email-verification-ttl", "password-reset-ttl"})
+    void linkValiditiesAreRequired(String property) {
+        runner.withPropertyValues("app.identity." + property + "=")
                 .run(context -> assertThat(context).hasFailed());
     }
 

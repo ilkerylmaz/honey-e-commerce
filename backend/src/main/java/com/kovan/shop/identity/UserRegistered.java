@@ -3,10 +3,11 @@ package com.kovan.shop.identity;
 import java.util.UUID;
 
 /**
- * A new account was created (status PENDING_VERIFICATION). Published inside the registration transaction.
+ * A new account was created (status PENDING_VERIFICATION). Published inside the registration transaction; no module
+ * listens yet.
  *
- * <p>Hand-off to work package 1.3: a listener in identity creates the e-mail verification token and publishes
- * {@code EmailVerificationRequested}, which notification turns into the mail. This event deliberately carries no token,
- * so it may go through the Spring Modulith event publication registry (spec §8).
+ * <p>Not used for the verification mail: identity issues the token and calls the notification module's NotificationApi
+ * after commit itself (spec §8), because an event carrying the token would put it into the event publication registry.
+ * This event carries no secret, so a later listener may go through the registry.
  */
 public record UserRegistered(UUID userId) {}

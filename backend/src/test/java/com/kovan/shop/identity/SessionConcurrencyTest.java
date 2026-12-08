@@ -3,12 +3,16 @@ package com.kovan.shop.identity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.kovan.shop.common.domain.DomainException;
 import com.kovan.shop.identity.application.AuthService;
 import com.kovan.shop.identity.application.ClientInfo;
 import com.kovan.shop.identity.application.IssuedTokens;
+import com.kovan.shop.identity.application.PasswordResetService;
+import com.kovan.shop.identity.infrastructure.UserRepository;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -34,7 +38,13 @@ class SessionConcurrencyTest extends AuthApiTest {
     private AuthService auth;
 
     @Autowired
+    private PasswordResetService passwordReset;
+
+    @Autowired
     private TransactionTemplate transaction;
+
+    @Autowired
+    private UserRepository users;
 
     private final ExecutorService pool = Executors.newFixedThreadPool(2);
 
@@ -87,6 +97,85 @@ class SessionConcurrencyTest extends AuthApiTest {
         logout.get(WAIT_SECONDS, TimeUnit.SECONDS);
 
         assertThat(activeTokensOfUser(session.userId())).isZero();
+    }
+
+    /** Criterion 20 under concurrency: a refresh in flight during a password reset cannot escape the revocation. */
+    @Test
+    void passwordResetWaitsForAnInFlightRotationAndRevokesItsResult() throws Exception {
+        Session session = newSession();
+        assertThat(forgotPassword(session.email())).hasStatus(202);
+        String resetToken = resetToken(session.email());
+
+        InFlight rotation = rotateAndHold(session.refreshToken());
+        Future<?> reset = pool.submit(() -> passwordReset.reset(resetToken, "Yeni-Petek-Şifresi-7"));
+
+        assertBlocked(reset);
+        assertThat(rotation.commit()).isPresent();
+        reset.get(WAIT_SECONDS, TimeUnit.SECONDS);
+
+        assertThat(activeTokensOfUser(session.userId())).isZero();
+    }
+
+    /**
+     * A login with the old password passes bcrypt against the row as it was before a reset committed. It must not start
+     * a session after the reset revoked them all: after taking the user lock it reads the committed hash again.
+     */
+    @Test
+    void loginWithTheOldPasswordDuringAResetFails() throws Exception {
+        String email = uniqueEmail();
+        UUID userId = registeredUser(email);
+        assertThat(forgotPassword(email)).hasStatus(202);
+        String resetToken = resetToken(email);
+
+        CountDownLatch release = holdOpen(() -> passwordReset.reset(resetToken, "Yeni-Petek-Şifresi-7"));
+        Future<IssuedTokens> login = pool.submit(() -> auth.login(email, PASSWORD, CLIENT));
+
+        assertBlocked(login);
+        release.countDown();
+        assertFailsWith(login, "AUTH_INVALID_CREDENTIALS");
+        assertThat(activeTokensOfUser(userId)).isZero();
+        assertThat(login(email, "Yeni-Petek-Şifresi-7")).hasStatusOk();
+    }
+
+    /** The same re-check covers a ban that commits while a login with the right password waits for the lock. */
+    @Test
+    void loginDuringABanFails() throws Exception {
+        String email = uniqueEmail();
+        UUID userId = registeredUser(email);
+
+        CountDownLatch release = holdOpen(() -> {
+            users.lockById(userId);
+            setStatus(userId, "BANNED");
+        });
+        Future<IssuedTokens> login = pool.submit(() -> auth.login(email, PASSWORD, CLIENT));
+
+        assertBlocked(login);
+        release.countDown();
+        assertFailsWith(login, "AUTH_ACCOUNT_DISABLED");
+        assertThat(activeTokensOfUser(userId)).isZero();
+    }
+
+    /** Runs {@code action} in a transaction that stays open until the returned latch is released. */
+    private CountDownLatch holdOpen(Runnable action) throws InterruptedException {
+        CountDownLatch done = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        pool.submit(() -> transaction.executeWithoutResult(status -> {
+            action.run();
+            done.countDown();
+            await(release);
+        }));
+        assertThat(done.await(WAIT_SECONDS, TimeUnit.SECONDS))
+                .as("held action done")
+                .isTrue();
+        return release;
+    }
+
+    private static void assertFailsWith(Future<?> operation, String code) {
+        assertThatThrownBy(() -> operation.get(WAIT_SECONDS, TimeUnit.SECONDS))
+                .isInstanceOf(ExecutionException.class)
+                .cause()
+                .isInstanceOf(DomainException.class)
+                .hasMessage(code);
     }
 
     /** Starts a rotation in its own transaction and holds the transaction open after the successor was inserted. */

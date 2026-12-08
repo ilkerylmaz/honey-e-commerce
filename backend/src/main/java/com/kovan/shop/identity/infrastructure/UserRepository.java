@@ -25,8 +25,9 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     /**
      * Locks the user row until the end of the transaction. Every change to a user's sessions (login, refresh, logout,
-     * logout everywhere, and later password reset/change) takes this lock first, so a revocation cannot miss a token
-     * that a concurrent rotation has inserted but not committed yet. Lock order: user row, then token rows.
+     * logout everywhere, password reset, and later password change) takes this lock first, so a revocation cannot miss a token
+     * that a concurrent rotation has inserted but not committed yet. E-mail verification and reset tokens are issued
+     * and consumed under it too. Lock order: user row, then token rows.
      *
      * <p>FOR NO KEY UPDATE does not block the FOR KEY SHARE locks taken by foreign keys that reference the user.
      *
@@ -34,4 +35,19 @@ public interface UserRepository extends JpaRepository<User, UUID> {
      */
     @Query(value = "SELECT id FROM shop.users WHERE id = :id FOR NO KEY UPDATE", nativeQuery = true)
     Optional<UUID> lockById(@Param("id") UUID id);
+
+    /**
+     * The committed password hash and status, read from the database rather than the persistence context. Login calls it
+     * after {@link #lockById} to see a password reset or ban that committed after its first read.
+     */
+    @Query(
+            value = "SELECT password_hash AS passwordHash, status AS status FROM shop.users WHERE id = :id",
+            nativeQuery = true)
+    Optional<Credentials> findCredentialsById(@Param("id") UUID id);
+
+    interface Credentials {
+        String getPasswordHash();
+
+        String getStatus();
+    }
 }
