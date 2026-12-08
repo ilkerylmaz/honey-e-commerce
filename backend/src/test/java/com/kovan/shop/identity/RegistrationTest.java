@@ -3,6 +3,7 @@ package com.kovan.shop.identity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
+import com.kovan.shop.RecordingMailSender.RecordedMail;
 import com.kovan.shop.identity.domain.ConsentType;
 import java.util.List;
 import java.util.Map;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.event.ApplicationEvents;
@@ -25,7 +27,7 @@ class RegistrationTest extends AuthApiTest {
     @Autowired
     private ApplicationEvents events;
 
-    /** Criterion 1 (the verification e-mail itself arrives with work package 1.3, triggered by UserRegistered). */
+    /** Criterion 1 (the verification mail itself: EmailVerificationTest). */
     @Test
     void newEmailCreatesPendingCustomerWithConsents() {
         String email = uniqueEmail();
@@ -53,7 +55,9 @@ class RegistrationTest extends AuthApiTest {
                 .containsExactlyInAnyOrder(
                         tuple("MEMBERSHIP_AGREEMENT", "1.0", "127.0.0.1"), tuple("PRIVACY_NOTICE", "1.0", "127.0.0.1"));
         assertThat(events.stream(UserRegistered.class)).containsExactly(new UserRegistered(userId));
-        assertThat(events.stream(RegistrationAttemptedForExistingEmail.class)).isEmpty();
+        assertThat(mailsTo(email))
+                .singleElement()
+                .satisfies(mail -> assertThat(mail.subject()).isEqualTo(VERIFICATION_SUBJECT));
     }
 
     @Test
@@ -71,7 +75,7 @@ class RegistrationTest extends AuthApiTest {
                         ConsentType.COMMERCIAL_MESSAGE.name());
     }
 
-    /** Criterion 2: same response, nothing created, the owner is notified through an event. */
+    /** Criterion 2: same response, nothing created, the owner gets the "you already have an account" mail. */
     @Test
     void existingEmailGetsTheSameResponseAndCreatesNothing() {
         String email = uniqueEmail();
@@ -91,9 +95,92 @@ class RegistrationTest extends AuthApiTest {
                         .single())
                 .isEqualTo(1);
         assertThat(consents(userId)).hasSize(2);
-        assertThat(events.stream(RegistrationAttemptedForExistingEmail.class))
-                .containsExactly(new RegistrationAttemptedForExistingEmail(userId));
         assertThat(events.stream(UserRegistered.class)).isEmpty();
+        assertThat(mailsTo(email))
+                .extracting(mail -> mail.subject())
+                .containsExactlyInAnyOrder(VERIFICATION_SUBJECT, EXISTING_ACCOUNT_SUBJECT);
+        RecordedMail notice = lastMailTo(email, EXISTING_ACCOUNT_SUBJECT);
+        // The account is not verified yet: its name may not be the address owner's, so it is not used.
+        assertThat(notice.text())
+                .startsWith("Merhaba,")
+                .doesNotContain("Ayşe")
+                .contains("http://localhost:5173/giris")
+                .contains("http://localhost:5173/sifremi-unuttum")
+                .doesNotContain("token=");
+        assertThat(notice.html()).contains("href=\"http://localhost:5173/giris\"");
+    }
+
+    /** Once the address is verified, mails to the stored owner use the stored name. */
+    @Test
+    void noticeToAVerifiedAccountUsesItsName() {
+        String email = uniqueEmail();
+        registeredUser(email);
+        assertThat(verifyEmail(verificationToken(email))).hasStatus(204);
+
+        assertThat(register(email, PASSWORD)).hasStatus(202);
+
+        assertThat(lastMailTo(email, EXISTING_ACCOUNT_SUBJECT).text()).startsWith("Merhaba Ayşe,");
+    }
+
+    /** Spec §6.2: names are letters (any script, with marks), spaces and . ' - only. */
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"Çağrı", "Şükrü-Öz", "O'Neil", "İlkay Gündoğan", "J. R.", "Zoë", "Ñandú"})
+    void turkishAndOtherNamesAreAccepted(String name) {
+        String email = uniqueEmail();
+        String body = registerBody(email, PASSWORD, true, true, false)
+                .replace("\"Ayşe\"", quoted(name))
+                .replace("\"Yılmaz\"", quoted(name));
+
+        assertThat(post("/register", body)).hasStatus(202);
+    }
+
+    /** Names reach mails: no line breaks, links, digits or markup. */
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(
+            strings = {
+                "Ayşe\nVisit https://evil.example",
+                "https://evil.example",
+                "evil.example/x",
+                "Ayşe2",
+                "<b>Ayşe</b>",
+                "Ayşe\tYılmaz",
+                "Ayşe@evil"
+            })
+    void namesWithOtherCharactersAreRejected(String name) {
+        for (String field : List.of("firstName", "lastName")) {
+            String email = uniqueEmail();
+            String original = field.equals("firstName") ? "\"Ayşe\"" : "\"Yılmaz\"";
+            MvcTestResult result = post(
+                    "/register",
+                    registerBody(email, PASSWORD, true, true, false).replace(original, quoted(name)));
+
+            assertProblem(result, 400, "VALIDATION_FAILED");
+            assertThat(result)
+                    .bodyJson()
+                    .extractingPath("$.errors")
+                    .asArray()
+                    .extracting("field", "code")
+                    .containsExactly(tuple(field, "NAME_INVALID_CHARACTERS"));
+            assertNoUser(email);
+        }
+    }
+
+    /** Criterion 2: a deleted account gets no mail (its address is anonymised; this guards the status as well). */
+    @Test
+    void deletedAccountGetsNoExistingAccountMail() {
+        String email = uniqueEmail();
+        UUID userId = registeredUser(email);
+        markDeleted(userId);
+        int before = mailsTo(email).size();
+
+        assertThat(register(email, PASSWORD)).hasStatus(202);
+
+        assertThat(mailsTo(email)).hasSize(before);
+        assertThat(jdbc.sql("SELECT count(*) FROM shop.users WHERE email = :email")
+                        .param("email", email)
+                        .query(Integer.class)
+                        .single())
+                .isEqualTo(1);
     }
 
     /** Criterion 3. */

@@ -23,9 +23,10 @@ final class SecurityPaths {
     static final RequestMatcher AUTH_POST = pathPattern(HttpMethod.POST, AUTH + "/**");
 
     /** Public auth endpoints. They also ignore any Authorization header, so a stale access token cannot block them. */
-    static final RequestMatcher PUBLIC_AUTH = new OrRequestMatcher(Stream.of("register", "login", "refresh", "logout")
-            .map(name -> (RequestMatcher) pathPattern(HttpMethod.POST, AUTH + "/" + name))
-            .toList());
+    static final RequestMatcher PUBLIC_AUTH = new OrRequestMatcher(
+            Stream.of("register", "verify-email", "forgot-password", "reset-password", "login", "refresh", "logout")
+                    .map(name -> (RequestMatcher) pathPattern(HttpMethod.POST, AUTH + "/" + name))
+                    .toList());
 
     static final RequestMatcher HEALTH = pathPattern(HttpMethod.GET, "/actuator/health");
     static final RequestMatcher LOCATIONS = pathPattern(HttpMethod.GET, "/api/v1/locations/**");

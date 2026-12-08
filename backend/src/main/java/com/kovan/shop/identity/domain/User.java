@@ -101,6 +101,37 @@ public class User {
         this.updatedAt = now;
     }
 
+    /**
+     * The owner proved that the address is theirs (verification link or password reset link). A pending account becomes
+     * active; other statuses are left alone. Idempotent.
+     */
+    public void verifyEmail(Instant now) {
+        if (emailVerifiedAt == null) {
+            emailVerifiedAt = Objects.requireNonNull(now);
+            updatedAt = now;
+        }
+        if (status == UserStatus.PENDING_VERIFICATION) {
+            status = UserStatus.ACTIVE;
+            updatedAt = Objects.requireNonNull(now);
+        }
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerifiedAt != null;
+    }
+
+    /** {@code passwordHash} is an encoded hash with its {@code {id}} prefix, never the password. */
+    public void changePassword(String passwordHash, Instant now) {
+        this.passwordHash = Objects.requireNonNull(passwordHash);
+        this.updatedAt = Objects.requireNonNull(now);
+    }
+
+    /** Lifts a login lockout and forgets earlier failed attempts. */
+    public void clearLock() {
+        failedLoginCount = 0;
+        lockedUntil = null;
+    }
+
     public UUID getId() {
         return id;
     }

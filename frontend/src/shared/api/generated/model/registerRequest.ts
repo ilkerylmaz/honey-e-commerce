@@ -14,13 +14,17 @@ export interface RegisterRequest {
   /** 10+ characters, at most 72 UTF-8 bytes, not a common password, not the e-mail */
   password: string;
   /**
+   * Letters (any script, with marks), spaces and . ' - only
    * @minLength 0
    * @maxLength 50
+   * @pattern [\p{L}\p{M} .'-]*
    */
   firstName: string;
   /**
+   * Letters (any script, with marks), spaces and . ' - only
    * @minLength 0
    * @maxLength 50
+   * @pattern [\p{L}\p{M} .'-]*
    */
   lastName: string;
   /** Must be true */

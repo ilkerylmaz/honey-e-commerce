@@ -8,9 +8,15 @@ import jakarta.validation.ConstraintValidatorContext;
 class AcceptablePasswordValidator implements ConstraintValidator<AcceptablePassword, PasswordCandidate> {
 
     private final PasswordPolicy policy;
+    private String field = "password";
 
     AcceptablePasswordValidator(PasswordPolicy policy) {
         this.policy = policy;
+    }
+
+    @Override
+    public void initialize(AcceptablePassword annotation) {
+        this.field = annotation.field();
     }
 
     @Override
@@ -23,7 +29,7 @@ class AcceptablePasswordValidator implements ConstraintValidator<AcceptablePassw
                     context.disableDefaultConstraintViolation();
                     // The template is the error code; ApiExceptionHandler reports it as errors[].code.
                     context.buildConstraintViolationWithTemplate(code)
-                            .addPropertyNode("password")
+                            .addPropertyNode(field)
                             .addConstraintViolation();
                     return false;
                 })

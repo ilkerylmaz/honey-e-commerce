@@ -44,6 +44,9 @@ class JwtKeysRequiredTest {
                         "--spring.datasource.username=" + IntegrationTest.POSTGRES.getUsername(),
                         "--spring.datasource.password=" + IntegrationTest.POSTGRES.getPassword(),
                         "--server.port=0",
+                        "--app.frontend.url=https://shop.example",
+                        "--spring.mail.host=smtp.example",
+                        "--app.mail.from=Kovan <no-reply@shop.example>",
                         "--app.jwt.private-key=",
                         "--app.jwt.public-key=",
                         "--app.jwt.allow-ephemeral-keys=true"))

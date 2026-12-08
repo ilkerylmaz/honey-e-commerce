@@ -33,6 +33,7 @@ public class AuthService {
     private final UserRepository users;
     private final RefreshTokenRepository refreshTokens;
     private final SessionTokens sessionTokens;
+    private final SessionRevocation sessionRevocation;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
 
@@ -43,11 +44,13 @@ public class AuthService {
             UserRepository users,
             RefreshTokenRepository refreshTokens,
             SessionTokens sessionTokens,
+            SessionRevocation sessionRevocation,
             PasswordEncoder passwordEncoder,
             Clock clock) {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.sessionTokens = sessionTokens;
+        this.sessionRevocation = sessionRevocation;
         this.passwordEncoder = passwordEncoder;
         this.clock = clock;
         this.dummyPasswordHash = passwordEncoder.encode(OpaqueToken.generate());
@@ -80,8 +83,22 @@ public class AuthService {
             log.info("Login refused: user {} is banned", user.getId());
             throw new DomainException(ErrorCodes.AUTH_ACCOUNT_DISABLED, HttpStatus.FORBIDDEN);
         }
-        // Serialises with logout everywhere (and later password reset), so a revocation cannot miss this session.
+        // Serialises with logout everywhere and password reset, so a revocation cannot miss this session.
         users.lockById(user.getId());
+        // The checks above used the row as it was before the lock. A password reset or ban may have committed while
+        // this
+        // request waited; with the lock held, look again at the committed row.
+        UserRepository.Credentials current =
+                users.findCredentialsById(user.getId()).orElseThrow(AuthService::invalidCredentials);
+        if (!current.getPasswordHash().equals(user.getPasswordHash())
+                || UserStatus.DELETED.name().equals(current.getStatus())) {
+            log.info("Login refused: credentials of user {} changed during the login", user.getId());
+            throw invalidCredentials();
+        }
+        if (UserStatus.BANNED.name().equals(current.getStatus())) {
+            log.info("Login refused: user {} was banned during the login", user.getId());
+            throw new DomainException(ErrorCodes.AUTH_ACCOUNT_DISABLED, HttpStatus.FORBIDDEN);
+        }
         SessionTokens.Issued issued = sessionTokens.startSession(user, client);
         log.info(
                 "Login succeeded: user {}, session {}",
@@ -165,8 +182,7 @@ public class AuthService {
     /** Ends every session of the user. Access tokens stay valid until they expire (at most 15 minutes). */
     @Transactional
     public void logoutEverywhere(UUID userId) {
-        users.lockById(userId);
-        int revoked = refreshTokens.revokeAllOfUser(userId, clock.instant());
+        int revoked = sessionRevocation.revokeAll(userId);
         log.info("Logout everywhere: user {} ({} active tokens revoked)", userId, revoked);
     }
 
