@@ -8,8 +8,10 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
@@ -24,7 +26,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-@WebMvcTest
+/*
+ * Tests the MVC error rendering only. The slice would apply Spring Boot's default security instead of SecurityConfig, so
+ * the servlet filters are left out; the security responses are covered by the integration tests.
+ */
+@WebMvcTest(controllers = ApiExceptionHandlerTest.ProbeController.class)
+@AutoConfigureMockMvc(addFilters = false)
 @Import(ApiExceptionHandlerTest.ProbeController.class)
 @ActiveProfiles("test")
 class ApiExceptionHandlerTest {
@@ -43,6 +50,20 @@ class ApiExceptionHandlerTest {
                 .asArray()
                 .extracting("field", "code")
                 .containsExactlyInAnyOrder(tuple("email", "Email"), tuple("name", "NotBlank"));
+    }
+
+    /** A constraint whose message template is an UPPER_SNAKE_CASE word reports that word as the code. */
+    @Test
+    void constraintMayReportItsOwnCode() {
+        MvcTestResult result = postJson("{\"name\":\"x\",\"nickname\":\"abcd\",\"motto\":\"abcd\"}");
+
+        assertProblem(result, 400, "VALIDATION_FAILED");
+        assertThat(result)
+                .bodyJson()
+                .extractingPath("$.errors")
+                .asArray()
+                .extracting("field", "code")
+                .containsExactlyInAnyOrder(tuple("nickname", "NICKNAME_TOO_LONG"), tuple("motto", "Size"));
     }
 
     @Test
@@ -136,7 +157,11 @@ class ApiExceptionHandlerTest {
                 .hasPath("$.instance");
     }
 
-    record ProbeRequest(@Email String email, @NotBlank String name) {}
+    record ProbeRequest(
+            @Email String email,
+            @NotBlank String name,
+            @Size(max = 3, message = "NICKNAME_TOO_LONG") String nickname,
+            @Size(max = 3, message = "too long") String motto) {}
 
     @RestController
     static class ProbeController {

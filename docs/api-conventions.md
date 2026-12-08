@@ -35,7 +35,9 @@ RFC 9457 `ProblemDetail` (`application/problem+json`) ve makine tarafından okun
 }
 ```
 
-`errors` yalnızca validasyon hatalarında bulunur.
+`errors` yalnızca validasyon hatalarında bulunur. `errors[].code` çoğunlukla kısıtın adıdır (`Email`, `Size`, `NotBlank`); bazı kurallar kendi kodunu verir (ör. şifre için `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `PASSWORD_TOO_COMMON`).
+
+`/api/**` dışında izin verilmeyen bir yol, var olmayan bir yol gibi `404 RESOURCE_NOT_FOUND` döner.
 
 ## Hata kodları
 Biçim: `ALAN_DURUM`. Yeni bir kod eklendiğinde bu tabloya ve `tr.json`'a yazılır.
@@ -47,6 +49,11 @@ Biçim: `ALAN_DURUM`. Yeni bir kod eklendiğinde bu tabloya ve `tr.json`'a yazı
 | `INTERNAL_ERROR` | 500 | Beklenmeyen hata (ayrıntı sızdırılmaz) |
 | `REQUEST_NOT_SUPPORTED` | 4xx | İstek biçimi desteklenmiyor (yöntem 405, içerik tipi 415, kabul edilmeyen yanıt tipi 406 vb.) |
 | `AUTH_INVALID_CREDENTIALS` | 401 | E-posta veya şifre hatalı |
+| `AUTH_UNAUTHENTICATED` | 401 | Access token yok, geçersiz veya süresi dolmuş |
+| `AUTH_REFRESH_INVALID` | 401 | Refresh token yok, geçersiz, süresi dolmuş veya iptal edilmiş (cookie silinir) |
+| `AUTH_ACCESS_DENIED` | 403 | Yetki yok |
+| `AUTH_ACCOUNT_DISABLED` | 403 | Hesap engellenmiş |
+| `AUTH_CSRF_CHECK_FAILED` | 403 | `/api/v1/auth/**` altındaki `POST` isteğinde `X-Requested-With: XMLHttpRequest` başlığı eksik |
 | `CART_ITEM_OUT_OF_STOCK` | 409 | Stok yetersiz |
 | `ORDER_INVALID_TRANSITION` | 409 | Geçersiz durum geçişi |
 

@@ -8,10 +8,21 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 @ActiveProfiles(profiles = "prod", inheritProfiles = false)
 class ProdProfileTest extends IntegrationTest {
+
+    /** prod refuses to start without keys (see JwtKeysRequiredTest). */
+    private static final TestJwtKeys KEYS = TestJwtKeys.generate();
+
+    @DynamicPropertySource
+    static void jwtKeys(DynamicPropertyRegistry registry) {
+        registry.add("app.jwt.private-key", KEYS::privatePem);
+        registry.add("app.jwt.public-key", KEYS::publicPem);
+    }
 
     @Autowired
     private MockMvcTester mvc;

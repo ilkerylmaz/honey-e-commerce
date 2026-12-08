@@ -2,8 +2,11 @@ package com.kovan.shop.common.api;
 
 import com.kovan.shop.common.domain.DomainException;
 import com.kovan.shop.common.domain.ErrorCodes;
+import jakarta.validation.ConstraintViolation;
 import java.net.URI;
 import java.util.List;
+import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,6 +16,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AuthenticationTrustResolver;
+import org.springframework.security.authentication.AuthenticationTrustResolverImpl;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.method.ParameterErrors;
 import org.springframework.validation.method.ParameterValidationResult;
@@ -35,11 +43,33 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     private static final String CODE = "code";
     private static final String ERRORS = "errors";
 
+    /** A constraint that reports its own error code uses it as the message template, e.g. PASSWORD_TOO_SHORT. */
+    private static final Pattern OWN_CODE = Pattern.compile("[A-Z][A-Z0-9]*(_[A-Z0-9]+)+");
+
+    private static final AuthenticationTrustResolver TRUST_RESOLVER = new AuthenticationTrustResolverImpl();
+
     @ExceptionHandler(DomainException.class)
     ResponseEntity<Object> handleDomain(DomainException ex, WebRequest request) {
         ProblemDetail body = ProblemDetail.forStatus(ex.status());
         body.setProperty(CODE, ex.code());
-        return handleExceptionInternal(ex, body, new HttpHeaders(), ex.status(), request);
+        HttpHeaders headers = new HttpHeaders();
+        headers.addAll(ex.headers());
+        return handleExceptionInternal(ex, body, headers, ex.status(), request);
+    }
+
+    /**
+     * Method security ({@code @PreAuthorize}) denials happen inside Spring MVC, after the security filters. They get the
+     * same responses as the filter chain: 401 without an authenticated user, 403 otherwise.
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    ResponseEntity<Object> handleAccessDenied(AccessDeniedException ex, WebRequest request) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        boolean authenticated = authentication != null && TRUST_RESOLVER.isAuthenticated(authentication);
+        return handleDomain(
+                authenticated
+                        ? new DomainException(ErrorCodes.AUTH_ACCESS_DENIED, HttpStatus.FORBIDDEN)
+                        : new DomainException(ErrorCodes.AUTH_UNAUTHENTICATED, HttpStatus.UNAUTHORIZED),
+                request);
     }
 
     @ExceptionHandler(Exception.class)
@@ -112,7 +142,15 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private static FieldViolation toViolation(FieldError error) {
-        return new FieldViolation(error.getField(), error.getCode());
+        return new FieldViolation(error.getField(), ownCode(error).orElse(error.getCode()));
+    }
+
+    private static Optional<String> ownCode(FieldError error) {
+        if (!error.contains(ConstraintViolation.class)) {
+            return Optional.empty();
+        }
+        String template = error.unwrap(ConstraintViolation.class).getMessageTemplate();
+        return template != null && OWN_CODE.matcher(template).matches() ? Optional.of(template) : Optional.empty();
     }
 
     private static Stream<FieldViolation> toViolations(ParameterValidationResult result) {

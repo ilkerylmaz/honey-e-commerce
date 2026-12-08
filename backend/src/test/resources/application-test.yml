@@ -4,3 +4,9 @@ management:
     web:
       cors:
         allowed-origins: http://localhost:5173
+
+app:
+  cors:
+    allowed-origins: http://localhost:5173
+  jwt:
+    allow-ephemeral-keys: true
