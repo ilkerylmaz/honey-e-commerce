@@ -101,6 +101,7 @@ Bu kararların teknik gerekçeleri `docs/adr/` altında ADR (Architecture Decisi
 | 0007 | i18n: içerik çeviri tabloları baştan kurulur, MVP'de sadece `tr` |
 | 0008 | OpenAPI'den TypeScript client üretimi (orval). Elle yazılan API tipi yok |
 | 0009 | Kod, commit ve tanımlayıcılar İngilizce. UI metinleri i18n anahtarlarıyla. Dokümanlar Türkçe |
+| 0010 | Modüllerin açık arayüzü (`<Modül>Api`) ve event'leri modülün kök paketinde durur |
 
 ---
 
@@ -334,7 +335,9 @@ Kritik akışlarda (ödeme → sipariş durumu) event dinleyicisi **aynı transa
 - JWT imza anahtarları ortam değişkeninden veya secret store'dan okunur. Repo'da anahtar bulunmaz.
 
 ### 7.2 Uç noktalar
-`POST /auth/register` · `POST /auth/verify-email` · `POST /auth/resend-verification` · `POST /auth/login` · `POST /auth/refresh` · `POST /auth/logout` · `POST /auth/forgot-password` · `POST /auth/reset-password` · `GET /me` · `PATCH /me` · `POST /me/change-password` · `GET|POST|PUT|DELETE /me/addresses`
+`POST /auth/register` · `POST /auth/verify-email` · `POST /auth/resend-verification` · `POST /auth/login` · `POST /auth/refresh` · `POST /auth/logout` · `POST /auth/logout-all` · `POST /auth/forgot-password` · `POST /auth/reset-password` · `GET /me` · `PATCH /me` · `POST /me/change-password` · `POST /me/deletion` · `GET|POST|PUT|DELETE /me/addresses` · `GET /locations/cities[/{id}/districts]`
+
+Ayrıntılar ve Faz 1 kararları: [docs/specs/F1-auth.md](specs/F1-auth.md).
 
 ### 7.3 Kurallar
 - Şifreler `DelegatingPasswordEncoder` ile saklanır (varsayılan bcrypt). Bu sayede ileride algoritma değişirse geçiş kolay olur.
