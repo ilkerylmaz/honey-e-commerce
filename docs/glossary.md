@@ -62,6 +62,11 @@ Kodda **İngilizce** sütundaki ad kullanılır (bkz. [ADR-0009](adr/0009-dil-ko
 | Üye / Müşteri | `User` / rol `CUSTOMER` | |
 | Rol / İzin | `Role` / `Permission` | İzin kodu: `catalog:write` |
 | Adres | `Address` | |
+| İl / İlçe | `City` / `District` | İl kimliği plaka kodudur |
+| Oturum | session (`sid`) | Bir refresh token ailesi (`family_id`) |
+| Üyelik sözleşmesi | `MEMBERSHIP_AGREEMENT` | Kayıtta zorunlu onay |
+| Ticari elektronik ileti izni | `COMMERCIAL_MESSAGE` / `commercialMessageConsent` | Kampanya e-postası izni, isteğe bağlı |
+| Onay kaydı | `UserConsent` | Belge sürümü, zaman ve IP ile |
 | Ön bilgilendirme formu | `PRE_INFO_FORM` | |
 | Mesafeli satış sözleşmesi | `DISTANCE_SALES` | |
 | KVKK aydınlatma metni | privacy notice | |

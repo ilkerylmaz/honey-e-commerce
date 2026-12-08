@@ -30,4 +30,4 @@ Komutlar Git Bash içindir; PowerShell'de `.\mvnw`. Testler ve lokal çalıştı
 - Supabase: session pooler (5432). 6543 transaction mode kullanma. Şema yalnızca Flyway ile değişir.
 - `main`'e girmiş migration değiştirilmez, yeni `V{n}` yazılır (hook engeller).
 - Kart verisi (PAN, CVC, SKT) asla loglanmaz veya saklanmaz.
-- Açık karar (Faz 1 öncesi): Spring Modulith yalnızca modülün kök paketini dışarı açar; public servis ve event'lerin yeri netleşmeli.
+- Spring Modulith yalnızca modülün kök paketini dışarı açar: modüller arası servis arayüzü (`<Modül>Api`) ve event record'ları kök pakette durur (ADR-0010).
