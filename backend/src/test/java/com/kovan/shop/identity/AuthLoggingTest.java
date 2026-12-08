@@ -89,7 +89,10 @@ class AuthLoggingTest extends AuthApiTest {
         String resent = verificationToken(email);
         secrets.add(resent);
         assertThat(verifyEmail(verification)).hasStatus(400);
-        assertThat(verifyEmail(resent)).hasStatus(204);
+        String wrongVerifyPassword = "Yanlış-Doğrulama-Şifresi-5";
+        secrets.add(wrongVerifyPassword);
+        assertThat(verifyEmail(resent, wrongVerifyPassword)).hasStatus(400);
+        assertThat(verifyEmail(resent, PASSWORD)).hasStatus(204);
         assertThat(forgotPassword(email)).hasStatus(202);
         assertThat(forgotPassword(otherEmail)).hasStatus(202);
         String reset = resetToken(email);
@@ -104,6 +107,7 @@ class AuthLoggingTest extends AuthApiTest {
                 .contains("Login succeeded")
                 .contains("Revoked refresh token reused")
                 .contains("Logout everywhere")
+                .contains("E-mail verification refused: wrong password")
                 .contains("E-mail verified")
                 .contains("Password reset: user")
                 .contains("Mail PASSWORD_CHANGED sent to MailRecipient[u***@example.com]")

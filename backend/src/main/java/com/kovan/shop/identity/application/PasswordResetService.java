@@ -57,7 +57,7 @@ public class PasswordResetService {
     @Transactional
     public void requestReset(String email) {
         Optional<User> account =
-                users.findByEmail(EmailAddress.normalize(email)).filter(EmailVerificationService::isLive);
+                users.findByEmail(EmailAddress.normalize(email)).filter(User::isLive);
         if (account.isEmpty()) {
             log.info("Password reset requested for an unknown or ineligible account");
             return;
@@ -70,19 +70,17 @@ public class PasswordResetService {
     }
 
     /**
-     * Sets a new password with a reset token. Ends every session (lock order: user row, then tokens), lifts a lockout,
-     * activates a pending account (the owner proved the address) and mails "your password was changed". An invalid
-     * token fails with 400 AUTH_TOKEN_INVALID; a password equal to the account's e-mail with 400 VALIDATION_FAILED, and
-     * then the token stays usable.
+     * Sets a new password with a reset token. Ends every session (lock order: user row, then tokens), lifts a lockout
+     * and mails "your password was changed". The status and the verification are left alone: a pending account stays
+     * pending, so its name (chosen by whoever registered) is not used in mails, and the owner verifies afterwards with a
+     * new link and the new password (spec §6.1). An invalid token fails with 400 AUTH_TOKEN_INVALID; a password equal to
+     * the account's e-mail with 400 VALIDATION_FAILED, and then the token stays usable.
      */
     @Transactional
     public void reset(String rawToken, String newPassword) {
-        UUID userId = emailTokens
-                .consume(rawToken, UserTokenType.PASSWORD_RESET)
-                .orElseThrow(EmailVerificationService::invalidToken);
-        User user = users.findById(userId)
-                .filter(EmailVerificationService::isLive)
-                .orElseThrow(EmailVerificationService::invalidToken);
+        UUID userId =
+                emailTokens.consume(rawToken, UserTokenType.PASSWORD_RESET).orElseThrow(EmailTokens::invalidToken);
+        User user = users.findById(userId).filter(User::isLive).orElseThrow(EmailTokens::invalidToken);
         // The request has no e-mail, so the "not the e-mail itself" rule is checked here.
         passwordPolicy.check(newPassword, user.getEmail()).ifPresent(code -> {
             throw new FieldValidationException(NEW_PASSWORD_FIELD, code);
@@ -90,7 +88,6 @@ public class PasswordResetService {
         Instant now = clock.instant();
         user.changePassword(passwordEncoder.encode(newPassword), now);
         user.clearLock();
-        user.verifyEmail(now);
         mails.passwordChanged(user);
         // Last: flushes the changes above, then detaches the user (bulk update).
         int revoked = sessionRevocation.revokeAll(userId);

@@ -76,7 +76,7 @@ Hepsi `/api/v1` altında. "Oturum" sütunu: `—` herkese açık, `Bearer` acces
 | Yöntem ve yol | Oturum | İstek | Başarılı yanıt |
 |---|---|---|---|
 | `POST /auth/register` | — | email, password, firstName, lastName, acceptMembershipAgreement, acceptPrivacyNotice, commercialMessageConsent | `202` |
-| `POST /auth/verify-email` | — | token | `204` |
+| `POST /auth/verify-email` | — | token, password | `204` |
 | `POST /auth/resend-verification` | Bearer | — | `202` |
 | `POST /auth/login` | — | email, password | `200` {accessToken, expiresIn} + cookie |
 | `POST /auth/refresh` | Cookie | — | `200` {accessToken, expiresIn} + yeni cookie |
@@ -124,13 +124,15 @@ Hepsi `/api/v1` altında. "Oturum" sütunu: `—` herkese açık, `Bearer` acces
 - Yeni token üretilince aynı türdeki kullanılmamış eski token'lar geçersizleşir.
 - Link biçimi: `{APP_FRONTEND_URL}/eposta-dogrula?token=...` ve `{APP_FRONTEND_URL}/sifre-sifirla?token=...`.
 - E-postası zaten doğrulanmış kullanıcı `resend-verification` çağırırsa `409 AUTH_EMAIL_ALREADY_VERIFIED`.
-- Doğrulama `PENDING_VERIFICATION` hesabı `ACTIVE` yapınca hesabın tüm oturumları kapanır; adresi başkası kaydetmişse o kişi hesapta kalamaz. Kullanıcı yeniden giriş yapar.
+- `verify-email` token'la birlikte hesabın şifresini ister. Şifre yalnızca hesaptakiyle karşılaştırılır, politika uygulanmaz (`@NotBlank`, en fazla 128 karakter). Yanlış şifre geçersiz token'la aynı `400 AUTH_TOKEN_INVALID` yanıtını alır, hangisinin yanlış olduğu belli olmaz. Yanlış şifre token'ı tüketmez, sahibi yeniden deneyebilir. Hesap yalnızca geçerli token ve doğru şifreyle `ACTIVE` olur.
+- Neden: Biri başkasının adresiyle kendi seçtiği şifreyle kayıt olabilir (pre-account hijack). Şifre istenmeseydi adres sahibi linke tıklayınca hesap, şifresini saldırganın bildiği haliyle aktifleşirdi. Şifre istendiği için doğrulayan kişi hem gelen kutusuna erişir hem şifreyi bilir; bu yüzden doğrulama oturumları kapatmaz. Adres sahibi kaydı kendisi yapmadıysa önce "şifremi unuttum" ile şifreyi değiştirir (tüm oturumlar kapanır), sonra yeni şifresiyle doğrular.
+- Süre: Geçersiz token, banlı veya silinmiş hesap ve yanlış şifre yollarının hepsinde bir bcrypt karşılaştırması yapılır. Geçerli token yolunda ek olarak kullanıcı satırı ve token kilitlenir; kalan küçük veritabanı süresi farkı kabul edildi (link 256 bit rastgele olduğu için token tahmini zaten mümkün değil).
 - E-postalarda ad yalnızca adres doğrulandıktan sonra kullanılır; doğrulama e-postası adsız hitap eder.
 
 **Şifre sıfırlama**
 - `forgot-password` her durumda `202`. Hesap yoksa, silinmişse veya banlıysa e-posta gitmez.
 - **Bilinen sınır (kabul edildi):** Yanıt SMTP'yi beklemez, ama dallar arasında küçük bir veritabanı süresi farkı kalır. `forgot-password`'da uygun hesap için kilit, eski token'ları geçersizleştirme ve yeni token yazma yapılır; diğer durumda yalnızca okuma. Kayıtta yeni e-posta kullanıcı, onay ve token yazar; kayıtlı e-posta yalnızca okur (bcrypt iki dalda da var ve süreye baskın). Bu farkla toplu keşif 1.4'teki rate limit'lerle (§6.3) sınırlanır.
-- Başarılı sıfırlamada: Şifre değişir, tüm refresh token'lar iptal olur, kilit kalkar. Kullanıcı `PENDING_VERIFICATION` ise `ACTIVE` olur (e-postanın sahibi olduğunu kanıtladı). Hesap sahibine "şifreniz değişti" e-postası gider.
+- Başarılı sıfırlamada: Şifre değişir, tüm refresh token'lar iptal olur, kilit kalkar ve hatalı deneme sayacı sıfırlanır. Hesap sahibine "şifreniz değişti" e-postası gider. Durum ve doğrulama değişmez: `PENDING_VERIFICATION` hesap öyle kalır, `email_verified_at` boş kalır. Böylece kaydı yapan kişinin yazdığı ad "şifreniz değişti" e-postasında kullanılmaz. Sahibi sonra `resend-verification` ve `verify-email` ile yeni şifresini kullanarak doğrular.
 
 **Şifre değiştirme**
 - Mevcut şifre yanlışsa `400 AUTH_CURRENT_PASSWORD_INCORRECT`.
@@ -234,7 +236,7 @@ IP, güvenilir proxy arkasında `X-Forwarded-For`'dan okunur. Hangi proxy'ye gü
 | Sayfa | İçerik |
 |---|---|
 | `/kayit` | Form, onay kutuları (sözleşme ve aydınlatma metni linkli), gönderince "e-postanızı kontrol edin" ekranı |
-| `/eposta-dogrula` | URL'deki token'ı otomatik gönderir; başarı veya hata ekranı |
+| `/eposta-dogrula` | Şifre formu; URL'deki token'ı şifreyle birlikte gönderir. Başarı veya hata ekranı; hata ekranı "şifremi unuttum" linki ve yeniden deneme sunar |
 | `/giris` | Form, "şifremi unuttum" linki. Başarılı girişte geldiği sayfaya döner |
 | `/sifremi-unuttum` | E-posta formu, gönderince her zaman aynı bilgi ekranı |
 | `/sifre-sifirla` | Yeni şifre formu, başarıda girişe yönlendirir |
@@ -254,7 +256,9 @@ IP, güvenilir proxy arkasında `X-Forwarded-For`'dan okunur. Hangi proxy'ye gü
 2. **Given** kayıtlı bir e-posta, **when** kayıt olunur, **then** yanıt 1. kriterle aynıdır, yeni kullanıcı oluşmaz ve hesap sahibine "zaten hesabınız var" e-postası gider.
 3. **Given** zorunlu onaylardan biri işaretlenmemiş, **when** kayıt olunur, **then** `400 VALIDATION_FAILED` döner.
 4. **Given** kara listedeki bir şifre, **when** kayıt olunur, **then** `400` ve `errors[].code = PASSWORD_TOO_COMMON`.
-5. **Given** geçerli doğrulama linki, **when** açılır, **then** kullanıcı `ACTIVE` olur. Aynı link ikinci kez açılınca `400 AUTH_TOKEN_INVALID`.
+5. **Given** geçerli doğrulama linki, **when** hesabın şifresiyle açılır, **then** kullanıcı `ACTIVE` olur ve oturumları açık kalır. Aynı link ikinci kez açılınca `400 AUTH_TOKEN_INVALID`.
+5a. **Given** geçerli doğrulama linki, **when** yanlış şifreyle açılır, **then** geçersiz linkle aynı `400 AUTH_TOKEN_INVALID` döner, hesap `PENDING_VERIFICATION` kalır ve link doğru şifreyle hâlâ çalışır.
+5b. **Given** başkasının, adres sahibinin e-postasıyla kendi şifresini seçerek yaptığı kayıt, **when** adres sahibi linki kendi şifresiyle açar, **then** `400 AUTH_TOKEN_INVALID` döner. Sahibi "şifremi unuttum" ile şifreyi değiştirince kaydı yapanın oturumları ve şifresi çalışmaz; sahibi yeni şifresiyle doğrular.
 6. **Given** süresi dolmuş doğrulama linki, **when** açılır, **then** `400 AUTH_TOKEN_INVALID`.
 7. **Given** doğrulama e-postası yeniden istenmiş, **when** eski link açılır, **then** `400 AUTH_TOKEN_INVALID`.
 
@@ -274,7 +278,7 @@ IP, güvenilir proxy arkasında `X-Forwarded-For`'dan okunur. Hangi proxy'ye gü
 
 **Şifre**
 19. **Given** kayıtlı veya kayıtsız herhangi bir e-posta, **when** şifre sıfırlama istenir, **then** yanıt aynıdır (`202`). Yalnızca kayıtlı ve aktif hesaba e-posta gider.
-20. **Given** geçerli sıfırlama linki, **when** yeni şifre belirlenir, **then** eski şifre ve tüm refresh token'lar çalışmaz, yeni şifreyle giriş yapılır, "şifreniz değişti" e-postası gider.
+20. **Given** geçerli sıfırlama linki, **when** yeni şifre belirlenir, **then** eski şifre ve tüm refresh token'lar çalışmaz, yeni şifreyle giriş yapılır, "şifreniz değişti" e-postası gider. Hesap `PENDING_VERIFICATION` ise öyle kalır ve e-posta adsız hitap eder.
 21. **Given** iki cihazda oturum, **when** birinden şifre değiştirilir, **then** o cihazın oturumu devam eder, diğerininki kapanır.
 22. **Given** yanlış mevcut şifre, **when** şifre değiştirilir, **then** `400 AUTH_CURRENT_PASSWORD_INCORRECT`.
 
@@ -297,7 +301,7 @@ IP, güvenilir proxy arkasında `X-Forwarded-For`'dan okunur. Hangi proxy'ye gü
 
 **Backend (Testcontainers ile entegrasyon)**
 - Kayıt: yeni e-posta, kayıtlı e-posta (aynı yanıt, farklı e-posta), eksik onay, şifre kuralları.
-- Doğrulama: başarılı, tekrar kullanım, süre dolması, yeniden gönderme sonrası eski token.
+- Doğrulama: başarılı, tekrar kullanım, süre dolması, yeniden gönderme sonrası eski token, yanlış şifre (token kullanılabilir kalır), başkasının kaydının sıfırlamayla devralınması.
 - Giriş: başarılı, yanlış şifre ile kayıtsız e-postanın aynı yanıtı, kilitlenme ve kilidin bitmesi (saat `Clock` ile ilerletilir), kayıtsız e-postada da aynı 429 yanıtı, banlı hesap.
 - Refresh: rotasyon, yeniden kullanım tespiti ve aile iptali, süresi dolmuş token, `X-Requested-With` eksikliği.
 - Çıkış ve tüm cihazlardan çıkış.

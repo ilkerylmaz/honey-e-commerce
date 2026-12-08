@@ -8,4 +8,10 @@
 export interface VerifyEmailRequest {
   /** The token query parameter of the verification link */
   token: string;
+  /**
+   * The account's current password
+   * @minLength 0
+   * @maxLength 128
+   */
+  password: string;
 }

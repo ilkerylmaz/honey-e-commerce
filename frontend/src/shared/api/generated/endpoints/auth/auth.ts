@@ -66,7 +66,7 @@ export const getVerifyEmailUrl = () => {
 };
 
 /**
- * Consumes the token of the verification link; the account becomes active.
+ * Consumes the token of the verification link if the account's password is right; the account becomes active. A wrong password leaves the link usable.
  * @summary Verify the e-mail address
  */
 export const verifyEmail = async (
@@ -125,7 +125,7 @@ export type VerifyEmailMutationError = ErrorType<void>;
 export type VerifyEmailMutationVariables = { data: VerifyEmailRequest };
 
 /**
- * Consumes the token of the verification link; the account becomes active.
+ * Consumes the token of the verification link if the account's password is right; the account becomes active. A wrong password leaves the link usable.
  * @summary Verify the e-mail address
  */
 export const useVerifyEmail = <TError = ErrorType<void>, TContext = unknown>(

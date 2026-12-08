@@ -102,8 +102,8 @@ public class User {
     }
 
     /**
-     * The owner proved that the address is theirs (verification link or password reset link). A pending account becomes
-     * active; other statuses are left alone. Idempotent.
+     * The owner proved that the address is theirs (verification link plus the account's password). A pending account
+     * becomes active; other statuses are left alone. Idempotent.
      */
     public void verifyEmail(Instant now) {
         if (emailVerifiedAt == null) {
@@ -114,6 +114,14 @@ public class User {
             status = UserStatus.ACTIVE;
             updatedAt = Objects.requireNonNull(now);
         }
+    }
+
+    /**
+     * ACTIVE or PENDING_VERIFICATION: the account may hold sessions and use e-mail links. Banned and deleted accounts
+     * may not.
+     */
+    public boolean isLive() {
+        return status == UserStatus.ACTIVE || status == UserStatus.PENDING_VERIFICATION;
     }
 
     public boolean isEmailVerified() {

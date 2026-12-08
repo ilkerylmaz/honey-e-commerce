@@ -83,13 +83,16 @@ class AuthController {
 
     @Operation(
             summary = "Verify the e-mail address",
-            description = "Consumes the token of the verification link; the account becomes active.")
+            description = "Consumes the token of the verification link if the account's password is right; the account"
+                    + " becomes active. A wrong password leaves the link usable.")
     @ApiResponse(responseCode = "204", description = "No Content")
-    @ApiResponse(responseCode = "400", description = "AUTH_TOKEN_INVALID (invalid, used or expired), VALIDATION_FAILED")
+    @ApiResponse(
+            responseCode = "400",
+            description = "AUTH_TOKEN_INVALID (invalid, used or expired token, or wrong password), VALIDATION_FAILED")
     @PostMapping(path = "/verify-email", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
-        emailVerification.verify(request.token());
+        emailVerification.verify(request.token(), request.password());
     }
 
     @Operation(summary = "Send the verification e-mail again", description = "Earlier verification links stop working.")

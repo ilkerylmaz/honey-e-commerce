@@ -87,8 +87,13 @@ abstract class AuthApiTest extends IntegrationTest {
         return lastMailTo(email, RESET_SUBJECT).token();
     }
 
+    /** With {@link #PASSWORD}, which every account of {@link #registeredUser} has. */
     MvcTestResult verifyEmail(String token) {
-        return post("/verify-email", "{\"token\":%s}".formatted(quoted(token)));
+        return verifyEmail(token, PASSWORD);
+    }
+
+    MvcTestResult verifyEmail(String token, String password) {
+        return post("/verify-email", "{\"token\":%s,\"password\":%s}".formatted(quoted(token), quoted(password)));
     }
 
     MvcTestResult forgotPassword(String email) {
@@ -161,7 +166,11 @@ abstract class AuthApiTest extends IntegrationTest {
 
     /** Registers a new account and returns its id. */
     UUID registeredUser(String email) {
-        assertThat(register(email, PASSWORD)).hasStatus(202);
+        return registeredUser(email, PASSWORD);
+    }
+
+    UUID registeredUser(String email, String password) {
+        assertThat(register(email, password)).hasStatus(202);
         return userId(email);
     }
 

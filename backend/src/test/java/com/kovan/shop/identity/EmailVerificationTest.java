@@ -14,7 +14,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
-/** verify-email and resend-verification — spec §6.1, acceptance criteria 1 and 5–7. */
+/** verify-email and resend-verification — spec §6.1, acceptance criteria 1 and 5–7a. */
 class EmailVerificationTest extends AuthApiTest {
 
     /** Criterion 1: the mail goes out, on the task executor, with a link to the frontend carrying the token. */
@@ -65,22 +65,96 @@ class EmailVerificationTest extends AuthApiTest {
     }
 
     /**
-     * Activation ends the sessions of the pending account: if someone else registered the address, they lose access
-     * once the owner claims it.
+     * Verification no longer ends sessions: the link needs the account's password, so whoever verifies both reads the
+     * inbox and knows the password, and a registrant without inbox access cannot be holding a claimed account.
      */
     @Test
-    void verificationEndsTheSessionsOfThePendingAccount() {
+    void verificationKeepsTheSessions() {
         Session session = newSession();
 
         assertThat(verifyEmail(verificationToken(session.email()))).hasStatus(204);
 
-        assertProblem(postWithCookie("/refresh", session.refreshToken()), 401, "AUTH_REFRESH_INVALID");
+        assertThat(postWithCookie("/refresh", session.refreshToken())).hasStatusOk();
         assertThat(jdbc.sql("SELECT count(*) FROM shop.refresh_tokens WHERE user_id = :id AND revoked_at IS NULL")
                         .param("id", session.userId())
                         .query(Integer.class)
                         .single())
-                .isZero();
-        assertThat(login(session.email(), PASSWORD)).hasStatusOk();
+                .isOne();
+    }
+
+    /** A wrong password gets the answer of an invalid link, and the link stays usable for the right one. */
+    @Test
+    void wrongPasswordIsAnInvalidLinkAndKeepsItUsable() {
+        String email = uniqueEmail();
+        UUID userId = registeredUser(email);
+        String token = verificationToken(email);
+
+        for (String password : List.of("Wrong-Password-123", PASSWORD.toUpperCase(), PASSWORD + " ", "ş".repeat(37))) {
+            assertProblem(verifyEmail(token, password), 400, "AUTH_TOKEN_INVALID");
+        }
+
+        assertThat(userStatus(userId)).isEqualTo("PENDING_VERIFICATION");
+        assertThat(emailVerified(userId)).isFalse();
+        assertThat(jdbc.sql("SELECT used_at IS NULL FROM shop.user_tokens WHERE token_hash = :hash")
+                        .param("hash", OpaqueToken.hash(token))
+                        .query(Boolean.class)
+                        .single())
+                .isTrue();
+        assertThat(verifyEmail(token, PASSWORD)).hasStatus(204);
+        assertThat(userStatus(userId)).isEqualTo("ACTIVE");
+    }
+
+    /**
+     * Pre-account hijack: someone registers the owner's address with a password of their own. The owner's link alone
+     * does not activate that account; the owner takes it over with forgot-password, then verifies with the new
+     * password. The registrant's sessions and password stop working, and their name never reaches the owner.
+     */
+    @Test
+    void someoneElsesRegistrationIsTakenOverThroughPasswordReset() {
+        String email = uniqueEmail();
+        String registrantPassword = "Saldırgan-Şifresi-42";
+        String ownerPassword = "Sahibin-Yeni-Şifresi-7";
+        UUID userId = registeredUser(email, registrantPassword);
+        String registrantRefresh = refreshCookieValue(login(email, registrantPassword));
+        String link = verificationToken(email);
+
+        // The owner opens the link but does not know the registrant's password.
+        assertProblem(verifyEmail(link, ownerPassword), 400, "AUTH_TOKEN_INVALID");
+        assertThat(userStatus(userId)).isEqualTo("PENDING_VERIFICATION");
+
+        // The owner resets the password: the registrant is out, the account stays pending.
+        assertThat(forgotPassword(email)).hasStatus(202);
+        assertThat(resetPassword(resetToken(email), ownerPassword)).hasStatus(204);
+        assertProblem(postWithCookie("/refresh", registrantRefresh), 401, "AUTH_REFRESH_INVALID");
+        assertProblem(login(email, registrantPassword), 401, "AUTH_INVALID_CREDENTIALS");
+        assertThat(userStatus(userId)).isEqualTo("PENDING_VERIFICATION");
+        assertThat(emailVerified(userId)).isFalse();
+        assertThat(lastMailTo(email, CHANGED_SUBJECT).text())
+                .startsWith("Merhaba,")
+                .doesNotContain("Ayşe");
+
+        // The original link needs the current password: the registrant's no longer works, the owner's does.
+        assertProblem(verifyEmail(link, registrantPassword), 400, "AUTH_TOKEN_INVALID");
+        assertThat(verifyEmail(link, ownerPassword)).hasStatus(204);
+        assertThat(userStatus(userId)).isEqualTo("ACTIVE");
+    }
+
+    /** The owner can also verify with a fresh link after the reset. */
+    @Test
+    void ownerVerifiesWithAResentLinkAfterAReset() {
+        String email = uniqueEmail();
+        String ownerPassword = "Sahibin-Yeni-Şifresi-7";
+        UUID userId = registeredUser(email, "Saldırgan-Şifresi-42");
+        assertThat(forgotPassword(email)).hasStatus(202);
+        assertThat(resetPassword(resetToken(email), ownerPassword)).hasStatus(204);
+        String accessToken = accessToken(login(email, ownerPassword));
+
+        assertThat(resendVerification(accessToken)).hasStatus(202);
+        String resent = verificationToken(email);
+
+        assertProblem(verifyEmail(resent, "Saldırgan-Şifresi-42"), 400, "AUTH_TOKEN_INVALID");
+        assertThat(verifyEmail(resent, ownerPassword)).hasStatus(204);
+        assertThat(userStatus(userId)).isEqualTo("ACTIVE");
     }
 
     /** Criterion 6. */
@@ -199,7 +273,7 @@ class EmailVerificationTest extends AuthApiTest {
     }
 
     @Test
-    void missingTokenIsAValidationError() {
+    void missingFieldsAreValidationErrors() {
         MvcTestResult result = post("/verify-email", "{}");
 
         assertProblem(result, 400, "VALIDATION_FAILED");
@@ -208,7 +282,35 @@ class EmailVerificationTest extends AuthApiTest {
                 .extractingPath("$.errors")
                 .asArray()
                 .extracting("field", "code")
-                .containsExactly(tuple("token", "NotNull"));
+                .containsExactlyInAnyOrder(tuple("token", "NotNull"), tuple("password", "NotBlank"));
+    }
+
+    /** The password is not checked against the policy, only bounded in length; a failed request keeps the link. */
+    @Test
+    void blankOrOverlongPasswordIsAValidationError() {
+        String email = uniqueEmail();
+        UUID userId = registeredUser(email);
+        String token = verificationToken(email);
+
+        MvcTestResult blank = verifyEmail(token, " ");
+        MvcTestResult overlong = verifyEmail(token, "a".repeat(129));
+
+        assertProblem(blank, 400, "VALIDATION_FAILED");
+        assertThat(blank)
+                .bodyJson()
+                .extractingPath("$.errors")
+                .asArray()
+                .extracting("field", "code")
+                .containsExactly(tuple("password", "NotBlank"));
+        assertProblem(overlong, 400, "VALIDATION_FAILED");
+        assertThat(overlong)
+                .bodyJson()
+                .extractingPath("$.errors")
+                .asArray()
+                .extracting("field", "code")
+                .containsExactly(tuple("password", "Size"));
+        assertThat(userStatus(userId)).isEqualTo("PENDING_VERIFICATION");
+        assertThat(verifyEmail(token)).hasStatus(204);
     }
 
     /** Public: a stale Authorization header does not get in the way. */
@@ -222,7 +324,7 @@ class EmailVerificationTest extends AuthApiTest {
                 .header(X_REQUESTED_WITH, "XMLHttpRequest")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer expired.or.garbage")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"token\":\"" + verificationToken(email) + "\"}")
+                .content("{\"token\":%s,\"password\":%s}".formatted(quoted(verificationToken(email)), quoted(PASSWORD)))
                 .exchange();
 
         assertThat(result).hasStatus(204);
@@ -236,7 +338,7 @@ class EmailVerificationTest extends AuthApiTest {
         MvcTestResult result = mvc.post()
                 .uri(AUTH + "/verify-email")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"token\":\"" + verificationToken(email) + "\"}")
+                .content("{\"token\":%s,\"password\":%s}".formatted(quoted(verificationToken(email)), quoted(PASSWORD)))
                 .exchange();
 
         assertProblem(result, 403, "AUTH_CSRF_CHECK_FAILED");
