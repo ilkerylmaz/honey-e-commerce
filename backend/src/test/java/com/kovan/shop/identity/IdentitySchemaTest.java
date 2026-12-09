@@ -25,7 +25,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Migrations V2–V4: identity tables, role/permission seed, provinces and districts. */
+/** Migrations V2–V6: identity tables, role/permission seed, provinces and districts. */
 class IdentitySchemaTest extends IntegrationTest {
 
     /** 922 districts with a kaymakamlık + 51 central districts; source and date in V4__locations_data.sql. */
@@ -66,6 +66,24 @@ class IdentitySchemaTest extends IntegrationTest {
 
         assertThat(rls).containsKeys(IDENTITY_TABLES.toArray(String[]::new));
         IDENTITY_TABLES.forEach(table -> assertThat(rls.get(table)).as(table).isTrue());
+    }
+
+    /** V6: the lockout window (spec §6.1). users already has RLS (identityTablesExistWithRowLevelSecurity). */
+    @Test
+    void usersHaveTheLastFailedLoginColumn() {
+        assertThat(jdbc.sql("""
+                        SELECT data_type || ':' || is_nullable FROM information_schema.columns
+                        WHERE table_schema = 'shop' AND table_name = 'users' AND column_name = 'last_failed_login_at'
+                        """).query(String.class).single()).isEqualTo("timestamp with time zone:YES");
+    }
+
+    /** V7: at most one lock mail per notify interval (spec §6.1). */
+    @Test
+    void usersHaveTheLockNotifiedColumn() {
+        assertThat(jdbc.sql("""
+                        SELECT data_type || ':' || is_nullable FROM information_schema.columns
+                        WHERE table_schema = 'shop' AND table_name = 'users' AND column_name = 'lock_notified_at'
+                        """).query(String.class).single()).isEqualTo("timestamp with time zone:YES");
     }
 
     @Test

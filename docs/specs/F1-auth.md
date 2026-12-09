@@ -43,7 +43,7 @@ PLAN §6.1'e göre değişiklikler:
 
 | Tablo | Değişiklik |
 |---|---|
-| `users` | `status`'e `DELETED` eklenir. `phone` isteğe bağlı. `deleted_at` eklenir |
+| `users` | `status`'e `DELETED` eklenir. `phone` isteğe bağlı. `deleted_at` eklenir. 1.4'te `last_failed_login_at` (V6) ve `lock_notified_at` (V7) eklenir |
 | `user_consents` | **Yeni.** id, user_id, type (`MEMBERSHIP_AGREEMENT` / `PRIVACY_NOTICE` / `COMMERCIAL_MESSAGE`), document_version, granted_at, revoked_at, ip |
 | `cities` | **Yeni.** id (plaka kodu, smallint), name |
 | `districts` | **Yeni.** id, city_id, name. (city_id, name) unique |
@@ -112,11 +112,22 @@ Hepsi `/api/v1` altında. "Oturum" sütunu: `—` herkese açık, `Bearer` acces
 - E-posta kilitliyse şifre kontrol edilmeden `429 AUTH_TOO_MANY_ATTEMPTS` ve `Retry-After` döner.
 - Hesap yoksa veya şifre yanlışsa `401 AUTH_INVALID_CREDENTIALS`. Hesap yoksa da bcrypt karşılaştırması yapılır (süre farkı ile keşfi önlemek için).
 - Hatalı denemeler **e-posta başına** sayılır, hesap var olsun olmasın:
-  - Hesap varsa sayaç DB'dedir (`failed_login_count`, `locked_until`). 5'e ulaşınca `locked_until = şimdi + 15 dk`, sayaç sıfırlanır, hesap sahibine e-posta gider.
-  - Hesap yoksa aynı kural bellekte, süreli bir sayaçla uygulanır. Yanıtlar iki durumda birebir aynıdır.
-  - Bilinen sınır: Uygulama yeniden başlarsa bellekteki sayaçlar sıfırlanır, DB'deki kilitler kalır. Kısa bir pencerede fark edilebilir; kabul edildi.
+  - Hesap varsa sayaç DB'dedir (`failed_login_count`, `last_failed_login_at`, `locked_until`). 5'e ulaşınca `locked_until = şimdi + 15 dk`, sayaç sıfırlanır, hesap sahibine kilit e-postası gider ("siz değilseniz şifrenizi değiştirin" ve `/sifremi-unuttum` linki). Kilit e-postası hesap başına 24 saatte en fazla bir kez gider (`lock_notified_at`, `app.identity.lockout.notify-interval`); hesabı sürekli kilitli tutan biri gelen kutusunu dolduramaz.
+  - Hesap yoksa aynı kural bellekte, süreli bir sayaçla uygulanır (normalize e-posta anahtarı, sınırlı boyut). Yanıtlar iki durumda birebir aynıdır (durum, gövde, `Retry-After`).
+  - **Pencere:** Hatalı deneme, bir öncekinin üzerinden 15 dakikadan az geçmişse sayılır; 15 dakika geçmişse sayaç baştan başlar. Kural kayıtlı ve kayıtsız e-postada aynıdır; böylece denemeler arasında beklemek hesabın varlığını ele vermez.
+  - 5. hatalı deneme de `401` alır ve kilidi başlatır; `429` 6. denemeden itibaren döner. `Retry-After` kilidin bitmesine kalan saniyedir (yukarı yuvarlanır).
+  - Eşzamanlı hatalı denemeler kullanıcı satırı kilitlenerek sırayla sayılır: tek kilit, tek e-posta.
+  - `BANNED` hesapta yanlış şifre de sayılır ve kilitler, ama kilit e-postası gitmez (forgot-password'daki kuralla tutarlı).
+  - `verify-email`'deki yanlış şifre bu sayaca eklenmez; o uç IP başına rate limit ile sınırlanır (§6.3).
+  - Kilitli hesapta durum ne olursa olsun (banlı dahil) yanıt `429`'dur; `403 AUTH_ACCOUNT_DISABLED` yalnızca kilitli olmayan banlı hesaba doğru şifreyle döner.
+  - Şifre alanı en fazla 1024 karakter (yalnızca isteği sınırlar); aşılırsa hesaba bakılmadan `400 VALIDATION_FAILED`.
+
+**Giriş: bilinen sınırlar (kabul edildi)**
+- **Hedefli kilit (DoS):** E-postayı bilen biri, 15 dakikada 5 hatalı denemeyle bir hesabı sürekli kilitli tutabilir. IP rate limit'i (20 / dk) bunu engellemez, çünkü hesap başına çok az deneme yeter; farklı IP'lerden de yapılabilir. Hesap sahibi "şifremi unuttum" ile şifresini sıfırlayınca kilit kalkar; kilit e-postası 24 saatte bir gider. Cihaz güveni (tanınan cihazdan girişe kilit uygulamamak) veya CAPTCHA gibi önlemler sonraki işlerdir.
+- **Süre farkı:** Hatalı denemede kayıtlı hesap için DB'ye küçük bir yazma yapılır (ayrı transaction, satır kilidi), kayıtsız e-posta için yalnızca bellekteki sayaç artar. Bcrypt süresi baskın olduğundan fark küçüktür ve rate limit ile sınırlıdır.
+- **Bellek ve yeniden başlatma:** Kayıtsız e-postaların sayaçları sınırlı bir bellek önbelleğinde durur (100.000 kayıt). Dolarsa en değersiz kayıtlar erken düşer ve o e-postaların kilidi kalkar (WARN loglanır, e-posta loglanmaz). Uygulama yeniden başlarsa bellekteki sayaçlar sıfırlanır, DB'deki kilitler kalır; kısa bir pencerede fark edilebilir.
 - Şifre doğru ama durum `BANNED` ise `403 AUTH_ACCOUNT_DISABLED`. Bu bilgi yalnızca doğru şifreyi bilen kişiye gösterildiği için keşfe yol açmaz.
-- Başarılı girişte sayaç sıfırlanır. E-posta doğrulanmamış olsa da giriş yapılır.
+- Başarılı girişte sayaç sıfırlanır (kullanıcı satırı kilitlendikten sonra kilit yeniden kontrol edilir). E-posta doğrulanmamış olsa da giriş yapılır.
 
 **Doğrulama ve sıfırlama token'ları**
 - 256 bit rastgele, URL'de base64url. DB'de yalnızca SHA-256 hash'i.
@@ -151,8 +162,13 @@ Hepsi `/api/v1` altında. "Oturum" sütunu: `—` herkese açık, `Bearer` acces
 - Var olmayan `districtId`: `400 VALIDATION_FAILED`, alan `districtId`.
 
 **İlk admin**
-- `BOOTSTRAP_ADMIN_EMAIL` ve `BOOTSTRAP_ADMIN_PASSWORD` tanımlıysa ve sistemde hiç `ADMIN` yoksa uygulama açılışında bir kez `ACTIVE`, e-postası doğrulanmış bir admin oluşur.
-- Şifre politikaya uymuyorsa uygulama açılmaz. Admin zaten varsa hiçbir şey olmaz.
+- `BOOTSTRAP_ADMIN_EMAIL` ve `BOOTSTRAP_ADMIN_PASSWORD` tanımlıysa ve sistemde hiç `ADMIN` yoksa uygulama açılışında bir kez `ACTIVE`, e-postası doğrulanmış, yalnızca `ADMIN` rolüne sahip bir admin oluşur.
+- İkisi de boşsa hiçbir şey olmaz. Yalnızca biri tanımlıysa uygulama açılmaz.
+- E-posta biçimi geçersizse veya şifre politikaya uymuyorsa uygulama açılmaz. Hata mesajında şifre değil, yalnızca kural kodu yer alır.
+- Silinmemiş bir admin zaten varsa hiçbir şey olmaz; değişkenler hâlâ tanımlıysa "değişkenleri kaldırın" uyarısı loglanır. Banlı admin de mevcut admin sayılır (kullanıcı kararı).
+- Admin adsız oluşur (ad ve soyad boş; kullanıcı kararı).
+- E-posta başka bir hesapta kayıtlıysa uygulama açılmaz. O hesabı admin yapmak tehlikeli olurdu: şifresi başkası tarafından seçilmiş olabilir (pre-account hijack).
+- Çok instance'lı açılışta iki admin oluşmaması için `ADMIN` rol satırı transaction boyunca kilitlenir. Log'da e-posta maskelenir.
 
 ### 6.2 Validasyon
 
@@ -180,9 +196,17 @@ Bucket4j, bellekte (tek instance varsayımı). Aşılınca `429 RATE_LIMITED` ve
 | `forgot-password` | IP başına 10 / saat, e-posta başına 3 / saat |
 | `resend-verification` | Kullanıcı başına 3 / saat |
 | `refresh` | IP başına 60 / dk |
+| `verify-email` | IP başına 20 / saat |
+| `reset-password` | IP başına 20 / saat |
 | `change-password`, `deletion` | Kullanıcı başına 5 / 15 dk |
+| `logout` | IP başına 30 / dk |
+| `logout-all` | IP başına 30 / dk |
 
-IP, güvenilir proxy arkasında `X-Forwarded-For`'dan okunur. Hangi proxy'ye güvenileceği deploy kararıyla belirlenir; o zamana kadar doğrudan bağlantı IP'si kullanılır.
+Sınırlar `app.identity.rate-limits.*` ile ayarlanır. Bucket kademeli dolar: sınıra ulaşınca her `süre / kapasite` kadar sürede bir istek daha açılır; `Retry-After` bir sonraki isteğe kalan saniyedir. Kontrol iş mantığından önce, controller'da yapılır (gövde validasyonundan sonra). forgot-password'ın e-posta sınırı isteğin hangi IP'den geldiğine bakmaz.
+
+IP, güvenilir proxy arkasında `X-Forwarded-For`'dan okunur. Hangi proxy'ye güvenileceği deploy kararıyla belirlenir; o zamana kadar doğrudan bağlantı IP'si kullanılır. IPv6 adresleri /64 ön ekine indirgenerek sayılır (bir istemci genellikle bütün /64 ağını kontrol eder); IPv4 ve IPv4-mapped adresler olduğu gibi kalır. Her politikanın bucket önbelleği ayrıdır; bir politikadaki saldırgan anahtarları diğerininkileri düşüremez.
+
+**Deploy engeli (Faz 7):** Uygulama bir reverse proxy veya load balancer arkasına alınmadan önce güvenilir proxy'ler ayarlanmalıdır (`server.forward-headers-strategy` ve `server.tomcat.remoteip.internal-proxies`). Ayarlanmazsa bütün istemciler proxy'nin tek IP'sini paylaşır ve aynı bucket'a düşer: rate limit herkesi birden kilitler. Forward header'lar o zamana kadar bilerek kapalıdır.
 
 ## 7. Hata kodları
 
@@ -222,7 +246,7 @@ IP, güvenilir proxy arkasında `X-Forwarded-For`'dan okunur. Hangi proxy'ye gü
 | Kayıtlı e-postayla kayıt (silinmiş hesap hariç) | `sendExistingAccountNotice` | "Zaten hesabınız var" |
 | forgot-password (`ACTIVE` / `PENDING_VERIFICATION`) | `sendPasswordReset` | Sıfırlama linki |
 | Sıfırlama, değiştirme (1.5) | `sendPasswordChanged` | "Şifreniz değişti" |
-| 5. hatalı deneme (1.4) | eklenecek | "Hesabınız 15 dakika kilitlendi" |
+| 5. hatalı deneme (banlı hesap hariç, hesap başına 24 saatte en fazla bir) | `sendAccountLocked` | "Hesabınız 15 dakika kilitlendi", `/sifremi-unuttum` linki |
 
 | Event | Ne zaman | Dinleyen |
 |---|---|---|
@@ -309,8 +333,9 @@ IP, güvenilir proxy arkasında `X-Forwarded-For`'dan okunur. Hangi proxy'ye gü
 - `/me` ve adres CRUD, IDOR (okuma, güncelleme, silme), adres sınırı, varsayılan adres kuralları.
 - Hesap silme: anonimleşme, yeniden kayıt, son admin.
 - İzinler: `CUSTOMER` → admin ucu 403, token yok → 401. Bunun için testte basit bir admin ucu kullanılır.
-- Bootstrap admin: oluşma ve tekrar oluşmama.
-- Rate limit: sınır aşımında 429.
+- Kilit: 5 hatalı denemede kilit ve kilit e-postası, kilitliyken doğru şifreye `429` ve `Retry-After`, süre sonunda giriş; kayıtsız e-postada birebir aynı yanıtlar ve e-posta yok; 15 dakikalık pencere (kayıtlı ve kayıtsız aynı); başarılı giriş ve şifre sıfırlama sayacı sıfırlar; 10 paralel hatalı denemede tek kilit ve tek e-posta; verify-email'de yanlış şifre sayılmaz; banlı hesap kilitlenir ama e-posta gitmez, kilitli banlı hesap doğru şifreyle `429` alır; 24 saat içindeki ikinci kilitte e-posta gitmez, 24 saat sonra gider; 1024 karakterden uzun şifre hesaptan bağımsız `400`.
+- Bootstrap admin: oluşma (`ACTIVE`, doğrulanmış, yalnızca `ADMIN`) ve tekrar oluşmama; tek değişken, geçersiz e-posta, politikaya uymayan şifre ve kayıtlı e-posta açılışı durdurur; şifre loglarda ve hata mesajında geçmez.
+- Rate limit: her politika için sınır aşımında `429 RATE_LIMITED` ve `Retry-After`; forgot-password'ın e-posta sınırı farklı IP'lerden de işler; resend kullanıcı başına sayılır; logout ve logout-all IP başına; IPv6 adresleri /64 ön ekiyle sayılır.
 - Log testi: auth akışlarından sonra loglarda şifre ve token geçmez.
 - Migration: il ve ilçe verisi, RLS her tabloda açık.
 
@@ -330,6 +355,6 @@ IP, güvenilir proxy arkasında `X-Forwarded-For`'dan okunur. Hangi proxy'ye gü
 | Değişken | Not |
 |---|---|
 | `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY` | PEM. `local`'de isteğe bağlı |
-| `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` | İsteğe bağlı |
+| `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` | İsteğe bağlı; ikisi birlikte. Admin oluştuktan sonra şifre ortamdan kaldırılabilir |
 | `APP_FRONTEND_URL` | E-posta linkleri için. Varsayılan `http://localhost:5173` |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM` | `local`'de Mailpit (`localhost:1025`) |

@@ -25,7 +25,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     /**
      * Locks the user row until the end of the transaction. Every change to a user's sessions (login, refresh, logout,
-     * logout everywhere, password reset, and later password change) takes this lock first, so a revocation cannot miss a token
+     * logout everywhere, password reset, failed-login counting, and later password change) takes this lock first, so a revocation cannot miss a token
      * that a concurrent rotation has inserted but not committed yet. E-mail verification and reset tokens are issued
      * and consumed under it too. Lock order: user row, then token rows.
      *
@@ -36,18 +36,13 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Query(value = "SELECT id FROM shop.users WHERE id = :id FOR NO KEY UPDATE", nativeQuery = true)
     Optional<UUID> lockById(@Param("id") UUID id);
 
-    /**
-     * The committed password hash and status, read from the database rather than the persistence context. Login calls it
-     * after {@link #lockById} to see a password reset or ban that committed after its first read.
-     */
-    @Query(
-            value = "SELECT password_hash AS passwordHash, status AS status FROM shop.users WHERE id = :id",
-            nativeQuery = true)
-    Optional<Credentials> findCredentialsById(@Param("id") UUID id);
-
-    interface Credentials {
-        String getPasswordHash();
-
-        String getStatus();
-    }
+    /** Whether an account that is not deleted holds the ADMIN role (banned ones count). */
+    @Query(value = """
+                    SELECT EXISTS (
+                        SELECT 1 FROM shop.users u
+                        JOIN shop.user_roles ur ON ur.user_id = u.id
+                        JOIN shop.roles r ON r.id = ur.role_id
+                        WHERE r.code = 'ADMIN' AND u.status <> 'DELETED')
+                    """, nativeQuery = true)
+    boolean existsAdmin();
 }

@@ -1,0 +1,11 @@
+[# th:if="${firstName != null}"][(#{mail.greeting(${firstName})})][/][# th:unless="${firstName != null}"][(#{mail.greeting.anonymous})][/]
+
+[(#{mail.account-locked.intro(${lockDuration})})]
+
+[(#{mail.account-locked.wait})]
+
+[(#{mail.account-locked.warning})]
+[(${resetLink})]
+
+--
+[(#{mail.footer})]

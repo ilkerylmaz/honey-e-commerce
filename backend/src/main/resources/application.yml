@@ -90,3 +90,29 @@ app:
       membership-agreement-version: ${LEGAL_MEMBERSHIP_AGREEMENT_VERSION:1.0}
       privacy-notice-version: ${LEGAL_PRIVACY_NOTICE_VERSION:1.0}
       commercial-message-version: ${LEGAL_COMMERCIAL_MESSAGE_VERSION:1.0}
+    # Failed logins per e-mail, registered or not (spec §6.1): the 5th failure within 15 minutes of the previous one
+    # locks the e-mail for 15 minutes.
+    lockout:
+      max-attempts: 5
+      duration: 15m
+      # At most one lock mail per account in this interval, so that keeping an account locked cannot flood its inbox.
+      notify-interval: 24h
+    # Per client IP, e-mail or user (spec §6.3). In memory; a restart forgets them.
+    rate-limits:
+      login-per-ip: { capacity: 20, period: 1m }
+      register-per-ip: { capacity: 5, period: 1h }
+      forgot-password-per-ip: { capacity: 10, period: 1h }
+      forgot-password-per-email: { capacity: 3, period: 1h }
+      resend-verification-per-user: { capacity: 3, period: 1h }
+      refresh-per-ip: { capacity: 60, period: 1m }
+      verify-email-per-ip: { capacity: 20, period: 1h }
+      reset-password-per-ip: { capacity: 20, period: 1h }
+      change-password-per-user: { capacity: 5, period: 15m }
+      deletion-per-user: { capacity: 5, period: 15m }
+      logout-per-ip: { capacity: 30, period: 1m }
+      logout-all-per-ip: { capacity: 30, period: 1m }
+    # The first admin, created at startup when no admin exists (spec §6.1). Both or neither; the password must meet the
+    # password policy. Once the admin exists, the password can be removed from the environment.
+    bootstrap-admin:
+      email: ${BOOTSTRAP_ADMIN_EMAIL:}
+      password: ${BOOTSTRAP_ADMIN_PASSWORD:}

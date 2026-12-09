@@ -51,16 +51,19 @@ class AuthController {
     private final AuthService auth;
     private final EmailVerificationService emailVerification;
     private final PasswordResetService passwordReset;
+    private final AuthRateLimits rateLimits;
 
     AuthController(
             RegistrationService registration,
             AuthService auth,
             EmailVerificationService emailVerification,
-            PasswordResetService passwordReset) {
+            PasswordResetService passwordReset,
+            AuthRateLimits rateLimits) {
         this.registration = registration;
         this.auth = auth;
         this.emailVerification = emailVerification;
         this.passwordReset = passwordReset;
+        this.rateLimits = rateLimits;
     }
 
     @Operation(
@@ -68,9 +71,11 @@ class AuthController {
             description = "Always 202 for a valid form, whether or not the e-mail is already registered.")
     @ApiResponse(responseCode = "202", description = "Accepted")
     @ApiResponse(responseCode = "400", description = "VALIDATION_FAILED")
+    @ApiResponse(responseCode = "429", description = "RATE_LIMITED, with Retry-After")
     @PostMapping(path = "/register", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.ACCEPTED)
     void register(@Valid @RequestBody RegisterRequest request, HttpServletRequest http) {
+        rateLimits.register(client(http).ip());
         registration.register(
                 new RegisterCommand(
                         request.email(),
@@ -89,9 +94,11 @@ class AuthController {
     @ApiResponse(
             responseCode = "400",
             description = "AUTH_TOKEN_INVALID (invalid, used or expired token, or wrong password), VALIDATION_FAILED")
+    @ApiResponse(responseCode = "429", description = "RATE_LIMITED, with Retry-After")
     @PostMapping(path = "/verify-email", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
+    void verifyEmail(@Valid @RequestBody VerifyEmailRequest request, HttpServletRequest http) {
+        rateLimits.verifyEmail(client(http).ip());
         emailVerification.verify(request.token(), request.password());
     }
 
@@ -101,10 +108,13 @@ class AuthController {
     @ApiResponse(responseCode = "401", description = "AUTH_UNAUTHENTICATED")
     @ApiResponse(responseCode = "403", description = "AUTH_ACCOUNT_DISABLED")
     @ApiResponse(responseCode = "409", description = "AUTH_EMAIL_ALREADY_VERIFIED")
+    @ApiResponse(responseCode = "429", description = "RATE_LIMITED, with Retry-After")
     @PostMapping("/resend-verification")
     @ResponseStatus(HttpStatus.ACCEPTED)
     void resendVerification(@Parameter(hidden = true) @AuthenticationPrincipal Jwt principal) {
-        emailVerification.resend(UUID.fromString(principal.getSubject()));
+        UUID userId = UUID.fromString(principal.getSubject());
+        rateLimits.resendVerification(userId);
+        emailVerification.resend(userId);
     }
 
     @Operation(
@@ -112,18 +122,22 @@ class AuthController {
             description = "Always 202 for a valid form, whether or not a mail is sent.")
     @ApiResponse(responseCode = "202", description = "Accepted")
     @ApiResponse(responseCode = "400", description = "VALIDATION_FAILED")
+    @ApiResponse(responseCode = "429", description = "RATE_LIMITED, with Retry-After")
     @PostMapping(path = "/forgot-password", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.ACCEPTED)
-    void forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+    void forgotPassword(@Valid @RequestBody ForgotPasswordRequest request, HttpServletRequest http) {
+        rateLimits.forgotPassword(client(http).ip(), request.email());
         passwordReset.requestReset(request.email());
     }
 
     @Operation(summary = "Set a new password with a reset link", description = "Ends every session of the account.")
     @ApiResponse(responseCode = "204", description = "No Content")
     @ApiResponse(responseCode = "400", description = "AUTH_TOKEN_INVALID (invalid, used or expired), VALIDATION_FAILED")
+    @ApiResponse(responseCode = "429", description = "RATE_LIMITED, with Retry-After")
     @PostMapping(path = "/reset-password", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+    void resetPassword(@Valid @RequestBody ResetPasswordRequest request, HttpServletRequest http) {
+        rateLimits.resetPassword(client(http).ip());
         passwordReset.reset(request.token(), request.newPassword());
     }
 
@@ -132,8 +146,12 @@ class AuthController {
     @ApiResponse(responseCode = "400", description = "VALIDATION_FAILED")
     @ApiResponse(responseCode = "401", description = "AUTH_INVALID_CREDENTIALS")
     @ApiResponse(responseCode = "403", description = "AUTH_ACCOUNT_DISABLED")
+    @ApiResponse(
+            responseCode = "429",
+            description = "AUTH_TOO_MANY_ATTEMPTS (this e-mail is locked) or RATE_LIMITED, with Retry-After")
     @PostMapping(path = "/login", consumes = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccessTokenResponse> login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
+        rateLimits.login(client(http).ip());
         return withTokens(auth.login(request.email(), request.password(), client(http)));
     }
 
@@ -142,11 +160,13 @@ class AuthController {
             description = "Rotates the refresh_token cookie. On 401 the cookie is cleared.")
     @ApiResponse(responseCode = "200", description = "OK")
     @ApiResponse(responseCode = "401", description = "AUTH_REFRESH_INVALID")
+    @ApiResponse(responseCode = "429", description = "RATE_LIMITED, with Retry-After")
     @PostMapping("/refresh")
     ResponseEntity<AccessTokenResponse> refresh(
             @Parameter(hidden = true) @CookieValue(name = RefreshTokenCookie.NAME, required = false)
                     String refreshToken,
             HttpServletRequest http) {
+        rateLimits.refresh(client(http).ip());
         return auth.refresh(refreshToken, client(http))
                 .map(AuthController::withTokens)
                 .orElseThrow(() -> new DomainException(
@@ -155,10 +175,13 @@ class AuthController {
 
     @Operation(summary = "Log out", description = "Ends the session of the refresh_token cookie, if any.")
     @ApiResponse(responseCode = "204", description = "No Content")
+    @ApiResponse(responseCode = "429", description = "RATE_LIMITED, with Retry-After")
     @PostMapping("/logout")
     ResponseEntity<Void> logout(
             @Parameter(hidden = true) @CookieValue(name = RefreshTokenCookie.NAME, required = false)
-                    String refreshToken) {
+                    String refreshToken,
+            HttpServletRequest http) {
+        rateLimits.logout(client(http).ip());
         auth.logout(refreshToken);
         return ResponseEntity.noContent().headers(clearCookieHeaders()).build();
     }
@@ -167,8 +190,11 @@ class AuthController {
     @SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
     @ApiResponse(responseCode = "204", description = "No Content")
     @ApiResponse(responseCode = "401", description = "AUTH_UNAUTHENTICATED")
+    @ApiResponse(responseCode = "429", description = "RATE_LIMITED, with Retry-After")
     @PostMapping("/logout-all")
-    ResponseEntity<Void> logoutAll(@Parameter(hidden = true) @AuthenticationPrincipal Jwt principal) {
+    ResponseEntity<Void> logoutAll(
+            @Parameter(hidden = true) @AuthenticationPrincipal Jwt principal, HttpServletRequest http) {
+        rateLimits.logoutAll(client(http).ip());
         auth.logoutEverywhere(UUID.fromString(principal.getSubject()));
         return ResponseEntity.noContent().headers(clearCookieHeaders()).build();
     }

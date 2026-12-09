@@ -22,4 +22,10 @@ public interface NotificationApi {
 
     /** "Your password was changed". */
     void sendPasswordChanged(MailRecipient recipient);
+
+    /**
+     * "Your account is locked for {@code lockDuration}" after too many failed logins, with a link to choose a new
+     * password ({@code resetLink}, the "forgot password" page) in case it was not the owner.
+     */
+    void sendAccountLocked(MailRecipient recipient, Duration lockDuration, String resetLink);
 }

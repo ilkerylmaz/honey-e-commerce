@@ -18,6 +18,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** Login, refresh token rotation and logout (ADR-0003, spec §5 and §6.1). */
 @Service
@@ -30,6 +31,8 @@ public class AuthService {
     private final SessionTokens sessionTokens;
     private final SessionRevocation sessionRevocation;
     private final PasswordVerifier passwordVerifier;
+    private final LoginThrottle throttle;
+    private final TransactionTemplate transaction;
     private final Clock clock;
 
     AuthService(
@@ -38,61 +41,74 @@ public class AuthService {
             SessionTokens sessionTokens,
             SessionRevocation sessionRevocation,
             PasswordVerifier passwordVerifier,
+            LoginThrottle throttle,
+            TransactionTemplate transaction,
             Clock clock) {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.sessionTokens = sessionTokens;
         this.sessionRevocation = sessionRevocation;
         this.passwordVerifier = passwordVerifier;
+        this.throttle = throttle;
+        this.transaction = transaction;
         this.clock = clock;
     }
 
     /**
      * Starts a new session (a new refresh token family). Unknown e-mail and wrong password fail identically with 401
-     * AUTH_INVALID_CREDENTIALS; a banned account fails with 403 AUTH_ACCOUNT_DISABLED only after the right password.
-     * Unverified accounts may log in.
+     * AUTH_INVALID_CREDENTIALS and are counted per e-mail; a locked e-mail fails with 429 AUTH_TOO_MANY_ATTEMPTS before
+     * any password check, registered or not ({@link LoginThrottle}). A banned account fails with 403
+     * AUTH_ACCOUNT_DISABLED only after the right password. Unverified accounts may log in.
+     *
+     * <p>Not one transaction: the password check (bcrypt) runs without holding a connection, a failure is counted in a
+     * transaction of its own, and only a successful login opens the transaction that starts the session.
      */
-    @Transactional
     public IssuedTokens login(String email, String password, ClientInfo client) {
-        Optional<User> account = users.findWithRolesByEmail(EmailAddress.normalize(email))
+        String normalized = EmailAddress.normalize(email);
+        Optional<User> account = users.findWithRolesByEmail(normalized)
                 // Deleted accounts have an anonymised e-mail and cannot match; this is a second line of defence.
                 .filter(user -> user.getStatus() != UserStatus.DELETED);
 
-        // Work package 1.4 adds the lockout check here: before the password check, for known and unknown e-mails alike.
-
         if (account.isEmpty()) {
+            throttle.checkNotLocked(normalized);
             passwordVerifier.spendCheck(password);
             log.info("Login failed: unknown account");
+            throttle.recordFailure(normalized);
             throw invalidCredentials();
         }
         User user = account.get();
+        throttle.checkNotLocked(user);
         if (!passwordVerifier.matches(password, user.getPasswordHash())) {
             log.info("Login failed: wrong password for user {}", user.getId());
+            throttle.recordFailure(user.getId());
             throw invalidCredentials();
         }
-        if (user.getStatus() == UserStatus.BANNED) {
-            log.info("Login refused: user {} is banned", user.getId());
-            throw new DomainException(ErrorCodes.AUTH_ACCOUNT_DISABLED, HttpStatus.FORBIDDEN);
-        }
-        // Serialises with logout everywhere and password reset, so a revocation cannot miss this session.
-        users.lockById(user.getId());
-        // The checks above used the row as it was before the lock. A password reset or ban may have committed
-        // while this request waited; with the lock held, look again at the committed row.
-        UserRepository.Credentials current =
-                users.findCredentialsById(user.getId()).orElseThrow(AuthService::invalidCredentials);
-        if (!current.getPasswordHash().equals(user.getPasswordHash())
-                || UserStatus.DELETED.name().equals(current.getStatus())) {
-            log.info("Login refused: credentials of user {} changed during the login", user.getId());
+        // The ban is checked in startSession, after the lock: a locked account answers 429 whatever its status.
+        return transaction.execute(status -> startSession(user.getId(), user.getPasswordHash(), client));
+    }
+
+    /** The successful login, after the password matched {@code verifiedHash}. */
+    private IssuedTokens startSession(UUID userId, String verifiedHash, ClientInfo client) {
+        // Serialises with logout everywhere, password reset and failed-login counting, so a revocation cannot miss this
+        // session and a lock set meanwhile is seen.
+        users.lockById(userId);
+        // The checks so far used the row as it was before the lock. A password reset, ban or lock may have committed
+        // while this request waited; with the lock held, read the committed row again.
+        User current = users.findWithRolesById(userId).orElseThrow(AuthService::invalidCredentials);
+        if (!current.getPasswordHash().equals(verifiedHash) || current.getStatus() == UserStatus.DELETED) {
+            log.info("Login refused: credentials of user {} changed during the login", userId);
             throw invalidCredentials();
         }
-        if (UserStatus.BANNED.name().equals(current.getStatus())) {
-            log.info("Login refused: user {} was banned during the login", user.getId());
+        throttle.checkNotLocked(current);
+        if (current.getStatus() == UserStatus.BANNED) {
+            log.info("Login refused: user {} is banned", userId);
             throw new DomainException(ErrorCodes.AUTH_ACCOUNT_DISABLED, HttpStatus.FORBIDDEN);
         }
-        SessionTokens.Issued issued = sessionTokens.startSession(user, client);
+        current.clearFailedLogins();
+        SessionTokens.Issued issued = sessionTokens.startSession(current, client);
         log.info(
                 "Login succeeded: user {}, session {}",
-                user.getId(),
+                userId,
                 issued.refreshToken().getFamilyId());
         return issued.tokens();
     }

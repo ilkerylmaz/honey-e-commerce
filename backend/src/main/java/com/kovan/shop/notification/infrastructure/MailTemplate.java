@@ -8,7 +8,8 @@ public enum MailTemplate {
     EMAIL_VERIFICATION("email-verification"),
     EXISTING_ACCOUNT("existing-account"),
     PASSWORD_RESET("password-reset"),
-    PASSWORD_CHANGED("password-changed");
+    PASSWORD_CHANGED("password-changed"),
+    ACCOUNT_LOCKED("account-locked");
 
     private final String templateName;
 

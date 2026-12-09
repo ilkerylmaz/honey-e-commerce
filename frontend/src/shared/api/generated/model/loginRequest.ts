@@ -11,6 +11,9 @@ export interface LoginRequest {
    * @maxLength 254
    */
   email: string;
-  /** @minLength 1 */
+  /**
+   * @minLength 0
+   * @maxLength 1024
+   */
   password: string;
 }
