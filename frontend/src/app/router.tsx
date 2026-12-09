@@ -1,6 +1,8 @@
-import { createElement } from 'react';
+import { type ComponentType, createElement } from 'react';
 import type { RouteObject } from 'react-router';
-import { LoadingScreen } from './pages/LoadingScreen';
+import { GuestOnly, RequireAuth, RequirePermission } from '@/features/auth/guards';
+import { LoadingScreen } from '@/shared/ui/loading-screen';
+import { AppRoot } from './AppRoot';
 import type { PlaceholderTitleKey } from './pages/PlaceholderPage';
 import { RouteErrorPage } from './pages/RouteErrorPage';
 
@@ -11,10 +13,14 @@ function placeholder(titleKey: PlaceholderTitleKey) {
   };
 }
 
-// Auth and permission guards arrive with F1; until then every route is public.
+const authPage =
+  <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) =>
+  async () => ({ Component: (await load())[name] });
+
 export const routes: RouteObject[] = [
   {
     path: '/',
+    Component: AppRoot,
     ErrorBoundary: RouteErrorPage,
     HydrateFallback: LoadingScreen,
     children: [
@@ -22,6 +28,11 @@ export const routes: RouteObject[] = [
         lazy: async () => ({ Component: (await import('./layouts/StoreLayout')).StoreLayout }),
         children: [
           { index: true, lazy: placeholder('pages.home.title') },
+          { path: 'ballar', lazy: placeholder('pages.honeys.title') },
+          { path: 'ari-urunleri', lazy: placeholder('pages.beeProducts.title') },
+          { path: 'sepet', lazy: placeholder('pages.cart.title') },
+          { path: 'kvkk', lazy: placeholder('pages.privacyNotice.title') },
+          { path: 'mesafeli-satis', lazy: placeholder('pages.distanceSales.title') },
           {
             path: 'durum',
             lazy: async () => ({
@@ -29,11 +40,16 @@ export const routes: RouteObject[] = [
             }),
           },
           {
-            path: 'hesabim',
-            lazy: async () => ({
-              Component: (await import('./layouts/AccountLayout')).AccountLayout,
-            }),
-            children: [{ index: true, lazy: placeholder('pages.account.title') }],
+            Component: RequireAuth,
+            children: [
+              {
+                path: 'hesabim',
+                lazy: async () => ({
+                  Component: (await import('./layouts/AccountLayout')).AccountLayout,
+                }),
+                children: [{ index: true, lazy: placeholder('pages.account.title') }],
+              },
+            ],
           },
           {
             path: '*',
@@ -45,12 +61,59 @@ export const routes: RouteObject[] = [
       },
       {
         lazy: async () => ({ Component: (await import('./layouts/AuthLayout')).AuthLayout }),
-        children: [{ path: 'giris', lazy: placeholder('pages.login.title') }],
+        children: [
+          {
+            Component: GuestOnly,
+            children: [
+              {
+                path: 'giris',
+                lazy: authPage(() => import('@/features/auth/pages/LoginPage'), 'LoginPage'),
+              },
+              {
+                path: 'kayit',
+                lazy: authPage(() => import('@/features/auth/pages/RegisterPage'), 'RegisterPage'),
+              },
+            ],
+          },
+          {
+            path: 'eposta-dogrula',
+            lazy: authPage(
+              () => import('@/features/auth/pages/VerifyEmailPage'),
+              'VerifyEmailPage',
+            ),
+          },
+          {
+            path: 'sifremi-unuttum',
+            lazy: authPage(
+              () => import('@/features/auth/pages/ForgotPasswordPage'),
+              'ForgotPasswordPage',
+            ),
+          },
+          {
+            path: 'sifre-sifirla',
+            lazy: authPage(
+              () => import('@/features/auth/pages/ResetPasswordPage'),
+              'ResetPasswordPage',
+            ),
+          },
+        ],
       },
       {
         path: 'admin',
-        lazy: async () => ({ Component: (await import('./layouts/AdminLayout')).AdminLayout }),
-        children: [{ index: true, lazy: placeholder('pages.admin.title') }],
+        Component: RequireAuth,
+        children: [
+          {
+            element: createElement(RequirePermission, { permission: 'dashboard:read' }),
+            children: [
+              {
+                lazy: async () => ({
+                  Component: (await import('./layouts/AdminLayout')).AdminLayout,
+                }),
+                children: [{ index: true, lazy: placeholder('pages.admin.title') }],
+              },
+            ],
+          },
+        ],
       },
     ],
   },

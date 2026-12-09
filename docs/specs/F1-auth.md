@@ -293,7 +293,8 @@ IP, güvenilir proxy arkasında `X-Forwarded-For`'dan okunur. Hangi proxy'ye gü
 - Auth store, 401 → refresh (single-flight + Web Locks), `RequireAuth` ve `RequirePermission` guard'ları PLAN §10.4'e göre.
 - Uygulama açılırken refresh denenir; sonuç gelene kadar korumalı sayfalar yükleniyor durumunda bekler.
 - Şifre alanlarında göster/gizle düğmesi var. Şifre kuralı formun altında yazılır.
-- Görsel tasarım bu fazda varsayılan shadcn teması; tema Faz 2 öncesi uygulanır.
+- Görsel tasarım 1.6'dan itibaren Figma tasarımıdır (dosya "kovan", token'lar "Tasarım temeli" çerçevesinde). Renk, tipografi ve köşe ölçüleri `frontend/src/index.css` içindeki tema değişkenlerine aktarılır; shadcn anahtarları bu değişkenlere eşlenir.
+- Kayıt sonrası "Bağlantıyı yeniden gönder" ve şifremi unuttum sonrası "Yeni bağlantı iste" birincil düğme değil, sade ve göze batmayan bir metin düğmesidir. Şimdilik istek göndermez (kullanıcı kararı, 2026-12-09). Yeniden gönderme, oturum açmış doğrulanmamış kullanıcı için üst banttan çalışır.
 
 ## 10. Kabul kriterleri
 

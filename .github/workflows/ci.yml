@@ -47,7 +47,10 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm run test
+      # A production build requires an https API origin (vite.config.ts); CI only checks that it builds.
       - run: npm run build
+        env:
+          VITE_API_BASE_URL: https://api.example.invalid
       - run: npm audit --audit-level=high
 
   api-contract:
