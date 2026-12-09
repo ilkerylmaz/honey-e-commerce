@@ -36,4 +36,9 @@ public interface UserTokenRepository extends JpaRepository<UserToken, UUID> {
     @Modifying(flushAutomatically = true)
     @Query("UPDATE UserToken t SET t.usedAt = :now WHERE t.userId = :userId AND t.type = :type AND t.usedAt IS NULL")
     int invalidateUnused(@Param("userId") UUID userId, @Param("type") UserTokenType type, @Param("now") Instant now);
+
+    /** Account deletion. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("DELETE FROM UserToken t WHERE t.userId = :userId")
+    int deleteAllOfUser(@Param("userId") UUID userId);
 }

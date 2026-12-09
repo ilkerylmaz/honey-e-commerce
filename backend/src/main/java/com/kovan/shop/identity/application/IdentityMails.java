@@ -2,6 +2,7 @@ package com.kovan.shop.identity.application;
 
 import com.kovan.shop.common.infrastructure.web.FrontendProperties;
 import com.kovan.shop.identity.domain.User;
+import com.kovan.shop.identity.domain.UserStatus;
 import com.kovan.shop.identity.domain.UserTokenType;
 import com.kovan.shop.notification.MailRecipient;
 import com.kovan.shop.notification.NotificationApi;
@@ -90,6 +91,10 @@ class IdentityMails {
      * owner in a genuine mail. The verification mail therefore always greets without a name.
      */
     private static MailRecipient recipient(User user) {
+        // Every flow filters deleted accounts out before; their e-mail column is no address any more.
+        if (user.getStatus() == UserStatus.DELETED) {
+            throw new IllegalStateException("No mails to deleted accounts");
+        }
         return new MailRecipient(user.getEmail(), user.isEmailVerified() ? user.getFirstName() : null);
     }
 

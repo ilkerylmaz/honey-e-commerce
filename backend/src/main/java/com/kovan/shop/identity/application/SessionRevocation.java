@@ -7,8 +7,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
- * Ends every session of a user: logout everywhere, password reset, and (work package 1.5) password change, which then
- * keeps its own session. Runs inside the caller's transaction.
+ * Ends every session of a user: logout everywhere and password reset (password change keeps its own session, see
+ * AccountService). Runs inside the caller's transaction.
  */
 @Component
 class SessionRevocation {

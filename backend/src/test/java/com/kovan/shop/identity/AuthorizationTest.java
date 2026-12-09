@@ -120,8 +120,11 @@ class AuthorizationTest extends AuthApiTest {
 
     @Test
     void locationsArePublic() {
-        // No controller yet (work package 1.5): passing the security rules ends in a plain 404.
-        assertProblem(get("/api/v1/locations/cities", null), 404, "RESOURCE_NOT_FOUND");
+        assertThat(get("/api/v1/locations/cities", null)).hasStatusOk();
+        assertThat(get("/api/v1/locations/cities/6/districts", null)).hasStatusOk();
+        // The account endpoints next to them are not public.
+        assertProblem(get("/api/v1/me", null), 401, "AUTH_UNAUTHENTICATED");
+        assertProblem(get("/api/v1/me/addresses", null), 401, "AUTH_UNAUTHENTICATED");
     }
 
     @Test

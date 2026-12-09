@@ -35,7 +35,7 @@ RFC 9457 `ProblemDetail` (`application/problem+json`) ve makine tarafından okun
 }
 ```
 
-`errors` yalnızca validasyon hatalarında bulunur. `errors[].code` çoğunlukla kısıtın adıdır (`Email`, `Size`, `NotBlank`); bazı kurallar kendi kodunu verir (ör. şifre için `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `PASSWORD_TOO_COMMON`; ad ve soyad için `NAME_INVALID_CHARACTERS`).
+`errors` yalnızca validasyon hatalarında bulunur. `errors[].code` çoğunlukla kısıtın adıdır (`Email`, `Size`, `NotBlank`); bazı kurallar kendi kodunu verir (ör. şifre için `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `PASSWORD_TOO_COMMON`; ad ve soyad için `NAME_INVALID_CHARACTERS`; telefon için `Phone`; adreste bilinmeyen ilçe için `DISTRICT_NOT_FOUND`; adres başlığı, alıcı adı veya adres satırında kontrol ya da biçim karakteri için `ADDRESS_INVALID_CHARACTERS`).
 
 `/api/**` dışında izin verilmeyen bir yol, var olmayan bir yol gibi `404 RESOURCE_NOT_FOUND` döner.
 
@@ -58,6 +58,9 @@ Biçim: `ALAN_DURUM`. Yeni bir kod eklendiğinde bu tabloya ve `tr.json`'a yazı
 | `AUTH_CSRF_CHECK_FAILED` | 403 | `/api/v1/auth/**` altındaki `POST` isteğinde `X-Requested-With: XMLHttpRequest` başlığı eksik |
 | `AUTH_TOKEN_INVALID` | 400 | Doğrulama veya sıfırlama linki geçersiz, kullanılmış veya süresi dolmuş (üçü ayırt edilmez) |
 | `AUTH_EMAIL_ALREADY_VERIFIED` | 409 | E-posta zaten doğrulanmış |
+| `AUTH_CURRENT_PASSWORD_INCORRECT` | 400 | Mevcut şifre yanlış (şifre değiştirme, hesap silme) |
+| `ACCOUNT_LAST_ADMIN` | 409 | Son `ACTIVE` admin hesabı silinemez |
+| `ADDRESS_LIMIT_REACHED` | 409 | Adres sınırına (10) ulaşıldı |
 | `CART_ITEM_OUT_OF_STOCK` | 409 | Stok yetersiz |
 | `ORDER_INVALID_TRANSITION` | 409 | Geçersiz durum geçişi |
 

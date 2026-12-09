@@ -164,6 +164,58 @@ class RateLimitTest extends AuthApiTest {
         assertThat(logoutAllFrom(newIp(), accessToken)).hasStatus(204);
     }
 
+    /** Per user, whatever the outcome (here a wrong current password), so guessing it is bounded. */
+    @Test
+    void changePasswordIsLimitedPerUser() {
+        Session session = newSession();
+        for (int i = 0; i < 5; i++) {
+            assertProblem(
+                    changePassword(session.accessToken(), "Wrong-Password-123", "Yeni-Petek-Şifresi-7"),
+                    400,
+                    "AUTH_CURRENT_PASSWORD_INCORRECT");
+        }
+
+        assertRateLimited(changePassword(session.accessToken(), PASSWORD, "Yeni-Petek-Şifresi-7"), 900);
+        assertThat(login(session.email(), PASSWORD)).hasStatusOk();
+        assertProblem(
+                changePassword(newSession().accessToken(), "Wrong-Password-123", "Yeni-Petek-Şifresi-7"),
+                400,
+                "AUTH_CURRENT_PASSWORD_INCORRECT");
+    }
+
+    @Test
+    void profileUpdateIsLimitedPerUser() {
+        Session session = newSession();
+        for (int i = 0; i < 30; i++) {
+            assertThat(patchAs(session.accessToken(), ME, "{\"commercialMessageConsent\":%s}".formatted(i % 2 == 0)))
+                    .hasStatusOk();
+        }
+
+        assertRateLimited(patchAs(session.accessToken(), ME, "{\"firstName\":\"Zeynep\"}"), 900);
+        assertThat(jdbc.sql("SELECT first_name FROM shop.users WHERE id = :id")
+                        .param("id", session.userId())
+                        .query(String.class)
+                        .single())
+                .isEqualTo("Ayşe");
+        assertThat(patchAs(newSession().accessToken(), ME, "{}")).hasStatusOk();
+    }
+
+    @Test
+    void deletionIsLimitedPerUser() {
+        Session session = newSession();
+        for (int i = 0; i < 5; i++) {
+            assertProblem(
+                    deleteAccount(session.accessToken(), "Wrong-Password-123"), 400, "AUTH_CURRENT_PASSWORD_INCORRECT");
+        }
+
+        assertRateLimited(deleteAccount(session.accessToken(), PASSWORD), 900);
+        assertThat(userStatus(session.userId())).isEqualTo("PENDING_VERIFICATION");
+        assertProblem(
+                deleteAccount(newSession().accessToken(), "Wrong-Password-123"),
+                400,
+                "AUTH_CURRENT_PASSWORD_INCORRECT");
+    }
+
     /** Every address of an IPv6 /64 shares one bucket; another /64 has its own. */
     @Test
     void ipv6AddressesAreLimitedPerSlash64() {

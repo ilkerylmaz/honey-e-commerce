@@ -39,4 +39,18 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("UPDATE RefreshToken t SET t.revokedAt = :now WHERE t.userId = :userId AND t.revokedAt IS NULL")
     int revokeAllOfUser(@Param("userId") UUID userId, @Param("now") Instant now);
+
+    /** Ends every session of the user except {@code familyId}, the one that asks (password change). */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            UPDATE RefreshToken t SET t.revokedAt = :now
+            WHERE t.userId = :userId AND t.familyId <> :familyId AND t.revokedAt IS NULL
+            """)
+    int revokeAllOfUserExceptFamily(
+            @Param("userId") UUID userId, @Param("familyId") UUID familyId, @Param("now") Instant now);
+
+    /** Account deletion: the rows go, not only their validity. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("DELETE FROM RefreshToken t WHERE t.userId = :userId")
+    int deleteAllOfUser(@Param("userId") UUID userId);
 }

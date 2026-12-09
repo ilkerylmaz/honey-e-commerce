@@ -60,8 +60,7 @@ public record IdentityProperties(
     public record Limit(@Positive int capacity, @NotNull Duration period) {}
 
     /**
-     * Each limit is keyed as named: per client IP, per e-mail or per user. {@code changePassword} and {@code deletion}
-     * are used by the endpoints of work package 1.5.
+     * Each limit is keyed as named: per client IP, per e-mail or per user.
      */
     public record RateLimits(
             @NotNull @Valid Limit loginPerIp,
@@ -74,6 +73,7 @@ public record IdentityProperties(
             @NotNull @Valid Limit resetPasswordPerIp,
             @NotNull @Valid Limit changePasswordPerUser,
             @NotNull @Valid Limit deletionPerUser,
+            @NotNull @Valid Limit profileUpdatePerUser,
             @NotNull @Valid Limit logoutPerIp,
             @NotNull @Valid Limit logoutAllPerIp) {}
 

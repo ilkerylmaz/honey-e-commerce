@@ -23,8 +23,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * A shop account. Behaviour (registration, lockout, deletion) is added by the services of the later work packages; this
- * class only fixes the mapping. {@code users} is updated concurrently (login counters, profile), hence {@link Version}.
+ * A shop account. {@code users} is updated concurrently (login counters, profile), hence {@link Version}; services
+ * change an account under the user row lock (UserRepository.lockById).
  */
 @Entity
 @Table(name = "users")
@@ -140,6 +140,56 @@ public class User {
     public void changePassword(String passwordHash, Instant now) {
         this.passwordHash = Objects.requireNonNull(passwordHash);
         this.updatedAt = Objects.requireNonNull(now);
+    }
+
+    /**
+     * Sets the profile fields to the given values; null clears a field. The caller validates them (name characters,
+     * phone format); the database checks the phone format again.
+     */
+    public void updateProfile(String firstName, String lastName, String phone, Instant now) {
+        if (Objects.equals(this.firstName, firstName)
+                && Objects.equals(this.lastName, lastName)
+                && Objects.equals(this.phone, phone)) {
+            return;
+        }
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.phone = phone;
+        this.updatedAt = Objects.requireNonNull(now);
+    }
+
+    public boolean hasRole(String roleCode) {
+        return roles.stream().anyMatch(role -> role.getCode().equals(roleCode));
+    }
+
+    /**
+     * Deletes the account (spec §6.1 "Hesap silme"). The row stays, but nothing personal or usable is left: the e-mail
+     * becomes {@link #anonymisedEmail}, which frees the address for a new registration; names and phone are cleared; the
+     * password hash is replaced by {@code unusablePasswordHash} (the column is NOT NULL), which the caller derives from a
+     * secret nobody knows; roles and the login lockout are cleared. Addresses, tokens and sessions are deleted by the
+     * caller; consents stay as legal evidence.
+     */
+    public void markDeleted(String unusablePasswordHash, Instant now) {
+        this.email = anonymisedEmail(id);
+        this.passwordHash = Objects.requireNonNull(unusablePasswordHash);
+        this.firstName = null;
+        this.lastName = null;
+        this.phone = null;
+        this.status = UserStatus.DELETED;
+        this.deletedAt = Objects.requireNonNull(now);
+        this.updatedAt = now;
+        this.roles.clear();
+        clearLock();
+        this.lockNotifiedAt = null;
+    }
+
+    /**
+     * The e-mail column of a deleted account: {@code deleted:{id}}. It has no {@code @}, so it is not an address: no
+     * registration, login or reset request can ever match it, and no mail can be sent to it. 44 characters, within
+     * users_email_length_ck.
+     */
+    public static String anonymisedEmail(UUID id) {
+        return "deleted:" + Objects.requireNonNull(id);
     }
 
     /** Logins are refused without a password check until {@link #getLockedUntil()} (spec §6.1). */

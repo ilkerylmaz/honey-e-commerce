@@ -109,6 +109,7 @@ app:
       reset-password-per-ip: { capacity: 20, period: 1h }
       change-password-per-user: { capacity: 5, period: 15m }
       deletion-per-user: { capacity: 5, period: 15m }
+      profile-update-per-user: { capacity: 30, period: 15m }
       logout-per-ip: { capacity: 30, period: 1m }
       logout-all-per-ip: { capacity: 30, period: 1m }
     # The first admin, created at startup when no admin exists (spec §6.1). Both or neither; the password must meet the

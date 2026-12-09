@@ -25,7 +25,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     /**
      * Locks the user row until the end of the transaction. Every change to a user's sessions (login, refresh, logout,
-     * logout everywhere, password reset, failed-login counting, and later password change) takes this lock first, so a revocation cannot miss a token
+     * logout everywhere, password reset and change, account deletion, failed-login counting) takes this lock first, so
+     * a revocation cannot miss a token
      * that a concurrent rotation has inserted but not committed yet. E-mail verification and reset tokens are issued
      * and consumed under it too. Lock order: user row, then token rows.
      *
@@ -45,4 +46,26 @@ public interface UserRepository extends JpaRepository<User, UUID> {
                         WHERE r.code = 'ADMIN' AND u.status <> 'DELETED')
                     """, nativeQuery = true)
     boolean existsAdmin();
+
+    /** Whether the user holds the role, read from the database without loading the user. */
+    @Query(value = """
+                    SELECT EXISTS (
+                        SELECT 1 FROM shop.user_roles ur
+                        JOIN shop.roles r ON r.id = ur.role_id
+                        WHERE ur.user_id = :userId AND r.code = :roleCode)
+                    """, nativeQuery = true)
+    boolean hasRole(@Param("userId") UUID userId, @Param("roleCode") String roleCode);
+
+    /**
+     * Whether an ACTIVE account other than {@code userId} holds the ADMIN role. Banned admins do not count: they cannot
+     * log in, so they could not run the shop (spec §6.1 "Hesap silme").
+     */
+    @Query(value = """
+                    SELECT EXISTS (
+                        SELECT 1 FROM shop.users u
+                        JOIN shop.user_roles ur ON ur.user_id = u.id
+                        JOIN shop.roles r ON r.id = ur.role_id
+                        WHERE r.code = 'ADMIN' AND u.status = 'ACTIVE' AND u.id <> :userId)
+                    """, nativeQuery = true)
+    boolean existsOtherActiveAdmin(@Param("userId") UUID userId);
 }

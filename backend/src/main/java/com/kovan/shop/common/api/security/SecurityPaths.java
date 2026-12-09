@@ -29,7 +29,9 @@ final class SecurityPaths {
                     .toList());
 
     static final RequestMatcher HEALTH = pathPattern(HttpMethod.GET, "/actuator/health");
+    /** Public too, and like PUBLIC_AUTH it ignores any Authorization header. */
     static final RequestMatcher LOCATIONS = pathPattern(HttpMethod.GET, "/api/v1/locations/**");
+
     static final RequestMatcher API_DOCS = new OrRequestMatcher(
             pathPattern(HttpMethod.GET, "/v3/api-docs"),
             pathPattern(HttpMethod.GET, "/v3/api-docs/**"),

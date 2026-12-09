@@ -13,7 +13,10 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/** A user's shipping address. The database allows at most one default address per user. */
+/**
+ * A user's shipping address. The database allows at most one default address per user
+ * (addresses_one_default_per_user_uk): to move the default, unset the old one and flush before setting the new one.
+ */
 @Entity
 @Table(name = "addresses")
 public class Address {
@@ -75,6 +78,38 @@ public class Address {
         this.isDefault = isDefault;
         this.createdAt = Objects.requireNonNull(now);
         this.updatedAt = now;
+    }
+
+    /** Replaces the contents. Whether the address is the default changes with {@link #makeDefault} only. */
+    public void update(
+            String title,
+            String fullName,
+            String phone,
+            District district,
+            String addressLine,
+            String postalCode,
+            Instant now) {
+        this.title = Objects.requireNonNull(title);
+        this.fullName = Objects.requireNonNull(fullName);
+        this.phone = Objects.requireNonNull(phone);
+        this.district = Objects.requireNonNull(district);
+        this.addressLine = Objects.requireNonNull(addressLine);
+        this.postalCode = postalCode;
+        this.updatedAt = Objects.requireNonNull(now);
+    }
+
+    public void makeDefault(Instant now) {
+        if (!isDefault) {
+            isDefault = true;
+            updatedAt = Objects.requireNonNull(now);
+        }
+    }
+
+    public void unsetDefault(Instant now) {
+        if (isDefault) {
+            isDefault = false;
+            updatedAt = Objects.requireNonNull(now);
+        }
     }
 
     public UUID getId() {

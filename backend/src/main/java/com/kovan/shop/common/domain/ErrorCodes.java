@@ -18,6 +18,10 @@ public final class ErrorCodes {
     public static final String AUTH_CSRF_CHECK_FAILED = "AUTH_CSRF_CHECK_FAILED";
     public static final String AUTH_TOKEN_INVALID = "AUTH_TOKEN_INVALID";
     public static final String AUTH_EMAIL_ALREADY_VERIFIED = "AUTH_EMAIL_ALREADY_VERIFIED";
+    public static final String AUTH_CURRENT_PASSWORD_INCORRECT = "AUTH_CURRENT_PASSWORD_INCORRECT";
+
+    public static final String ACCOUNT_LAST_ADMIN = "ACCOUNT_LAST_ADMIN";
+    public static final String ADDRESS_LIMIT_REACHED = "ADDRESS_LIMIT_REACHED";
 
     private ErrorCodes() {}
 }
