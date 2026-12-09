@@ -23,6 +23,8 @@
         <spring-modulith.version>2.2.0</spring-modulith.version>
         <!-- Same version as the ArchUnit that Spring Modulith brings in. -->
         <archunit.version>1.5.1</archunit.version>
+        <!-- In-memory rate limiting (spec §6.3). Java 17+ build of Bucket4j; Maven Central, com.bucket4j. -->
+        <bucket4j.version>8.23.0</bucket4j.version>
         <spotless.version>3.12.0</spotless.version>
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
         <!-- Only affects "mvnw spring-boot:run"; the packaged jar has no default profile. -->
@@ -97,6 +99,18 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+
+        <!-- Rate limiting (spec §6.3) and the in-memory login counters of unknown e-mails; Caffeine's version is
+             managed by Spring Boot. -->
+        <dependency>
+            <groupId>com.bucket4j</groupId>
+            <artifactId>bucket4j_jdk17-core</artifactId>
+            <version>${bucket4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
         </dependency>
 
         <dependency>

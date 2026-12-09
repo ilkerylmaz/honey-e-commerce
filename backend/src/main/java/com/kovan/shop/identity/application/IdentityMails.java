@@ -74,6 +74,16 @@ class IdentityMails {
         afterCommit("password changed", user.getId(), () -> notifications.sendPasswordChanged(recipient));
     }
 
+    /** "Your account is locked" with a link to the "forgot password" page (spec §6.1). */
+    void accountLocked(User user, Duration lockDuration) {
+        MailRecipient recipient = recipient(user);
+        String resetLink = frontend.link(FORGOT_PASSWORD_PAGE).build().toUriString();
+        afterCommit(
+                "account locked",
+                user.getId(),
+                () -> notifications.sendAccountLocked(recipient, lockDuration, resetLink));
+    }
+
     /**
      * The stored name is used only once the address is verified. Before that, whoever registered chose the name, and
      * that may not be the address owner (a registration with someone else's address): such text must not reach the

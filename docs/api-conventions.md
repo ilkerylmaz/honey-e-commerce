@@ -48,7 +48,9 @@ Biçim: `ALAN_DURUM`. Yeni bir kod eklendiğinde bu tabloya ve `tr.json`'a yazı
 | `RESOURCE_NOT_FOUND` | 404 | Kaynak yok veya erişilemez |
 | `INTERNAL_ERROR` | 500 | Beklenmeyen hata (ayrıntı sızdırılmaz) |
 | `REQUEST_NOT_SUPPORTED` | 4xx | İstek biçimi desteklenmiyor (yöntem 405, içerik tipi 415, kabul edilmeyen yanıt tipi 406 vb.) |
+| `RATE_LIMITED` | 429 | Çok fazla istek; `Retry-After` başlığındaki saniye kadar beklenmeli |
 | `AUTH_INVALID_CREDENTIALS` | 401 | E-posta veya şifre hatalı |
+| `AUTH_TOO_MANY_ATTEMPTS` | 429 | Bu e-postayla çok fazla hatalı giriş denemesi; `Retry-After` başlığındaki saniye kadar beklenmeli |
 | `AUTH_UNAUTHENTICATED` | 401 | Access token yok, geçersiz veya süresi dolmuş |
 | `AUTH_REFRESH_INVALID` | 401 | Refresh token yok, geçersiz, süresi dolmuş veya iptal edilmiş (cookie silinir) |
 | `AUTH_ACCESS_DENIED` | 403 | Yetki yok |

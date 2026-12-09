@@ -29,7 +29,9 @@ class MailComposerTest {
                         "resetLink",
                         LINK,
                         "validity",
-                        composer.describe(Duration.ofHours(24))));
+                        composer.describe(Duration.ofHours(24)),
+                        "lockDuration",
+                        composer.describe(Duration.ofMinutes(15))));
 
         assertThat(mail.subject()).isNotBlank().doesNotContain("??");
         assertThat(mail.text()).startsWith("Merhaba Ayşe,").doesNotContain("??", "[(", "th:");
@@ -50,6 +52,22 @@ class MailComposerTest {
                 .contains(LINK);
         // The HTML escapes the link in the attribute and in the text.
         assertThat(mail.html()).contains("href=\"https://shop.example/eposta-dogrula?token=abc&amp;x=&lt;y&gt;\"");
+    }
+
+    @Test
+    void accountLockedNamesTheDurationAndLinksToTheForgotPasswordPage() {
+        String resetLink = "https://shop.example/sifremi-unuttum";
+        ComposedMail mail = composer.compose(
+                MailTemplate.ACCOUNT_LOCKED,
+                null,
+                Map.of("lockDuration", composer.describe(Duration.ofMinutes(15)), "resetLink", resetLink));
+
+        assertThat(mail.subject()).isEqualTo("Hesabınız geçici olarak kilitlendi");
+        assertThat(mail.text())
+                .startsWith("Merhaba,")
+                .contains("15 dakika boyunca")
+                .contains(resetLink);
+        assertThat(mail.html()).contains("href=\"" + resetLink + "\"").contains("15 dakika boyunca");
     }
 
     @Test

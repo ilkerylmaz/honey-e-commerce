@@ -66,6 +66,15 @@ class MailNotificationService implements NotificationApi {
         send(MailTemplate.PASSWORD_CHANGED, recipient, Map.of());
     }
 
+    @Async(EXECUTOR)
+    @Override
+    public void sendAccountLocked(MailRecipient recipient, Duration lockDuration, String resetLink) {
+        send(
+                MailTemplate.ACCOUNT_LOCKED,
+                recipient,
+                Map.of("lockDuration", composer.describe(lockDuration), "resetLink", resetLink));
+    }
+
     /** Never throws: the caller's request has already succeeded; the user can ask again. */
     private void send(MailTemplate template, MailRecipient recipient, Map<String, Object> variables) {
         try {

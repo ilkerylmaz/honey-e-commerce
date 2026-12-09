@@ -7,12 +7,15 @@ import com.kovan.shop.IntegrationTest;
 import com.kovan.shop.MutableClock;
 import com.kovan.shop.RecordingMailSender;
 import com.kovan.shop.RecordingMailSender.RecordedMail;
+import com.kovan.shop.common.api.ratelimit.RateLimiter;
+import com.kovan.shop.identity.application.LoginThrottle;
 import jakarta.servlet.http.Cookie;
 import java.util.List;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -49,6 +52,22 @@ abstract class AuthApiTest extends IntegrationTest {
 
     @Autowired
     AsyncTasks asyncTasks;
+
+    @Autowired
+    RateLimiter rateLimiter;
+
+    @Autowired
+    LoginThrottle loginThrottle;
+
+    /**
+     * Tests share one context and the 127.0.0.1 peer address: start each with empty rate limit buckets and no in-memory
+     * failed-login counters.
+     */
+    @BeforeEach
+    void resetLimits() {
+        rateLimiter.reset();
+        loginThrottle.reset();
+    }
 
     @AfterEach
     void resetClock() {

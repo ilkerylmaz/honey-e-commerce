@@ -63,7 +63,10 @@ class RegistrationServiceTest {
                         Duration.ofDays(90),
                         Duration.ofHours(24),
                         Duration.ofHours(1),
-                        new IdentityProperties.Legal("1.0", "1.0", "1.0")),
+                        new IdentityProperties.Legal("1.0", "1.0", "1.0"),
+                        new IdentityProperties.Lockout(5, Duration.ofMinutes(15), Duration.ofHours(24)),
+                        null,
+                        null),
                 new TransactionTemplate(transactions),
                 Clock.systemUTC());
     }

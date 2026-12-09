@@ -55,7 +55,7 @@ class PasswordResetTest extends AuthApiTest {
         Session first = loginSession(email, userId);
         Session second = loginSession(email, userId);
         jdbc.sql(
-                        "UPDATE shop.users SET failed_login_count = 3, locked_until = now() + interval '10 minutes' WHERE id = :id")
+                        "UPDATE shop.users SET failed_login_count = 3, last_failed_login_at = now(), locked_until = now() + interval '10 minutes' WHERE id = :id")
                 .param("id", userId)
                 .update();
         assertThat(forgotPassword(email)).hasStatus(202);
@@ -70,7 +70,8 @@ class PasswordResetTest extends AuthApiTest {
         assertProblem(login(email, PASSWORD), 401, "AUTH_INVALID_CREDENTIALS");
         assertThat(login(email, NEW_PASSWORD)).hasStatusOk();
         // The lockout is lifted.
-        assertThat(jdbc.sql("SELECT failed_login_count = 0 AND locked_until IS NULL FROM shop.users WHERE id = :id")
+        assertThat(jdbc.sql(
+                                "SELECT failed_login_count = 0 AND last_failed_login_at IS NULL AND locked_until IS NULL FROM shop.users WHERE id = :id")
                         .param("id", userId)
                         .query(Boolean.class)
                         .single())

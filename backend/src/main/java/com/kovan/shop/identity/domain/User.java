@@ -13,7 +13,9 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
@@ -60,6 +62,12 @@ public class User {
 
     @Column(name = "locked_until")
     private Instant lockedUntil;
+
+    @Column(name = "last_failed_login_at")
+    private Instant lastFailedLoginAt;
+
+    @Column(name = "lock_notified_at")
+    private Instant lockNotifiedAt;
 
     @Column(name = "deleted_at")
     private Instant deletedAt;
@@ -134,10 +142,54 @@ public class User {
         this.updatedAt = Objects.requireNonNull(now);
     }
 
+    /** Logins are refused without a password check until {@link #getLockedUntil()} (spec §6.1). */
+    public boolean isLocked(Instant now) {
+        return failedLogins().isLocked(now);
+    }
+
+    /**
+     * Counts a failed login by the rule of {@link FailedLogins}. Callers check {@link #isLocked} first.
+     *
+     * @return true if this failure started a lock
+     */
+    public boolean registerFailedLogin(Instant now, int maxAttempts, Duration lockDuration) {
+        FailedLogins next = failedLogins().register(now, maxAttempts, lockDuration);
+        failedLoginCount = next.count();
+        lastFailedLoginAt = next.lastFailureAt();
+        lockedUntil = next.lockedUntil();
+        updatedAt = now;
+        return next.isLocked(now);
+    }
+
+    /**
+     * Whether the owner should be mailed about a lock that starts now: at most once per {@code interval}, so that an
+     * attacker who keeps the account locked cannot flood the inbox. Records the mail when it returns true.
+     */
+    public boolean claimLockNotification(Instant now, Duration interval) {
+        if (lockNotifiedAt != null && now.isBefore(lockNotifiedAt.plus(interval))) {
+            return false;
+        }
+        lockNotifiedAt = now.truncatedTo(ChronoUnit.MICROS);
+        return true;
+    }
+
+    /**
+     * A successful login: earlier failures no longer count. A lock that has ended stays recorded; nothing is written if
+     * there is nothing to forget.
+     */
+    public void clearFailedLogins() {
+        failedLoginCount = 0;
+        lastFailedLoginAt = null;
+    }
+
     /** Lifts a login lockout and forgets earlier failed attempts. */
     public void clearLock() {
-        failedLoginCount = 0;
+        clearFailedLogins();
         lockedUntil = null;
+    }
+
+    private FailedLogins failedLogins() {
+        return new FailedLogins(failedLoginCount, lastFailedLoginAt, lockedUntil);
     }
 
     public UUID getId() {
@@ -178,6 +230,14 @@ public class User {
 
     public Instant getLockedUntil() {
         return lockedUntil;
+    }
+
+    public Instant getLastFailedLoginAt() {
+        return lastFailedLoginAt;
+    }
+
+    public Instant getLockNotifiedAt() {
+        return lockNotifiedAt;
     }
 
     public Instant getDeletedAt() {

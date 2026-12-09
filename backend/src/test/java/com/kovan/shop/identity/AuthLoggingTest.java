@@ -20,7 +20,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 /**
  * Acceptance criterion 32: the auth flows, the e-mail flows included, leave no password, token or e-mail address in the
- * logs. Debug logging of the
+ * logs; the lockout and rate limit flows (1.4) included. Debug logging of the
  * application, Spring MVC and Spring Security is switched on for this test only (and restored afterwards), so that
  * request and response bodies would show up if they leaked.
  */
@@ -101,8 +101,33 @@ class AuthLoggingTest extends AuthApiTest {
         secrets.add(newPassword);
         assertThat(resetPassword(reset, email)).hasStatus(400);
         assertThat(resetPassword(reset, newPassword)).hasStatus(204);
+
+        // Lockout (1.4): a registered and an unknown e-mail locked, the lock mail, a locked login.
+        String lockedEmail = uniqueEmail();
+        String unknownEmail = uniqueEmail();
+        secrets.add(lockedEmail);
+        secrets.add(unknownEmail);
+        register(lockedEmail, PASSWORD);
+        for (int attempt = 1; attempt <= 5; attempt++) {
+            login(lockedEmail, "Wrong-Password-123");
+            login(unknownEmail, "Wrong-Password-123");
+        }
+        assertThat(login(lockedEmail, PASSWORD)).hasStatus(429);
+        assertThat(login(unknownEmail, PASSWORD)).hasStatus(429);
+
+        // Rate limit (1.4): forgot-password per e-mail.
+        for (int attempt = 1; attempt <= 4; attempt++) {
+            forgotPassword(lockedEmail);
+        }
+        assertThat(forgotPassword(lockedEmail)).hasStatus(429);
         asyncTasks.awaitIdle();
 
+        assertThat(output.getAll())
+                .contains("Account locked after 5 failed logins")
+                .contains("Unknown account locked after 5 failed logins")
+                .contains("Login refused: user")
+                .contains("Mail ACCOUNT_LOCKED sent to MailRecipient[u***@example.com]")
+                .contains("Rate limit forgot-password-email reached");
         assertThat(output.getAll())
                 .contains("Login succeeded")
                 .contains("Revoked refresh token reused")
