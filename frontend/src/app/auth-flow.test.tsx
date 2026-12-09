@@ -98,6 +98,29 @@ describe('auth guards and session start-up', () => {
   });
 });
 
+describe('session that ends while the page is open', () => {
+  it('signs out and sends the user to login, back to the page afterwards, when the refresh is refused', async () => {
+    let refreshes = 0;
+    server.use(
+      http.post(`${API}/auth/refresh`, () => {
+        refreshes += 1;
+        return refreshes === 1
+          ? HttpResponse.json({ accessToken: 'restored-token', expiresIn: 900 })
+          : problem(401, 'AUTH_REFRESH_INVALID');
+      }),
+      // The access token has expired and the refresh token is gone (revoked or past its 90 days).
+      http.get(`${API}/me`, () => problem(401, 'AUTH_UNAUTHENTICATED')),
+    );
+    const router = renderAt('/hesabim');
+
+    expect(await heading(tr.auth.login.title)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/giris');
+    expect(new URLSearchParams(router.state.location.search).get('next')).toBe('/hesabim');
+    expect(useAuthStore.getState().status).toBe('anonymous');
+    expect(refreshes).toBe(2);
+  });
+});
+
 describe('signing out on every device', () => {
   it('lands on the plain login page with a notice, whatever the guard does', async () => {
     server.use(
