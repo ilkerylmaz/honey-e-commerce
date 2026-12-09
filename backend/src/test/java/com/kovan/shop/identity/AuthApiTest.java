@@ -18,6 +18,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -30,6 +31,8 @@ abstract class AuthApiTest extends IntegrationTest {
 
     static final String PASSWORD = "Bal-Kovanı-2026!";
     static final String AUTH = "/api/v1/auth";
+    static final String ME = "/api/v1/me";
+    static final String ADDRESSES = ME + "/addresses";
     static final String X_REQUESTED_WITH = "X-Requested-With";
     static final String COOKIE = "refresh_token";
 
@@ -157,6 +160,81 @@ abstract class AuthApiTest extends IntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body)
                 .exchange();
+    }
+
+    /** A request to {@code path} (absolute, e.g. {@link #ME}) with the access token, if any; JSON body if not null. */
+    MvcTestResult bearer(HttpMethod method, String path, String accessToken, String body) {
+        var request = mvc.method(method).uri(path);
+        if (accessToken != null) {
+            request = request.header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
+        }
+        if (body != null) {
+            request = request.contentType(MediaType.APPLICATION_JSON).content(body);
+        }
+        return request.exchange();
+    }
+
+    MvcTestResult getAs(String accessToken, String path) {
+        return bearer(HttpMethod.GET, path, accessToken, null);
+    }
+
+    MvcTestResult postAs(String accessToken, String path, String body) {
+        return bearer(HttpMethod.POST, path, accessToken, body);
+    }
+
+    MvcTestResult putAs(String accessToken, String path, String body) {
+        return bearer(HttpMethod.PUT, path, accessToken, body);
+    }
+
+    MvcTestResult patchAs(String accessToken, String path, String body) {
+        return bearer(HttpMethod.PATCH, path, accessToken, body);
+    }
+
+    MvcTestResult deleteAs(String accessToken, String path) {
+        return bearer(HttpMethod.DELETE, path, accessToken, null);
+    }
+
+    MvcTestResult changePassword(String accessToken, String currentPassword, String newPassword) {
+        return postAs(
+                accessToken,
+                ME + "/change-password",
+                "{\"currentPassword\":%s,\"newPassword\":%s}".formatted(quoted(currentPassword), quoted(newPassword)));
+    }
+
+    MvcTestResult deleteAccount(String accessToken, String password) {
+        return postAs(accessToken, ME + "/deletion", "{\"password\":%s}".formatted(quoted(password)));
+    }
+
+    int districtId(int cityId, String name) {
+        return jdbc.sql("SELECT id FROM shop.districts WHERE city_id = :cityId AND name = :name")
+                .param("cityId", cityId)
+                .param("name", name)
+                .query(Integer.class)
+                .single();
+    }
+
+    /** A valid address in Çankaya, Ankara; {@code isDefault} null leaves the field out. */
+    String addressBody(String title, Boolean isDefault) {
+        return addressBody(title, districtId(6, "Çankaya"), isDefault);
+    }
+
+    static String addressBody(String title, int districtId, Boolean isDefault) {
+        return """
+                {"title":%s,"fullName":"Ayşe Yılmaz","phone":"+905321234567","districtId":%d,
+                 "addressLine":"Atatürk Bulvarı No: 1 Daire: 2","postalCode":"06420"%s}
+                """.formatted(quoted(title), districtId, isDefault == null ? "" : ",\"isDefault\":" + isDefault);
+    }
+
+    /** An ACTIVE account with the ADMIN role (besides CUSTOMER), logged in. */
+    Session activeAdminSession() {
+        String email = uniqueEmail();
+        UUID userId = registeredUser(email);
+        setStatus(userId, "ACTIVE");
+        jdbc.sql(
+                        "INSERT INTO shop.user_roles (user_id, role_id) SELECT :userId, id FROM shop.roles WHERE code = 'ADMIN'")
+                .param("userId", userId)
+                .update();
+        return loginSession(email, userId);
     }
 
     MvcTestResult postWithCookie(String path, String refreshToken) {

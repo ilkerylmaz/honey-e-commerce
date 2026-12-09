@@ -117,7 +117,10 @@ public class SecurityConfig {
 
     private static BearerTokenResolver bearerTokenResolver() {
         DefaultBearerTokenResolver standard = new DefaultBearerTokenResolver();
-        return request -> SecurityPaths.PUBLIC_AUTH.matches(request) ? null : standard.resolve(request);
+        // Public endpoints ignore the Authorization header, so an expired or broken token cannot turn them into a 401.
+        return request -> SecurityPaths.PUBLIC_AUTH.matches(request) || SecurityPaths.LOCATIONS.matches(request)
+                ? null
+                : standard.resolve(request);
     }
 
     private static JwtAuthenticationConverter jwtAuthenticationConverter() {

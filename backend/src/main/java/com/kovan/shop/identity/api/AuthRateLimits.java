@@ -30,6 +30,7 @@ class AuthRateLimits {
     private final RateLimitPolicy resetPasswordPerIp;
     private final RateLimitPolicy changePasswordPerUser;
     private final RateLimitPolicy deletionPerUser;
+    private final RateLimitPolicy profileUpdatePerUser;
     private final RateLimitPolicy logoutPerIp;
     private final RateLimitPolicy logoutAllPerIp;
 
@@ -46,6 +47,7 @@ class AuthRateLimits {
         this.resetPasswordPerIp = policy("reset-password-ip", limits.resetPasswordPerIp());
         this.changePasswordPerUser = policy("change-password-user", limits.changePasswordPerUser());
         this.deletionPerUser = policy("deletion-user", limits.deletionPerUser());
+        this.profileUpdatePerUser = policy("profile-update-user", limits.profileUpdatePerUser());
         this.logoutPerIp = policy("logout-ip", limits.logoutPerIp());
         this.logoutAllPerIp = policy("logout-all-ip", limits.logoutAllPerIp());
     }
@@ -88,12 +90,17 @@ class AuthRateLimits {
         limiter.consume(logoutAllPerIp, ClientAddressKey.of(ip));
     }
 
-    /** For POST /me/change-password (work package 1.5). */
+    /** POST /me/change-password. */
     void changePassword(UUID userId) {
         limiter.consume(changePasswordPerUser, userId.toString());
     }
 
-    /** For POST /me/deletion (work package 1.5). */
+    /** PATCH /me. Each change of the commercial message consent writes a consent row. */
+    void profileUpdate(UUID userId) {
+        limiter.consume(profileUpdatePerUser, userId.toString());
+    }
+
+    /** POST /me/deletion. */
     void deletion(UUID userId) {
         limiter.consume(deletionPerUser, userId.toString());
     }

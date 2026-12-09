@@ -6,8 +6,15 @@
  */
 
 export * from './accessTokenResponse';
+export * from './accountDeletionRequest';
+export * from './addressRequest';
+export * from './addressResponse';
+export * from './changePasswordRequest';
 export * from './forgotPasswordRequest';
 export * from './loginRequest';
+export * from './placeResponse';
+export * from './profileResponse';
 export * from './registerRequest';
 export * from './resetPasswordRequest';
+export * from './updateProfileRequest';
 export * from './verifyEmailRequest';

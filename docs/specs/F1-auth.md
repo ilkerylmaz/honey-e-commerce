@@ -16,7 +16,7 @@ Ziyaretçi kayıt olabilir, e-postasını doğrulayabilir, giriş ve çıkış y
 | E-posta adresini değiştirme | Sonra. Şimdilik destek üzerinden |
 | Aktif oturumları listeleme ve tek tek kapatma | Sonra. Yalnızca "tüm cihazlardan çıkış" var |
 | İki adımlı doğrulama, sosyal giriş | Sonra |
-| Admin kullanıcı yönetimi (listeleme, ban) | Faz 5. `BANNED` durumu ve etkisi bu fazda hazırlanır |
+| Admin kullanıcı yönetimi (listeleme, ban) | Faz 5. `BANNED` durumu ve etkisi bu fazda hazırlanır. **Faz 5 notu:** Silinen veya banlanan bir adminin access token'ı izinleriyle (`perms`) birlikte en fazla 15 dakika daha geçerlidir (ADR-0003). Bu yüzden admin uçları, yıkıcı işlemlerden önce (silme, ban, rol değişikliği, iade vb.) hesabın hâlâ canlı olduğunu kontrol eder (ör. `IdentityApi.isLive(userId)`). Bu fazda yalnızca `/me` uçları bu kontrolü yapar |
 | Audit log yazımı | Faz 5 (audit modülü). Güvenlik olayları bu fazda yalnızca loglanır |
 | İYS (İleti Yönetim Sistemi) bildirimi | Gerçek satıştan önce |
 | JWT anahtar rotasyonu (`kid`) | Faz 6 |
@@ -145,21 +145,41 @@ Hepsi `/api/v1` altında. "Oturum" sütunu: `—` herkese açık, `Bearer` acces
 - **Bilinen sınır (kabul edildi):** Yanıt SMTP'yi beklemez, ama dallar arasında küçük bir veritabanı süresi farkı kalır. `forgot-password`'da uygun hesap için kilit, eski token'ları geçersizleştirme ve yeni token yazma yapılır; diğer durumda yalnızca okuma. Kayıtta yeni e-posta kullanıcı, onay ve token yazar; kayıtlı e-posta yalnızca okur (bcrypt iki dalda da var ve süreye baskın). Bu farkla toplu keşif 1.4'teki rate limit'lerle (§6.3) sınırlanır.
 - Başarılı sıfırlamada: Şifre değişir, tüm refresh token'lar iptal olur, kilit kalkar ve hatalı deneme sayacı sıfırlanır. Hesap sahibine "şifreniz değişti" e-postası gider. Durum ve doğrulama değişmez: `PENDING_VERIFICATION` hesap öyle kalır, `email_verified_at` boş kalır. Böylece kaydı yapan kişinin yazdığı ad "şifreniz değişti" e-postasında kullanılmaz. Sahibi sonra `resend-verification` ve `verify-email` ile yeni şifresini kullanarak doğrular.
 
+**Profil (`/me`)**
+- `PATCH /me`'de alan gönderilmezse veya `null` ise değişmez. `phone: ""` telefonu temizler (kullanıcı kararı). Ad ve soyad kırpılır; boş kalırsa `Size` hatası verir.
+- Ticari ileti izni ayrı bir onay kaydıdır: `true` gelirse ve aktif onay yoksa yeni satır yazılır (belge sürümü, IP, zaman); `false` gelirse aktif satırın `revoked_at`'i dolar. Değer zaten aynıysa hiçbir şey yazılmaz. İstisna: `true` gelir ve aktif onay eski bir belge sürümüne aitse, eski satır geri alınır ve güncel sürümle yeni satır yazılır.
+- `PATCH /me` kullanıcı başına rate limit'lidir (30 / 15 dk, §6.3): her izin değişikliği bir onay satırı yazar.
+- Access token, hesap silindikten veya banlandıktan sonra da en fazla 15 dakika geçerlidir (ADR-0003). Bu yüzden `/me` uçları hesabın durumuna bakar: silinmiş hesap `401 AUTH_UNAUTHENTICATED`, banlı hesap `403 AUTH_ACCOUNT_DISABLED` alır (`resend-verification` ile aynı kural).
+
 **Şifre değiştirme**
-- Mevcut şifre yanlışsa `400 AUTH_CURRENT_PASSWORD_INCORRECT`.
-- Başarılıysa `sid` dışındaki tüm aileler iptal olur ve "şifreniz değişti" e-postası gider.
+- Mevcut şifre yanlışsa `400 AUTH_CURRENT_PASSWORD_INCORRECT`. Yanlış mevcut şifre giriş kilidi sayacına **eklenmez** (kullanıcı kararı); tahmin yalnızca kullanıcı başına rate limit ile sınırlanır (5 / 15 dk, §6.3). Hesap silmede de aynı kural geçerlidir.
+- Yeni şifre politikaya uymalıdır; "e-postanın kendisi olmamalı" kuralı serviste kontrol edilir, hata yine `newPassword` alanında döner.
+- Başarılıysa `sid` dışındaki tüm aileler iptal olur ve "şifreniz değişti" e-postası gider. Kilit sırası: önce kullanıcı satırı, sonra token'lar.
+- Diğer cihazların access token'ları en fazla 15 dakika daha geçerli kalır (ADR-0003'teki kabul).
 
 **Hesap silme**
 - Şifre yanlışsa `400 AUTH_CURRENT_PASSWORD_INCORRECT`.
-- Kullanıcı sistemdeki son `ADMIN` ise `409 ACCOUNT_LAST_ADMIN`.
-- Başarılıysa tek transaction'da: durum `DELETED`, `deleted_at` dolar. E-posta `deleted-{id}@invalid.local` olur (adres yeniden kayıt için boşalır). Ad, soyad ve telefon temizlenir, şifre hash'i kullanılamaz hale gelir. Adresler, onaylar dışındaki token'lar ve refresh token'lar silinir. Onay kayıtları yasal kanıt olarak kalır.
+- Kullanıcı adminse ve kendisi dışında en az bir `ACTIVE` admin yoksa `409 ACCOUNT_LAST_ADMIN`. Banlı admin sayılmaz (kullanıcı kararı).
+- Kilit sırası `ADMIN` rol satırı → kullanıcı satırı (ilk admin oluşturmayla aynı). Rol satırı yalnızca kullanıcı adminse kilitlenir. Böylece iki admin birbirini aynı anda silip sistemi adminsiz bırakamaz: ikincisi, birincinin silinmesini görür ve `409` alır.
+- Adminlik kilitlerden önce okunur. Kullanıcı arada admin olduysa (rol kilitlenmemişken), transaction geri alınır ve işlem bir kez, rol satırı önce kilitlenerek baştan çalışır. Rol kilidi hiçbir zaman kullanıcı kilidinden sonra alınmaz.
+- **Kural (sonraki işler için):** Bir adminin durumunu (ban, silme) veya rollerini değiştiren her akış (ör. Faz 5 kullanıcı yönetimi) önce `ADMIN` rol satırını, sonra kullanıcı satırını kilitler. Aksi halde "son aktif admin" kuralı eşzamanlı işlemlerde delinebilir ve kilit sırası ters dönüp deadlock'a yol açabilir.
+- Başarılıysa tek transaction'da: durum `DELETED`, `deleted_at` dolar. E-posta kolonu `deleted:{id}` olur: içinde `@` olmadığı için hiçbir kayıt, giriş veya sıfırlama isteği bu değerle eşleşemez ve ona e-posta gönderilemez; gerçek adres yeniden kayıt için boşalır. Ad, soyad ve telefon temizlenir, şifre hash'i kullanılamaz hale gelir (kimsenin bilmediği rastgele bir değerin hash'i; kolon `NOT NULL`). Roller ve kilit alanları temizlenir. Adresler, e-posta token'ları ve refresh token'lar açıkça silinir (soft delete olduğu için `CASCADE` çalışmaz). Aktif ticari ileti izni geri alınır (`revoked_at` dolar); onay kayıtları yasal kanıt olarak kalır. Silinmiş hesaba hiçbir akış e-posta göndermez (kod ayrıca engeller).
 - `UserDeleted` event'i yayınlanır (ileride sepet ve favoriler dinler). Sipariş kayıtları Faz 4'te kendi adres kopyasını tuttuğu için etkilenmez.
+- Yanıt `204` ve refresh cookie'sini silen `Set-Cookie`. Ancak `/me` uçları CORS'ta credentials'sız; farklı origin'de tarayıcı bu başlığı uygulamaz. Bu bir açık değildir, çünkü refresh token'lar sunucuda zaten silinmiştir. 1.6/1.7 için not: Frontend silmeden sonra `POST /auth/logout` çağırıp cookie'yi temizler.
 
 **Adresler**
-- En fazla 10 adres. Fazlasında `409 ADDRESS_LIMIT_REACHED`.
-- İlk adres otomatik varsayılan olur. `isDefault: true` gönderilirse diğerleri varsayılan olmaktan çıkar. Varsayılan adres silinirse en son oluşturulan adres varsayılan olur.
-- Başka kullanıcının adresi istenirse `404 RESOURCE_NOT_FOUND`.
-- Var olmayan `districtId`: `400 VALIDATION_FAILED`, alan `districtId`.
+- En fazla 10 adres. Fazlasında `409 ADDRESS_LIMIT_REACHED`. Her yazma işlemi önce kullanıcı satırını kilitler; sınır ve varsayılan kuralı eşzamanlı isteklerde de korunur.
+- **Varsayılan adres her zaman var:** Kullanıcının adresi varsa tam olarak biri varsayılandır. İlk adres otomatik varsayılan olur. `isDefault: true` gönderilirse eski varsayılan varsayılan olmaktan çıkar. Varsayılan adrese `PUT` ile `isDefault: false` gönderilirse yok sayılır; varsayılanı değiştirmek için başka bir adrese `true` gönderilir. `isDefault` gönderilmezse `false` sayılır. Varsayılan adres silinirse kalanlardan en son oluşturulan varsayılan olur.
+- Sıralama: önce varsayılan, sonra en yeni.
+- Başka kullanıcının adresi istenirse `404 RESOURCE_NOT_FOUND`. Sorgular her zaman adres id'si ve kullanıcı id'si ile yapılır.
+- Var olmayan `districtId`: `400 VALIDATION_FAILED`, alan `districtId`, kod `DISTRICT_NOT_FOUND`.
+- Metin alanları kırpılır; boş posta kodu (`""`) gönderilmemiş sayılır.
+
+**İl ve ilçe**
+- İller ve ilçeler Türkçe alfabeye göre sıralanır (`Collator` tr; ör. Iğdır İstanbul'dan önce).
+- Bilinmeyen il için `GET /locations/cities/{id}/districts` `404 RESOURCE_NOT_FOUND` döner.
+- Yanıtlar `Cache-Control: max-age=86400, public` taşır (veri sabit). Veri ilk kullanımda bir kez okunup bellekte değişmez listeler olarak tutulur; değişiklik yeniden başlatmayla geçerli olur.
+- `Authorization` başlığı bu uçlarda yok sayılır: süresi dolmuş veya bozuk bir token herkese açık veriyi `401`e çevirmez.
 
 **İlk admin**
 - `BOOTSTRAP_ADMIN_EMAIL` ve `BOOTSTRAP_ADMIN_PASSWORD` tanımlıysa ve sistemde hiç `ADMIN` yoksa uygulama açılışında bir kez `ACTIVE`, e-postası doğrulanmış, yalnızca `ADMIN` rolüne sahip bir admin oluşur.
@@ -177,10 +197,11 @@ Hepsi `/api/v1` altında. "Oturum" sütunu: `—` herkese açık, `Bearer` acces
 | email | Geçerli biçim, en fazla 254 karakter. Kırpılır, küçük harfe çevrilir | `Email`, `Size` |
 | password, newPassword | En az 10 karakter. UTF-8'de en fazla 72 bayt (bcrypt sınırı). Kara listede olmamalı, e-postanın kendisi olmamalı | `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `PASSWORD_TOO_COMMON` |
 | firstName, lastName | Kırpılır, 1–50 karakter. Yalnızca harf (her alfabe, birleşik işaretler dahil), boşluk ve `. ' -` | `NotBlank`, `Size`, `NAME_INVALID_CHARACTERS` |
-| phone | Türkiye numarası, `+90` ve 10 hane olarak saklanır. Frontend `05xx...` girişini dönüştürür | `Phone` |
-| title | 1–30 karakter | |
-| fullName | 1–100 karakter | |
-| addressLine | 10–250 karakter | |
+| phone | Türkiye numarası, `+90` ve 10 hane olarak saklanır. Frontend `05xx...` girişini dönüştürür. Profilde `""` telefonu temizler; adreste zorunlu (`NotBlank`) | `Phone`, `NotBlank` |
+| districtId | Zorunlu, var olan bir ilçe | `NotNull`, `DISTRICT_NOT_FOUND` |
+| title | Kırpılır, 1–30 karakter. Kontrol (`\p{Cc}`: NUL, satır sonu…) ve biçim karakterleri (`\p{Cf}`: ör. U+202E, sıfır genişlikli boşluk) içeremez | `NotBlank`, `Size`, `ADDRESS_INVALID_CHARACTERS` |
+| fullName | Kırpılır, 1–100 karakter. Aynı karakter kuralı | `NotBlank`, `Size`, `ADDRESS_INVALID_CHARACTERS` |
+| addressLine | Kırpılır, 10–250 karakter. Aynı karakter kuralı | `NotBlank`, `Size`, `ADDRESS_INVALID_CHARACTERS` |
 | postalCode | İsteğe bağlı, 5 rakam | `Pattern` |
 
 Kara liste: Sık kullanılan şifrelerden oluşan, Türkçe örnekleri de içeren bir dosya (yaklaşık 1000 kayıt). Karşılaştırma büyük/küçük harf duyarsız.
@@ -199,6 +220,7 @@ Bucket4j, bellekte (tek instance varsayımı). Aşılınca `429 RATE_LIMITED` ve
 | `verify-email` | IP başına 20 / saat |
 | `reset-password` | IP başına 20 / saat |
 | `change-password`, `deletion` | Kullanıcı başına 5 / 15 dk |
+| `PATCH /me` | Kullanıcı başına 30 / 15 dk |
 | `logout` | IP başına 30 / dk |
 | `logout-all` | IP başına 30 / dk |
 
@@ -206,7 +228,7 @@ Sınırlar `app.identity.rate-limits.*` ile ayarlanır. Bucket kademeli dolar: s
 
 IP, güvenilir proxy arkasında `X-Forwarded-For`'dan okunur. Hangi proxy'ye güvenileceği deploy kararıyla belirlenir; o zamana kadar doğrudan bağlantı IP'si kullanılır. IPv6 adresleri /64 ön ekine indirgenerek sayılır (bir istemci genellikle bütün /64 ağını kontrol eder); IPv4 ve IPv4-mapped adresler olduğu gibi kalır. Her politikanın bucket önbelleği ayrıdır; bir politikadaki saldırgan anahtarları diğerininkileri düşüremez.
 
-**Deploy engeli (Faz 7):** Uygulama bir reverse proxy veya load balancer arkasına alınmadan önce güvenilir proxy'ler ayarlanmalıdır (`server.forward-headers-strategy` ve `server.tomcat.remoteip.internal-proxies`). Ayarlanmazsa bütün istemciler proxy'nin tek IP'sini paylaşır ve aynı bucket'a düşer: rate limit herkesi birden kilitler. Forward header'lar o zamana kadar bilerek kapalıdır.
+**Deploy engeli (Faz 7):** Uygulama bir reverse proxy veya load balancer arkasına alınmadan önce güvenilir proxy'ler ayarlanmalıdır (`server.forward-headers-strategy` ve `server.tomcat.remoteip.internal-proxies`). Ayarlanmazsa bütün istemciler proxy'nin tek IP'sini paylaşır ve aynı bucket'a düşer: rate limit herkesi birden kilitler. Ayrıca onay kayıtlarındaki IP (`user_consents.ip`, yasal kanıt) ve refresh token'lardaki IP de proxy'nin adresi olarak yazılır, yani yanlış olur. Forward header'lar o zamana kadar bilerek kapalıdır.
 
 ## 7. Hata kodları
 
@@ -329,14 +351,16 @@ IP, güvenilir proxy arkasında `X-Forwarded-For`'dan okunur. Hangi proxy'ye gü
 - Giriş: başarılı, yanlış şifre ile kayıtsız e-postanın aynı yanıtı, kilitlenme ve kilidin bitmesi (saat `Clock` ile ilerletilir), kayıtsız e-postada da aynı 429 yanıtı, banlı hesap.
 - Refresh: rotasyon, yeniden kullanım tespiti ve aile iptali, süresi dolmuş token, `X-Requested-With` eksikliği.
 - Çıkış ve tüm cihazlardan çıkış.
-- Şifre sıfırlama ve değiştirme, oturumlara etkisi.
-- `/me` ve adres CRUD, IDOR (okuma, güncelleme, silme), adres sınırı, varsayılan adres kuralları.
-- Hesap silme: anonimleşme, yeniden kayıt, son admin.
+- Şifre sıfırlama ve değiştirme, oturumlara etkisi. Değiştirmede: iki cihazdan birinde değiştirilir, o cihazın refresh'i çalışır, diğerininki `401`; "şifreniz değişti" e-postası; eski şifreyle giriş `401`, yeniyle `200`. Yanlış mevcut şifre `400 AUTH_CURRENT_PASSWORD_INCORRECT` ve giriş sayacına eklenmez; kara listedeki veya e-postayla aynı yeni şifre `400`.
+- `/me`: profil, roller ve izinler döner, hash veya token dönmez; `PATCH` ad, soyad ve telefonu günceller, `null` ve eksik alan değişmez, `phone: ""` temizler; geçersiz telefon `Phone`, geçersiz ad `NAME_INVALID_CHARACTERS`; ticari ileti izni verilip geri alınır ve onay satırları doğru yazılır, eski belge sürümüne ait onay yeniden verilince güncel sürümle yenilenir; ad ve telefonda NUL ve U+202E `400`; banlı hesap `403`, silinmiş hesap geçerli token'la da `401`.
+- Adres CRUD, IDOR (okuma, güncelleme, silme; B'nin adresi değişmez), adres sınırı (eşzamanlı eklemelerde de 10 aşılmaz), varsayılan adres kuralları (ilk adres, `true` ile taşıma, varsayılana `false` yok sayılır, varsayılan silinince en yeni), validasyon (bilinmeyen ilçe, telefon, posta kodu; metin alanlarında NUL, satır sonu, U+202E gibi karakterler `400 ADDRESS_INVALID_CHARACTERS`, hiçbir zaman `500` değil).
+- Hesap silme: anonimleşme, adresler ve token'lar silinir, onaylar kalır ve aktif ticari ileti izni geri alınır, e-posta kolonu `deleted:{id}` olur ve bu değerle kayıt veya giriş yapılamaz, `UserDeleted` yayınlanır, cookie silinir, giriş `401`, yeniden kayıt; yanlış şifre `400`; son `ACTIVE` admin `409` (diğer admin yalnızca banlıysa da `409`), iki `ACTIVE` adminden biri silinebilir, eşzamanlı karşılıklı silmede yalnızca biri başarılı olur; silme sürerken admin yapılan hesap, rol kilidiyle baştan çalışan işlemde admin olarak denetlenir.
+- İl ve ilçe: 81 il, Türkçe sıralı, token istemez, `Cache-Control`; ilçeler doğru ile ait; bilinmeyen il `404`; süresi dolmuş veya bozuk token ile de `200`.
 - İzinler: `CUSTOMER` → admin ucu 403, token yok → 401. Bunun için testte basit bir admin ucu kullanılır.
 - Kilit: 5 hatalı denemede kilit ve kilit e-postası, kilitliyken doğru şifreye `429` ve `Retry-After`, süre sonunda giriş; kayıtsız e-postada birebir aynı yanıtlar ve e-posta yok; 15 dakikalık pencere (kayıtlı ve kayıtsız aynı); başarılı giriş ve şifre sıfırlama sayacı sıfırlar; 10 paralel hatalı denemede tek kilit ve tek e-posta; verify-email'de yanlış şifre sayılmaz; banlı hesap kilitlenir ama e-posta gitmez, kilitli banlı hesap doğru şifreyle `429` alır; 24 saat içindeki ikinci kilitte e-posta gitmez, 24 saat sonra gider; 1024 karakterden uzun şifre hesaptan bağımsız `400`.
 - Bootstrap admin: oluşma (`ACTIVE`, doğrulanmış, yalnızca `ADMIN`) ve tekrar oluşmama; tek değişken, geçersiz e-posta, politikaya uymayan şifre ve kayıtlı e-posta açılışı durdurur; şifre loglarda ve hata mesajında geçmez.
-- Rate limit: her politika için sınır aşımında `429 RATE_LIMITED` ve `Retry-After`; forgot-password'ın e-posta sınırı farklı IP'lerden de işler; resend kullanıcı başına sayılır; logout ve logout-all IP başına; IPv6 adresleri /64 ön ekiyle sayılır.
-- Log testi: auth akışlarından sonra loglarda şifre ve token geçmez.
+- Rate limit: her politika için sınır aşımında `429 RATE_LIMITED` ve `Retry-After`; forgot-password'ın e-posta sınırı farklı IP'lerden de işler; resend, change-password, deletion ve `PATCH /me` kullanıcı başına sayılır; logout ve logout-all IP başına; IPv6 adresleri /64 ön ekiyle sayılır.
+- Log testi: auth ve hesap akışlarından (profil, adres, şifre değiştirme, silme; geçersiz gövdeler dahil, `org.springframework.web` DEBUG açıkken) sonra loglarda şifre, token, telefon, reddedilen alan değerleri ve maskesiz e-posta geçmez. Spring MVC çözülen hataları yalnızca sınıf adıyla loglar.
 - Migration: il ve ilçe verisi, RLS her tabloda açık.
 
 **Birim**

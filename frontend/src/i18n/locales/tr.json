@@ -64,6 +64,9 @@
     "AUTH_CSRF_CHECK_FAILED": "İstek güvenlik kontrolünden geçemedi. Sayfayı yenileyip tekrar deneyin.",
     "AUTH_TOKEN_INVALID": "Bu bağlantı geçersiz veya süresi dolmuş. Lütfen yeni bir bağlantı isteyin.",
     "AUTH_EMAIL_ALREADY_VERIFIED": "E-posta adresiniz zaten doğrulanmış.",
+    "AUTH_CURRENT_PASSWORD_INCORRECT": "Mevcut şifreniz hatalı.",
+    "ACCOUNT_LAST_ADMIN": "Sistemdeki son yönetici hesabı silinemez.",
+    "ADDRESS_LIMIT_REACHED": "En fazla 10 adres kaydedebilirsiniz.",
     "CART_ITEM_OUT_OF_STOCK": "Sepetinizdeki bir ürün için yeterli stok yok.",
     "ORDER_INVALID_TRANSITION": "Sipariş bu duruma geçirilemez.",
     "UNKNOWN": "İşlem tamamlanamadı. Lütfen tekrar deneyin."

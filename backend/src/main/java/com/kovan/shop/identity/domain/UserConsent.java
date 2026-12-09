@@ -50,6 +50,20 @@ public class UserConsent {
         this.grantedAt = Objects.requireNonNull(grantedAt);
     }
 
+    public boolean isActive() {
+        return revokedAt == null;
+    }
+
+    /**
+     * Withdraws the consent; the row stays as evidence that it was given. Never before {@code grantedAt} (the database
+     * checks that), even if the clock went back. Idempotent.
+     */
+    public void revoke(Instant now) {
+        if (revokedAt == null) {
+            revokedAt = now.isBefore(grantedAt) ? grantedAt : now;
+        }
+    }
+
     public UUID getId() {
         return id;
     }

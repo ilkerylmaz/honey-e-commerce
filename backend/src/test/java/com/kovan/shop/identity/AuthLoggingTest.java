@@ -120,6 +120,46 @@ class AuthLoggingTest extends AuthApiTest {
             forgotPassword(lockedEmail);
         }
         assertThat(forgotPassword(lockedEmail)).hasStatus(429);
+
+        // Account (1.5): profile, address, password change, deletion.
+        MvcTestResult sixth = login(email, newPassword);
+        String accountToken = accessToken(sixth);
+        secrets.add(accountToken);
+        secrets.add(refreshCookieValue(sixth));
+        String phone = "+905321234567";
+        secrets.add(phone);
+        assertThat(patchAs(accountToken, ME, "{\"phone\":\"%s\",\"commercialMessageConsent\":true}".formatted(phone)))
+                .hasStatusOk();
+        assertThat(postAs(accountToken, ADDRESSES, addressBody("Ev", true))).hasStatus(201);
+        assertThat(getAs(accountToken, ADDRESSES)).hasStatusOk();
+        String wrongCurrent = "Yanlış-Mevcut-Şifre-3";
+        secrets.add(wrongCurrent);
+        assertThat(changePassword(accountToken, wrongCurrent, "Başka-Petek-Şifresi-8"))
+                .hasStatus(400);
+        // Invalid bodies: the rejected values must not reach the logs (Spring logs resolved exceptions at DEBUG).
+        String commonPassword = "qwerty12345";
+        String longPassword = "Çok-Uzun-Bir-Şifre-".repeat(5);
+        String invalidPhone = "+9053212ABCDE";
+        String invalidName = "Ayşe<script>9";
+        String deletionTooLong = "Silme-Şifresi-".repeat(10);
+        secrets.addAll(List.of(commonPassword, longPassword, invalidPhone, invalidName, deletionTooLong));
+        assertThat(changePassword(accountToken, newPassword, commonPassword)).hasStatus(400);
+        assertThat(changePassword(accountToken, newPassword, longPassword)).hasStatus(400);
+        assertThat(changePassword(accountToken, longPassword, "Başka-Petek-Şifresi-8"))
+                .hasStatus(400);
+        assertThat(deleteAccount(accountToken, deletionTooLong)).hasStatus(400);
+        assertThat(patchAs(
+                        accountToken,
+                        ME,
+                        "{\"phone\":\"%s\",\"firstName\":\"%s\"}".formatted(invalidPhone, invalidName)))
+                .hasStatus(400);
+        assertThat(post("/register", registerBody(uniqueEmail(), commonPassword, true, true, false)))
+                .hasStatus(400);
+        String changedPassword = "Başka-Petek-Şifresi-8";
+        secrets.add(changedPassword);
+        assertThat(changePassword(accountToken, newPassword, changedPassword)).hasStatus(204);
+        assertThat(deleteAccount(accountToken, wrongCurrent)).hasStatus(400);
+        assertThat(deleteAccount(accountToken, changedPassword)).hasStatus(204);
         asyncTasks.awaitIdle();
 
         assertThat(output.getAll())
@@ -127,7 +167,13 @@ class AuthLoggingTest extends AuthApiTest {
                 .contains("Unknown account locked after 5 failed logins")
                 .contains("Login refused: user")
                 .contains("Mail ACCOUNT_LOCKED sent to MailRecipient[u***@example.com]")
-                .contains("Rate limit forgot-password-email reached");
+                .contains("Rate limit forgot-password-email reached")
+                .contains("Profile updated: user")
+                .contains("Password change refused: wrong current password")
+                .contains("Password changed: user")
+                .contains("Account deletion refused: wrong current password")
+                .contains("Account deleted: user")
+                .contains("Resolved [org.springframework.web.bind.MethodArgumentNotValidException]");
         assertThat(output.getAll())
                 .contains("Login succeeded")
                 .contains("Revoked refresh token reused")

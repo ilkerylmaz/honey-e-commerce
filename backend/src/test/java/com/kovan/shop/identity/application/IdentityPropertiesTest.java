@@ -47,6 +47,8 @@ class IdentityPropertiesTest {
         "app.identity.rate-limits.change-password-per-user.period=15m",
         "app.identity.rate-limits.deletion-per-user.capacity=5",
         "app.identity.rate-limits.deletion-per-user.period=15m",
+        "app.identity.rate-limits.profile-update-per-user.capacity=30",
+        "app.identity.rate-limits.profile-update-per-user.period=15m",
         "app.identity.rate-limits.logout-per-ip.capacity=30",
         "app.identity.rate-limits.logout-per-ip.period=1m",
         "app.identity.rate-limits.logout-all-per-ip.capacity=30",

@@ -11,7 +11,6 @@ import com.kovan.shop.identity.api.dto.RegisterRequest;
 import com.kovan.shop.identity.api.dto.ResetPasswordRequest;
 import com.kovan.shop.identity.api.dto.VerifyEmailRequest;
 import com.kovan.shop.identity.application.AuthService;
-import com.kovan.shop.identity.application.ClientInfo;
 import com.kovan.shop.identity.application.EmailVerificationService;
 import com.kovan.shop.identity.application.IssuedTokens;
 import com.kovan.shop.identity.application.PasswordResetService;
@@ -75,7 +74,7 @@ class AuthController {
     @PostMapping(path = "/register", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.ACCEPTED)
     void register(@Valid @RequestBody RegisterRequest request, HttpServletRequest http) {
-        rateLimits.register(client(http).ip());
+        rateLimits.register(Clients.of(http).ip());
         registration.register(
                 new RegisterCommand(
                         request.email(),
@@ -83,7 +82,7 @@ class AuthController {
                         request.firstName(),
                         request.lastName(),
                         request.wantsCommercialMessages()),
-                client(http));
+                Clients.of(http));
     }
 
     @Operation(
@@ -98,7 +97,7 @@ class AuthController {
     @PostMapping(path = "/verify-email", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void verifyEmail(@Valid @RequestBody VerifyEmailRequest request, HttpServletRequest http) {
-        rateLimits.verifyEmail(client(http).ip());
+        rateLimits.verifyEmail(Clients.of(http).ip());
         emailVerification.verify(request.token(), request.password());
     }
 
@@ -126,7 +125,7 @@ class AuthController {
     @PostMapping(path = "/forgot-password", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.ACCEPTED)
     void forgotPassword(@Valid @RequestBody ForgotPasswordRequest request, HttpServletRequest http) {
-        rateLimits.forgotPassword(client(http).ip(), request.email());
+        rateLimits.forgotPassword(Clients.of(http).ip(), request.email());
         passwordReset.requestReset(request.email());
     }
 
@@ -137,7 +136,7 @@ class AuthController {
     @PostMapping(path = "/reset-password", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void resetPassword(@Valid @RequestBody ResetPasswordRequest request, HttpServletRequest http) {
-        rateLimits.resetPassword(client(http).ip());
+        rateLimits.resetPassword(Clients.of(http).ip());
         passwordReset.reset(request.token(), request.newPassword());
     }
 
@@ -151,8 +150,8 @@ class AuthController {
             description = "AUTH_TOO_MANY_ATTEMPTS (this e-mail is locked) or RATE_LIMITED, with Retry-After")
     @PostMapping(path = "/login", consumes = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccessTokenResponse> login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
-        rateLimits.login(client(http).ip());
-        return withTokens(auth.login(request.email(), request.password(), client(http)));
+        rateLimits.login(Clients.of(http).ip());
+        return withTokens(auth.login(request.email(), request.password(), Clients.of(http)));
     }
 
     @Operation(
@@ -166,8 +165,8 @@ class AuthController {
             @Parameter(hidden = true) @CookieValue(name = RefreshTokenCookie.NAME, required = false)
                     String refreshToken,
             HttpServletRequest http) {
-        rateLimits.refresh(client(http).ip());
-        return auth.refresh(refreshToken, client(http))
+        rateLimits.refresh(Clients.of(http).ip());
+        return auth.refresh(refreshToken, Clients.of(http))
                 .map(AuthController::withTokens)
                 .orElseThrow(() -> new DomainException(
                         ErrorCodes.AUTH_REFRESH_INVALID, HttpStatus.UNAUTHORIZED, clearCookieHeaders()));
@@ -181,7 +180,7 @@ class AuthController {
             @Parameter(hidden = true) @CookieValue(name = RefreshTokenCookie.NAME, required = false)
                     String refreshToken,
             HttpServletRequest http) {
-        rateLimits.logout(client(http).ip());
+        rateLimits.logout(Clients.of(http).ip());
         auth.logout(refreshToken);
         return ResponseEntity.noContent().headers(clearCookieHeaders()).build();
     }
@@ -194,7 +193,7 @@ class AuthController {
     @PostMapping("/logout-all")
     ResponseEntity<Void> logoutAll(
             @Parameter(hidden = true) @AuthenticationPrincipal Jwt principal, HttpServletRequest http) {
-        rateLimits.logoutAll(client(http).ip());
+        rateLimits.logoutAll(Clients.of(http).ip());
         auth.logoutEverywhere(UUID.fromString(principal.getSubject()));
         return ResponseEntity.noContent().headers(clearCookieHeaders()).build();
     }
@@ -212,9 +211,5 @@ class AuthController {
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.SET_COOKIE, RefreshTokenCookie.clear());
         return headers;
-    }
-
-    private static ClientInfo client(HttpServletRequest request) {
-        return new ClientInfo(request.getRemoteAddr(), request.getHeader(HttpHeaders.USER_AGENT));
     }
 }

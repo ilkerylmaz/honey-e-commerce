@@ -24,8 +24,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpHeaders;
 
 /**
- * Every limit of spec §6.3 with the values of application.yml, including those of the 1.5 endpoints (change-password,
- * deletion) that have no endpoint yet. The endpoint tests (RateLimitTest) cover the wiring of the others.
+ * Every limit of spec §6.3 with the values of application.yml. The endpoint tests (RateLimitTest) cover the wiring.
  */
 class AuthRateLimitsTest {
 
@@ -47,6 +46,8 @@ class AuthRateLimitsTest {
                 Arguments.of("change-password per user", 5, (Consumer<AuthRateLimits>)
                         l -> l.changePassword(new UUID(0, 1))),
                 Arguments.of("deletion per user", 5, (Consumer<AuthRateLimits>) l -> l.deletion(new UUID(0, 1))),
+                Arguments.of(
+                        "profile update per user", 30, (Consumer<AuthRateLimits>) l -> l.profileUpdate(new UUID(0, 1))),
                 Arguments.of("logout per IP", 30, (Consumer<AuthRateLimits>) l -> l.logout("10.0.0.1")),
                 Arguments.of("logout-all per IP", 30, (Consumer<AuthRateLimits>) l -> l.logoutAll("10.0.0.1")),
                 Arguments.of("login per IPv6 /64", 20, (Consumer<AuthRateLimits>) l -> l.login("2001:db8:1:2:"
