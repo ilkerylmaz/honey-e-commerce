@@ -1,6 +1,8 @@
 {
   "app": {
-    "name": "Kovan"
+    "name": "Kovan",
+    "wordmark": "kovan",
+    "homeLink": "Kovan ana sayfa"
   },
   "common": {
     "loading": "Yükleniyor…",
@@ -14,9 +16,36 @@
     "admin": "Yönetim",
     "adminMenu": "Yönetim menüsü",
     "home": "Ana sayfa",
+    "honeys": "Ballar",
+    "beeProducts": "Arı ürünleri",
+    "cart": "Sepet ({{count}})",
     "login": "Giriş yap",
+    "logout": "Oturumu kapat",
+    "logoutFailed": "Çıkış isteği sunucuya ulaşmadı. Bu cihazda oturumu kapattık; tüm oturumun kapanması için tekrar dene.",
     "status": "Sistem durumu",
-    "store": "Mağazaya dön"
+    "store": "Mağazaya dön",
+    "footer": "Alt menü",
+    "legal": "Yasal metinler"
+  },
+  "layout": {
+    "announcement": "₺750 ve üzeri siparişlerde ücretsiz kargo",
+    "tagline": "Anadolu’dan sofrana",
+    "footerTagline": "Anadolu’dan sofrana.",
+    "footerNote": "Bal ve arı ürünleri",
+    "copyright": "© Kovan",
+    "showcase": {
+      "eyebrow": "Kovan / Anadolu hasadı",
+      "title": "Anadolu’dan sofrana.",
+      "text": "Bal ve arı ürünlerini yetiştikleri yöreyle birlikte keşfet."
+    },
+    "emailBanner": {
+      "text": "E-posta adresini henüz doğrulamadın. Doğrulama bağlantısı için gelen kutunu kontrol et.",
+      "resend": "Yeni bağlantı gönder",
+      "sending": "Gönderiliyor…",
+      "sent": "Yeni doğrulama bağlantısı gönderildi.",
+      "wait": "Kısa süre içinde çok fazla bağlantı istedin. {{count}} dakika sonra tekrar dene.",
+      "waitUnknown": "Kısa süre içinde çok fazla bağlantı istedin. Biraz sonra tekrar dene."
+    }
   },
   "pages": {
     "home": {
@@ -31,15 +60,136 @@
     "admin": {
       "title": "Yönetim paneli"
     },
+    "honeys": {
+      "title": "Ballar"
+    },
+    "beeProducts": {
+      "title": "Arı ürünleri"
+    },
+    "cart": {
+      "title": "Sepet"
+    },
+    "privacyNotice": {
+      "title": "KVKK aydınlatma metni"
+    },
+    "distanceSales": {
+      "title": "Mesafeli satış sözleşmesi"
+    },
     "placeholder": "Bu sayfa henüz hazır değil.",
     "notFound": {
       "title": "Sayfa bulunamadı",
       "description": "Aradığınız sayfa yok veya taşınmış."
     },
+    "forbidden": {
+      "title": "Erişim yok",
+      "description": "Bu sayfayı görüntüleme yetkin yok."
+    },
     "error": {
       "title": "Bir şeyler ters gitti",
       "description": "Sayfa yüklenemedi. Sayfayı yenileyip tekrar deneyin."
     }
+  },
+  "auth": {
+    "fields": {
+      "email": "E-posta",
+      "emailPlaceholder": "ornek@example.com",
+      "password": "Şifre",
+      "passwordPlaceholder": "Şifreni gir",
+      "newPasswordPlaceholder": "Şifre oluştur",
+      "passwordHint": "En az 10 karakter kullan.",
+      "showPassword": "Şifreyi göster",
+      "firstName": "Ad",
+      "firstNamePlaceholder": "Adın",
+      "lastName": "Soyad",
+      "lastNamePlaceholder": "Soyadın"
+    },
+    "backToLogin": "Giriş ekranına dön",
+    "login": {
+      "eyebrow": "01 / Hesap",
+      "title": "Giriş yap",
+      "lead": "Siparişlerini ve kayıtlı adreslerini tek yerden yönet.",
+      "submit": "Giriş yap",
+      "forgotPassword": "Şifremi unuttum",
+      "noAccount": "Hesabın yok mu?",
+      "register": "Üye ol",
+      "passwordResetDone": "Şifren güncellendi. Yeni şifrenle giriş yapabilirsin.",
+      "lockedFor": "Çok fazla hatalı giriş denemesi yapıldı. {{count}} dakika sonra tekrar dene."
+    },
+    "register": {
+      "eyebrow": "02 / Yeni hesap",
+      "title": "Üye ol",
+      "lead": "Siparişlerini takip etmek ve adreslerini kaydetmek için hesap oluştur.",
+      "submit": "Hesap oluştur",
+      "hasAccount": "Zaten hesabın var mı?",
+      "login": "Giriş yap",
+      "consents": "Onaylar",
+      "acceptMembershipAgreement": "<a>Mesafeli satış ve üyelik sözleşmesini</a> okudum, kabul ediyorum.",
+      "acceptPrivacyNotice": "<a>KVKK aydınlatma metnini</a> okudum.",
+      "commercialMessageConsent": "Kampanya ve yeniliklerden e-posta ile haberdar olmak istiyorum (isteğe bağlı).",
+      "opensInNewTab": "(yeni sekmede açılır)"
+    },
+    "checkEmail": {
+      "eyebrow": "03 / E-posta doğrulama",
+      "title": "E-postanı doğrula",
+      "text": "{{email}} adresine bir doğrulama bağlantısı gönderdik. Hesabını etkinleştirmek için e-postadaki bağlantıyı aç.",
+      "helpTitle": "Mesajı bulamadın mı?",
+      "helpText": "Gereksiz e-posta klasörünü de kontrol et. Birkaç dakika içinde gelmezse bağlantıyı yeniden isteyebilirsin.",
+      "resend": "Bağlantıyı yeniden gönder"
+    },
+    "verifyEmail": {
+      "eyebrow": "03 / E-posta doğrulama",
+      "title": "E-postanı doğrula",
+      "lead": "Hesabını etkinleştirmek için kayıt olurken belirlediğin şifreyi gir.",
+      "submit": "E-postamı doğrula",
+      "failed": "Bağlantı geçersiz, süresi dolmuş ya da şifre hatalı. Şifreni kontrol edip tekrar dene.",
+      "forgotPassword": "Şifreni hatırlamıyor musun? <a>Şifreni sıfırla</a>, sonra e-postadaki bağlantıyı yeni şifrenle aç.",
+      "missingToken": "Bu doğrulama bağlantısı eksik. E-postadaki bağlantıyı yeniden aç.",
+      "doneEyebrow": "Hesap doğrulama",
+      "doneTitle": "E-postan doğrulandı",
+      "doneText": "Kovan hesabın hazır. E-posta adresin ve şifrenle giriş yapabilirsin.",
+      "doneTextSignedIn": "Kovan hesabın hazır. Alışverişe kaldığın yerden devam edebilirsin.",
+      "login": "Giriş yap",
+      "continue": "Alışverişe devam et"
+    },
+    "forgotPassword": {
+      "eyebrow": "01 / Şifre sıfırlama",
+      "title": "Şifreni mi unuttun?",
+      "lead": "Hesabına kayıtlı e-posta adresini yaz, sana şifre sıfırlama bağlantısı gönderelim.",
+      "submit": "Sıfırlama bağlantısı gönder",
+      "sentEyebrow": "02 / Şifre sıfırlama",
+      "sentTitle": "Gelen kutunu kontrol et",
+      "sentText": "Bu e-posta adresiyle kayıtlı bir hesap varsa şifre sıfırlama bağlantısı gönderdik.",
+      "helpTitle": "Mesajı bulamadın mı?",
+      "helpText": "Gereksiz e-posta klasörünü de kontrol et. Birkaç dakika içinde gelmezse yeni bir bağlantı isteyebilirsin.",
+      "resend": "Yeni bağlantı iste"
+    },
+    "resetPassword": {
+      "eyebrow": "03 / Şifre sıfırlama",
+      "title": "Yeni şifre belirle",
+      "lead": "Kovan hesabına giriş yapmak için yeni bir şifre oluştur.",
+      "newPassword": "Yeni şifre",
+      "confirmPassword": "Yeni şifreyi tekrar gir",
+      "confirmPlaceholder": "Şifreni tekrar gir",
+      "submit": "Şifreyi kaydet ve girişe dön",
+      "invalidLink": "Bu bağlantı geçersiz veya süresi dolmuş.",
+      "missingToken": "Bu sıfırlama bağlantısı eksik. E-postadaki bağlantıyı yeniden aç.",
+      "requestNew": "Yeni bağlantı iste"
+    }
+  },
+  "validation": {
+    "NotBlank": "Bu alan zorunlu.",
+    "NotNull": "Bu alan zorunlu.",
+    "Email": "Geçerli bir e-posta adresi gir.",
+    "Size": "Bu alan izin verilen uzunlukta değil.",
+    "AssertTrue": "Devam etmek için bu onay gerekli.",
+    "Pattern": "Biçim uygun değil.",
+    "Phone": "Geçerli bir cep telefonu numarası gir.",
+    "PASSWORD_TOO_SHORT": "Şifre en az 10 karakter olmalı.",
+    "PASSWORD_TOO_LONG": "Şifre çok uzun. Daha kısa bir şifre seç.",
+    "PASSWORD_TOO_COMMON": "Bu şifre çok yaygın ya da e-posta adresinle aynı. Başka bir şifre seç.",
+    "PASSWORDS_DO_NOT_MATCH": "Şifreler eşleşmiyor.",
+    "NAME_INVALID_CHARACTERS": "Yalnızca harf, boşluk ve . ' - kullanabilirsin.",
+    "INVALID": "Bu alanı kontrol et."
   },
   "health": {
     "title": "Sistem durumu",

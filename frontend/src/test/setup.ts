@@ -1,6 +1,8 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
+import { useAuthStore } from '@/shared/auth/auth-store';
+import { resetSessionForTests } from '@/shared/auth/session';
 import { server } from './server';
 
 // jsdom has no scrolling; the router's ScrollRestoration calls this.
@@ -8,10 +10,26 @@ if (typeof window !== 'undefined') {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
 }
 
+// jsdom has no layout either; Radix measures some controls (e.g. Checkbox) with this.
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}
+
+// Routes are lazy: the first test to open a page also imports its chunk (and zod), which can
+// take over the default 1 s when the whole suite runs in parallel.
+configure({ asyncUtilTimeout: 5000 });
+
 // Any request a test did not describe is a bug in the test or in the code.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   cleanup();
   server.resetHandlers();
+  // Every test starts before the start-up refresh, like a fresh page load.
+  useAuthStore.setState({ accessToken: null, status: 'unknown', signOutFailed: false });
+  resetSessionForTests();
 });
 afterAll(() => server.close());

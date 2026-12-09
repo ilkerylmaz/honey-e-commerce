@@ -1,13 +1,54 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/geist';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource-variable/fraunces/opsz-italic.css';
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Kovan design: Figma file "kovan", frame "Tasarım temeli".
+ * New text sizes or radii must also be registered in src/shared/lib/utils.ts so `cn` merges them.
+ */
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Fraunces Variable', ui-serif, Georgia, serif;
+
+  --text-display: 5.375rem;
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.02em;
+  --text-page: 3.625rem;
+  --text-page--line-height: 1.06;
+  --text-page--letter-spacing: -0.02em;
+  --text-section: 2.625rem;
+  --text-section--line-height: 1.07;
+  --text-section--letter-spacing: -0.015em;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-control: 0.9375rem;
+  --text-control--line-height: 1.5;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.5;
+
+  --color-paper: var(--kovan-paper);
+  --color-ink: var(--kovan-ink);
+  --color-honey: var(--kovan-honey);
+  --color-cream: var(--kovan-cream);
+  --color-sage: var(--kovan-sage);
+  --color-control: var(--kovan-control);
+  --color-danger: var(--kovan-danger);
+  --color-surface: var(--kovan-surface);
+  --color-link: var(--kovan-link);
+  --color-forest: var(--kovan-forest);
+  --color-line: var(--kovan-line);
+  --color-focus: var(--kovan-focus);
+  --color-night: var(--kovan-night);
+
+  --radius-control: 12px;
+  --radius-card: 24px;
+  --radius-showcase: 32px;
+
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,40 +90,57 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --kovan-paper: #fff9ef;
+  --kovan-ink: #2c1c13;
+  --kovan-muted: #654e3f;
+  --kovan-honey: #ffbe45;
+  --kovan-link: #85440f;
+  --kovan-cream: #f6ebd9;
+  --kovan-forest: #354b33;
+  --kovan-sage: #e6ebdd;
+  --kovan-line: #e5d5c1;
+  --kovan-control: #9d8066;
+  --kovan-focus: #794113;
+  --kovan-danger: #a52c26;
+  --kovan-night: #27170f;
+  --kovan-surface: #ffffff;
+
+  /* shadcn keys mapped onto the Kovan palette. */
+  --background: var(--kovan-paper);
+  --foreground: var(--kovan-ink);
+  --card: var(--kovan-surface);
+  --card-foreground: var(--kovan-ink);
+  --popover: var(--kovan-surface);
+  --popover-foreground: var(--kovan-ink);
+  --primary: var(--kovan-honey);
+  --primary-foreground: var(--kovan-ink);
+  --secondary: var(--kovan-cream);
+  --secondary-foreground: var(--kovan-ink);
+  --muted: var(--kovan-cream);
+  --muted-foreground: var(--kovan-muted);
+  --accent: var(--kovan-cream);
+  --accent-foreground: var(--kovan-ink);
+  --destructive: var(--kovan-danger);
+  --border: var(--kovan-line);
+  --input: var(--kovan-control);
+  --ring: var(--kovan-focus);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 0.75rem;
+  --sidebar: var(--kovan-paper);
+  --sidebar-foreground: var(--kovan-ink);
+  --sidebar-primary: var(--kovan-honey);
+  --sidebar-primary-foreground: var(--kovan-ink);
+  --sidebar-accent: var(--kovan-cream);
+  --sidebar-accent-foreground: var(--kovan-ink);
+  --sidebar-border: var(--kovan-line);
+  --sidebar-ring: var(--kovan-focus);
 }
 
+/* Not designed yet: kept for shadcn, but nothing switches the app to it. */
 .dark {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
@@ -121,10 +179,31 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Keyboard focus: a 2px ring in the focus colour on every control (design rule). */
+  :focus-visible {
+    outline: 2px solid var(--kovan-focus);
+    outline-offset: 2px;
+  }
   body {
     @apply bg-background text-foreground;
   }
   html {
     @apply font-sans;
+    -webkit-font-smoothing: antialiased;
   }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-normal;
+  }
+}
+
+/* Eyebrow label such as "01 / HESAP". `lang="tr"` makes the upper-casing Turkish (i → İ). */
+@utility eyebrow {
+  @apply text-label font-semibold tracking-[0.14em] text-link uppercase;
+}
+
+/* Underlined text link in the link colour. */
+@utility link-text {
+  @apply font-semibold text-link underline decoration-1 underline-offset-4 hover:text-focus;
 }
