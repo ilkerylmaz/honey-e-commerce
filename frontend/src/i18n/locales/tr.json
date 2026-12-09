@@ -25,7 +25,8 @@
     "status": "Sistem durumu",
     "store": "Mağazaya dön",
     "footer": "Alt menü",
-    "legal": "Yasal metinler"
+    "legal": "Yasal metinler",
+    "breadcrumb": "Bulunduğun sayfa"
   },
   "layout": {
     "announcement": "₺750 ve üzeri siparişlerde ücretsiz kargo",
@@ -45,6 +46,9 @@
       "sent": "Yeni doğrulama bağlantısı gönderildi.",
       "wait": "Kısa süre içinde çok fazla bağlantı istedin. {{count}} dakika sonra tekrar dene.",
       "waitUnknown": "Kısa süre içinde çok fazla bağlantı istedin. Biraz sonra tekrar dene."
+    },
+    "notices": {
+      "accountDeleted": "Hesabın silindi. Kovan’ı kullandığın için teşekkür ederiz."
     }
   },
   "pages": {
@@ -78,7 +82,7 @@
     "placeholder": "Bu sayfa henüz hazır değil.",
     "notFound": {
       "title": "Sayfa bulunamadı",
-      "description": "Aradığınız sayfa yok veya taşınmış."
+      "description": "Aradığın sayfa yok veya taşınmış."
     },
     "forbidden": {
       "title": "Erişim yok",
@@ -86,7 +90,7 @@
     },
     "error": {
       "title": "Bir şeyler ters gitti",
-      "description": "Sayfa yüklenemedi. Sayfayı yenileyip tekrar deneyin."
+      "description": "Sayfa yüklenemedi. Sayfayı yenileyip tekrar dene."
     }
   },
   "auth": {
@@ -113,7 +117,8 @@
       "noAccount": "Hesabın yok mu?",
       "register": "Üye ol",
       "passwordResetDone": "Şifren güncellendi. Yeni şifrenle giriş yapabilirsin.",
-      "lockedFor": "Çok fazla hatalı giriş denemesi yapıldı. {{count}} dakika sonra tekrar dene."
+      "lockedFor": "Çok fazla hatalı giriş denemesi yapıldı. {{count}} dakika sonra tekrar dene.",
+      "signedOutEverywhere": "Tüm cihazlardan çıkış yapıldı."
     },
     "register": {
       "eyebrow": "02 / Yeni hesap",
@@ -176,6 +181,107 @@
       "requestNew": "Yeni bağlantı iste"
     }
   },
+  "account": {
+    "eyebrow": "Kovan / Hesap",
+    "menu": {
+      "profile": "Kişisel bilgiler",
+      "addresses": "Adreslerim",
+      "security": "Güvenlik",
+      "orders": "Siparişlerim"
+    },
+    "retryIn": "Kısa sürede çok fazla istek gönderdin. {{count}} dakika sonra tekrar dene.",
+    "profile": {
+      "title": "Kişisel bilgiler",
+      "lead": "İletişim bilgilerini kontrol et ve güncelle.",
+      "email": "E-posta",
+      "emailHint": "E-posta adresin değiştirilemez.",
+      "phone": "Telefon",
+      "phonePlaceholder": "05XX XXX XX XX",
+      "phoneHint": "İsteğe bağlı.",
+      "commercialMessageConsent": "Kampanya ve yeniliklerden e-posta ile haberdar olmak istiyorum.",
+      "submit": "Değişiklikleri kaydet",
+      "saved": "Bilgilerin kaydedildi."
+    },
+    "security": {
+      "title": "Güvenlik",
+      "lead": "Hesabına erişmek için kullandığın şifreyi değiştir.",
+      "currentPassword": "Mevcut şifre",
+      "currentPasswordPlaceholder": "Mevcut şifreni gir",
+      "newPassword": "Yeni şifre",
+      "confirmPassword": "Yeni şifreyi tekrar gir",
+      "confirmPlaceholder": "Yeni şifreni tekrar gir",
+      "submit": "Şifreyi değiştir",
+      "changed": "Şifren değiştirildi. Diğer cihazlardaki oturumların kapatıldı.",
+      "logoutAll": {
+        "title": "Tüm cihazlardan çıkış",
+        "text": "Bu cihaz dahil, hesabının açık olduğu bütün tarayıcı ve cihazlarda oturumu kapatır.",
+        "submit": "Tüm cihazlardan çıkış yap"
+      },
+      "deletion": {
+        "title": "Hesabı sil",
+        "text": "Kişisel bilgilerin ve kayıtlı adreslerin silinir, bütün oturumların kapanır. Bu işlem geri alınamaz.",
+        "start": "Hesabımı sil",
+        "confirmTitle": "Hesabın silinsin mi?",
+        "confirmText": "Onaylamak için şifreni gir.",
+        "password": "Şifre",
+        "cancel": "Vazgeç",
+        "confirm": "Hesabımı kalıcı olarak sil"
+      }
+    },
+    "addresses": {
+      "title": "Adreslerim",
+      "lead": "Siparişlerinde kullanacağın teslimat adreslerini yönet.",
+      "add": "Adres ekle",
+      "limitReached": "En fazla 10 adres kaydedebilirsin. Yeni adres eklemek için önce birini sil.",
+      "empty": "Henüz kayıtlı adresin yok. İlk adresini ekleyince varsayılan teslimat adresin olur.",
+      "default": "Varsayılan",
+      "edit": "Düzenle",
+      "delete": "Adresi sil",
+      "makeDefault": "Varsayılan yap",
+      "place": "{{district}} / {{city}}",
+      "saved": "Adres kaydedildi.",
+      "deleted": "{{title}} adresi silindi.",
+      "defaultChanged": "Varsayılan adresin güncellendi.",
+      "notFound": "Bu adres bulunamadı. Silinmiş olabilir.",
+      "backToList": "Adreslerime dön",
+      "form": {
+        "addTitle": "Adres ekle",
+        "editTitle": "Adresi düzenle",
+        "lead": "Teslimat için adres ve alıcı bilgilerini gir.",
+        "title": "Adres başlığı",
+        "titlePlaceholder": "Örn. Ev",
+        "fullName": "Alıcı adı ve soyadı",
+        "fullNamePlaceholder": "Örn. Deniz Kaya",
+        "city": "İl",
+        "cityPlaceholder": "İl seç",
+        "district": "İlçe",
+        "districtPlaceholder": "İlçe seç",
+        "districtNeedsCity": "Önce il seç",
+        "districtsLoading": "İlçeler yükleniyor…",
+        "phone": "Telefon",
+        "phonePlaceholder": "05XX XXX XX XX",
+        "addressLine": "Açık adres",
+        "addressLinePlaceholder": "Mahalle, sokak, bina ve daire numarası",
+        "addressLineHint": "En az 10 karakter.",
+        "submit": "Adresi kaydet",
+        "cancel": "Vazgeç",
+        "locationsFailed": "İl ve ilçe listesi yüklenemedi. Sayfayı yenileyip tekrar dene."
+      },
+      "deletion": {
+        "title": "{{title}} adresi silinsin mi?",
+        "text": "Bu adres artık yeni siparişlerde seçilemez. Önceki siparişlerin değişmez.",
+        "cancel": "Vazgeç",
+        "confirm": "Adresi sil"
+      }
+    },
+    "orders": {
+      "title": "Siparişlerim",
+      "lead": "Geçmiş siparişlerini ve güncel durumlarını görüntüle.",
+      "emptyTitle": "Henüz siparişin yok",
+      "emptyText": "Verdiğin siparişler ve durumları burada listelenir.",
+      "browse": "Ballara göz at"
+    }
+  },
   "validation": {
     "NotBlank": "Bu alan zorunlu.",
     "NotNull": "Bu alan zorunlu.",
@@ -189,6 +295,9 @@
     "PASSWORD_TOO_COMMON": "Bu şifre çok yaygın ya da e-posta adresinle aynı. Başka bir şifre seç.",
     "PASSWORDS_DO_NOT_MATCH": "Şifreler eşleşmiyor.",
     "NAME_INVALID_CHARACTERS": "Yalnızca harf, boşluk ve . ' - kullanabilirsin.",
+    "ADDRESS_INVALID_CHARACTERS": "Satır sonu veya görünmeyen karakterler kullanma.",
+    "DISTRICT_NOT_FOUND": "Seçtiğin ilçe bulunamadı. Listeden yeniden seç.",
+    "AUTH_CURRENT_PASSWORD_INCORRECT": "Mevcut şifren hatalı.",
     "INVALID": "Bu alanı kontrol et."
   },
   "health": {
@@ -200,25 +309,25 @@
     "unreachable": "Sunucuya ulaşılamıyor."
   },
   "errors": {
-    "VALIDATION_FAILED": "Girdiğiniz bilgileri kontrol edin.",
-    "RESOURCE_NOT_FOUND": "Aradığınız kayıt bulunamadı.",
-    "INTERNAL_ERROR": "Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.",
+    "VALIDATION_FAILED": "Girdiğin bilgileri kontrol et.",
+    "RESOURCE_NOT_FOUND": "Aradığın kayıt bulunamadı.",
+    "INTERNAL_ERROR": "Beklenmeyen bir hata oluştu. Daha sonra tekrar dene.",
     "REQUEST_NOT_SUPPORTED": "Bu istek desteklenmiyor.",
-    "RATE_LIMITED": "Çok fazla istek gönderdiniz. Lütfen biraz bekleyip tekrar deneyin.",
+    "RATE_LIMITED": "Çok fazla istek gönderdin. Biraz bekleyip tekrar dene.",
     "AUTH_INVALID_CREDENTIALS": "E-posta veya şifre hatalı.",
-    "AUTH_TOO_MANY_ATTEMPTS": "Çok fazla hatalı giriş denemesi yapıldı. Lütfen bir süre sonra tekrar deneyin.",
-    "AUTH_UNAUTHENTICATED": "Oturumunuz sona erdi. Lütfen tekrar giriş yapın.",
-    "AUTH_REFRESH_INVALID": "Oturumunuz sona erdi. Lütfen tekrar giriş yapın.",
-    "AUTH_ACCESS_DENIED": "Bu işlem için yetkiniz yok.",
-    "AUTH_ACCOUNT_DISABLED": "Hesabınız kullanıma kapatılmış.",
-    "AUTH_CSRF_CHECK_FAILED": "İstek güvenlik kontrolünden geçemedi. Sayfayı yenileyip tekrar deneyin.",
-    "AUTH_TOKEN_INVALID": "Bu bağlantı geçersiz veya süresi dolmuş. Lütfen yeni bir bağlantı isteyin.",
-    "AUTH_EMAIL_ALREADY_VERIFIED": "E-posta adresiniz zaten doğrulanmış.",
-    "AUTH_CURRENT_PASSWORD_INCORRECT": "Mevcut şifreniz hatalı.",
+    "AUTH_TOO_MANY_ATTEMPTS": "Çok fazla hatalı giriş denemesi yapıldı. Bir süre sonra tekrar dene.",
+    "AUTH_UNAUTHENTICATED": "Oturumun sona erdi. Tekrar giriş yap.",
+    "AUTH_REFRESH_INVALID": "Oturumun sona erdi. Tekrar giriş yap.",
+    "AUTH_ACCESS_DENIED": "Bu işlem için yetkin yok.",
+    "AUTH_ACCOUNT_DISABLED": "Hesabın kullanıma kapatılmış.",
+    "AUTH_CSRF_CHECK_FAILED": "İstek güvenlik kontrolünden geçemedi. Sayfayı yenileyip tekrar dene.",
+    "AUTH_TOKEN_INVALID": "Bu bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste.",
+    "AUTH_EMAIL_ALREADY_VERIFIED": "E-posta adresin zaten doğrulanmış.",
+    "AUTH_CURRENT_PASSWORD_INCORRECT": "Mevcut şifren hatalı.",
     "ACCOUNT_LAST_ADMIN": "Sistemdeki son yönetici hesabı silinemez.",
-    "ADDRESS_LIMIT_REACHED": "En fazla 10 adres kaydedebilirsiniz.",
-    "CART_ITEM_OUT_OF_STOCK": "Sepetinizdeki bir ürün için yeterli stok yok.",
+    "ADDRESS_LIMIT_REACHED": "En fazla 10 adres kaydedebilirsin.",
+    "CART_ITEM_OUT_OF_STOCK": "Sepetindeki bir ürün için yeterli stok yok.",
     "ORDER_INVALID_TRANSITION": "Sipariş bu duruma geçirilemez.",
-    "UNKNOWN": "İşlem tamamlanamadı. Lütfen tekrar deneyin."
+    "UNKNOWN": "İşlem tamamlanamadı. Tekrar dene."
   }
 }

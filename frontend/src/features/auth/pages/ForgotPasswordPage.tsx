@@ -7,12 +7,12 @@ import { Link } from 'react-router';
 import { errorMessageKey } from '@/shared/api/error-message-key';
 import { applyFieldErrors } from '@/shared/api/field-errors';
 import { useForgotPassword } from '@/shared/api/generated/endpoints/auth/auth';
+import { useFieldErrorText } from '@/shared/forms/field-error';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { FormField } from '@/shared/ui/form-field';
 import { Input } from '@/shared/ui/input';
 import { AuthPageHeader } from '../components/AuthPageHeader';
-import { useFieldErrorText } from '../components/field-error';
 import { MailSentState } from '../components/MailSentState';
 import { forgotPasswordSchema } from '../schemas';
 

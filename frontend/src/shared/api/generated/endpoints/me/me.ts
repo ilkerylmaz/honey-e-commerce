@@ -82,7 +82,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getDelete1Url = () => {
+export const getDeleteAccountUrl = () => {
   return `/api/v1/me/deletion`;
 };
 
@@ -90,11 +90,11 @@ export const getDelete1Url = () => {
  * Anonymises the account and deletes its addresses and sessions. Sends a Set-Cookie that clears the refresh_token cookie; cross-origin, a browser only applies it to credentialed requests, so the frontend also calls POST /auth/logout.
  * @summary Delete the account
  */
-export const delete1 = async (
+export const deleteAccount = async (
   accountDeletionRequest: AccountDeletionRequest,
   options?: Parameters<typeof httpClient>[1],
 ): Promise<void> => {
-  return httpClient<void>(getDelete1Url(), {
+  return httpClient<void>(getDeleteAccountUrl(), {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
@@ -102,23 +102,26 @@ export const delete1 = async (
   });
 };
 
-export const getDelete1MutationKey = () => ['delete1'] as const;
+export const getDeleteAccountMutationKey = () => ['deleteAccount'] as const;
 
-export const getDelete1MutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
+export const getDeleteAccountMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof delete1>>,
+    Awaited<ReturnType<typeof deleteAccount>>,
     TError,
-    Delete1MutationVariables,
+    DeleteAccountMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof httpClient>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof delete1>>,
+  Awaited<ReturnType<typeof deleteAccount>>,
   TError,
-  Delete1MutationVariables,
+  DeleteAccountMutationVariables,
   TContext
 > => {
-  const mutationKey = getDelete1MutationKey();
+  const mutationKey = getDeleteAccountMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
@@ -126,44 +129,44 @@ export const getDelete1MutationOptions = <TError = ErrorType<void>, TContext = u
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof delete1>>,
-    Delete1MutationVariables
+    Awaited<ReturnType<typeof deleteAccount>>,
+    DeleteAccountMutationVariables
   > = (props) => {
     const { data } = props ?? {};
 
-    return delete1(data, requestOptions);
+    return deleteAccount(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type Delete1MutationResult = NonNullable<Awaited<ReturnType<typeof delete1>>>;
-export type Delete1MutationBody = AccountDeletionRequest;
-export type Delete1MutationError = ErrorType<void>;
-export type Delete1MutationVariables = { data: AccountDeletionRequest };
+export type DeleteAccountMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAccount>>>;
+export type DeleteAccountMutationBody = AccountDeletionRequest;
+export type DeleteAccountMutationError = ErrorType<void>;
+export type DeleteAccountMutationVariables = { data: AccountDeletionRequest };
 
 /**
  * Anonymises the account and deletes its addresses and sessions. Sends a Set-Cookie that clears the refresh_token cookie; cross-origin, a browser only applies it to credentialed requests, so the frontend also calls POST /auth/logout.
  * @summary Delete the account
  */
-export const useDelete1 = <TError = ErrorType<void>, TContext = unknown>(
+export const useDeleteAccount = <TError = ErrorType<void>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof delete1>>,
+      Awaited<ReturnType<typeof deleteAccount>>,
       TError,
-      Delete1MutationVariables,
+      DeleteAccountMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof delete1>>,
+  Awaited<ReturnType<typeof deleteAccount>>,
   TError,
-  Delete1MutationVariables,
+  DeleteAccountMutationVariables,
   TContext
 > => {
-  return useMutation(getDelete1MutationOptions(options), queryClient);
+  return useMutation(getDeleteAccountMutationOptions(options), queryClient);
 };
 export const getChangePasswordUrl = () => {
   return `/api/v1/me/change-password`;

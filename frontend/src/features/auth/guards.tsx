@@ -44,6 +44,12 @@ export function RequirePermission({ permission }: { permission: string }) {
   return <Outlet />;
 }
 
+/** The navigation-state notice the login page shows after signing out on every device. */
+export const SIGNED_OUT_EVERYWHERE = 'signedOutEverywhere';
+
+const readNotice = (state: unknown) =>
+  typeof state === 'object' && state !== null && 'notice' in state ? state.notice : undefined;
+
 /**
  * Login and registration are for guests. Someone who arrives already signed in goes on to `next`
  * or the account page. Someone who signs in here is sent on by the login page itself, so the
@@ -52,12 +58,14 @@ export function RequirePermission({ permission }: { permission: string }) {
 export function GuestOnly() {
   const status = useAuthStore((state) => state.status);
   const [searchParams] = useSearchParams();
+  // Sent here by `Tüm cihazlardan çıkış`: the session ends right after this page appears.
+  const signingOut = readNotice(useLocation().state) === SIGNED_OUT_EVERYWHERE;
   const [arrivedSignedIn, setArrivedSignedIn] = useState<boolean | null>(() =>
-    status === 'unknown' ? null : status === 'authenticated',
+    status === 'unknown' ? null : status === 'authenticated' && !signingOut,
   );
 
   if (arrivedSignedIn === null && status !== 'unknown') {
-    setArrivedSignedIn(status === 'authenticated');
+    setArrivedSignedIn(status === 'authenticated' && !signingOut);
   }
 
   if (arrivedSignedIn === null) {

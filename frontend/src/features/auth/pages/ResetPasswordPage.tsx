@@ -7,12 +7,12 @@ import { ApiError } from '@/shared/api/api-error';
 import { errorMessageKey } from '@/shared/api/error-message-key';
 import { applyFieldErrors } from '@/shared/api/field-errors';
 import { useResetPassword } from '@/shared/api/generated/endpoints/auth/auth';
+import { useFieldErrorText } from '@/shared/forms/field-error';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { FormField } from '@/shared/ui/form-field';
 import { PasswordInput } from '@/shared/ui/password-input';
 import { AuthPageHeader } from '../components/AuthPageHeader';
-import { useFieldErrorText } from '../components/field-error';
 import { useLinkToken } from '../link-token';
 import { resetPasswordSchema } from '../schemas';
 

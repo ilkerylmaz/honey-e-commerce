@@ -1,5 +1,6 @@
 import { type ComponentType, createElement } from 'react';
 import type { RouteObject } from 'react-router';
+import { accountRoutes } from '@/features/account/routes';
 import { GuestOnly, RequireAuth, RequirePermission } from '@/features/auth/guards';
 import { LoadingScreen } from '@/shared/ui/loading-screen';
 import { AppRoot } from './AppRoot';
@@ -47,7 +48,7 @@ export const routes: RouteObject[] = [
                 lazy: async () => ({
                   Component: (await import('./layouts/AccountLayout')).AccountLayout,
                 }),
-                children: [{ index: true, lazy: placeholder('pages.account.title') }],
+                children: accountRoutes,
               },
             ],
           },
