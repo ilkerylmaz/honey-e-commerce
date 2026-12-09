@@ -51,7 +51,7 @@ class AddressController {
     @ApiResponse(responseCode = "401", description = "AUTH_UNAUTHENTICATED")
     @ApiResponse(responseCode = "403", description = "AUTH_ACCOUNT_DISABLED")
     @GetMapping
-    List<AddressResponse> list(@Parameter(hidden = true) @AuthenticationPrincipal Jwt principal) {
+    List<AddressResponse> listAddresses(@Parameter(hidden = true) @AuthenticationPrincipal Jwt principal) {
         return addresses.list(MeController.userId(principal)).stream()
                 .map(AddressResponse::of)
                 .toList();
@@ -66,7 +66,7 @@ class AddressController {
     @ApiResponse(responseCode = "403", description = "AUTH_ACCOUNT_DISABLED")
     @ApiResponse(responseCode = "409", description = "ADDRESS_LIMIT_REACHED")
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<AddressResponse> create(
+    ResponseEntity<AddressResponse> createAddress(
             @Parameter(hidden = true) @AuthenticationPrincipal Jwt principal,
             @Valid @RequestBody AddressRequest request) {
         AddressResponse created =
@@ -83,7 +83,7 @@ class AddressController {
     @ApiResponse(responseCode = "403", description = "AUTH_ACCOUNT_DISABLED")
     @ApiResponse(responseCode = "404", description = "RESOURCE_NOT_FOUND")
     @PutMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
-    AddressResponse update(
+    AddressResponse updateAddress(
             @Parameter(hidden = true) @AuthenticationPrincipal Jwt principal,
             @PathVariable UUID id,
             @Valid @RequestBody AddressRequest request) {
@@ -99,7 +99,7 @@ class AddressController {
     @ApiResponse(responseCode = "404", description = "RESOURCE_NOT_FOUND")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void delete(@Parameter(hidden = true) @AuthenticationPrincipal Jwt principal, @PathVariable UUID id) {
+    void deleteAddress(@Parameter(hidden = true) @AuthenticationPrincipal Jwt principal, @PathVariable UUID id) {
         addresses.delete(MeController.userId(principal), id);
     }
 }

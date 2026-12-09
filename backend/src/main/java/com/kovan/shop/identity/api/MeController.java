@@ -112,7 +112,7 @@ class MeController {
     @ApiResponse(responseCode = "409", description = "ACCOUNT_LAST_ADMIN")
     @ApiResponse(responseCode = "429", description = "RATE_LIMITED, with Retry-After")
     @PostMapping(path = "/deletion", consumes = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Void> delete(
+    ResponseEntity<Void> deleteAccount(
             @Parameter(hidden = true) @AuthenticationPrincipal Jwt principal,
             @Valid @RequestBody AccountDeletionRequest request) {
         UUID userId = userId(principal);

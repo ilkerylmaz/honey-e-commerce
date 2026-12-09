@@ -9,21 +9,27 @@ import { errorMessageKey } from '@/shared/api/error-message-key';
 import { applyFieldErrors } from '@/shared/api/field-errors';
 import { useLogin } from '@/shared/api/generated/endpoints/auth/auth';
 import { signIn } from '@/shared/auth/session';
+import { useRouteNotice } from '@/shared/lib/use-route-notice';
+import { useFieldErrorText } from '@/shared/forms/field-error';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { FormField } from '@/shared/ui/form-field';
 import { Input } from '@/shared/ui/input';
 import { PasswordInput } from '@/shared/ui/password-input';
 import { AuthPageHeader } from '../components/AuthPageHeader';
-import { useFieldErrorText } from '../components/field-error';
+import { SIGNED_OUT_EVERYWHERE } from '../guards';
 import { safeNextPath } from '../next-path';
 import { loginSchema } from '../schemas';
+
+const NOTICES = [SIGNED_OUT_EVERYWHERE];
 
 export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const fieldErrorText = useFieldErrorText();
+  // Sent by the account's security page after signing out on every device.
+  const notice = useRouteNotice(NOTICES);
   // gcTime 0 and reset(): the password and the token must not linger in the MutationCache.
   const login = useLogin({ mutation: { gcTime: 0 } });
   const [formError, setFormError] = useState<string | null>(null);
@@ -72,6 +78,13 @@ export function LoginPage() {
         <Alert variant="success" role="status">
           <AlertDescription className="text-ink">
             {t('auth.login.passwordResetDone')}
+          </AlertDescription>
+        </Alert>
+      )}
+      {notice === SIGNED_OUT_EVERYWHERE && (
+        <Alert variant="success" role="status">
+          <AlertDescription className="text-ink">
+            {t('auth.login.signedOutEverywhere')}
           </AlertDescription>
         </Alert>
       )}

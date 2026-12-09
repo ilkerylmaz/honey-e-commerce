@@ -213,6 +213,15 @@ export async function signOut(): Promise<void> {
   }
 }
 
+/**
+ * Ends the session here and in every other tab after the server has already ended it and deleted
+ * the cookie, as `POST /auth/logout-all` does. No further request is needed.
+ */
+export function forgetSession(): void {
+  useAuthStore.getState().setSignOutFailed(false);
+  endSession();
+}
+
 /** Follows the other tabs: their new tokens and their sign-outs. Returns the unsubscribe function. */
 export function syncSessionAcrossTabs(): () => void {
   return subscribeAuthMessages((message) => {

@@ -2,6 +2,7 @@ import { Outlet, ScrollRestoration } from 'react-router';
 import { EmailVerificationBanner } from '@/features/auth/EmailVerificationBanner';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
+import { RouteNotice } from './RouteNotice';
 import { SignOutNotice } from './SignOutNotice';
 
 export function StoreLayout() {
@@ -9,6 +10,7 @@ export function StoreLayout() {
     <div className="flex min-h-svh flex-col">
       <SiteHeader />
       <SignOutNotice />
+      <RouteNotice />
       <EmailVerificationBanner />
       <main id="content" className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-8 md:px-16">
         <Outlet />

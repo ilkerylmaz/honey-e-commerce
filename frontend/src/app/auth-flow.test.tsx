@@ -98,6 +98,30 @@ describe('auth guards and session start-up', () => {
   });
 });
 
+describe('signing out on every device', () => {
+  it('lands on the plain login page with a notice, whatever the guard does', async () => {
+    server.use(
+      ...signedInHandlers(),
+      http.post(`${API}/auth/logout-all`, () => new HttpResponse(null, { status: 204 })),
+    );
+    const router = renderAt('/hesabim/guvenlik');
+    await screen.findByRole('heading', { level: 2, name: tr.account.security.title });
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: tr.account.security.logoutAll.submit }));
+
+    expect(await screen.findByText(tr.auth.login.signedOutEverywhere)).toBeInTheDocument();
+    expect(await heading(tr.auth.login.title)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/giris');
+    expect(router.state.location.search).toBe('');
+    expect(useAuthStore.getState().status).toBe('anonymous');
+    // Shown once: the history entry no longer carries it, so a reload shows the plain form.
+    await waitFor(() => expect(router.state.location.state).toBeNull());
+    expect(screen.getByText(tr.auth.login.signedOutEverywhere)).toBeInTheDocument();
+  });
+});
+
 describe('sign-out that does not reach the server', () => {
   it('says so and retries until the server confirms', async () => {
     let attempts = 0;

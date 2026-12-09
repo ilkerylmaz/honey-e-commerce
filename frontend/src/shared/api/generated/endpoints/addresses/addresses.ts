@@ -77,7 +77,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getUpdateUrl = (id: string) => {
+export const getUpdateAddressUrl = (id: string) => {
   return `/api/v1/me/addresses/${id}`;
 };
 
@@ -85,12 +85,12 @@ export const getUpdateUrl = (id: string) => {
  * isDefault true makes it the default; false on the default address is ignored.
  * @summary Replace an address
  */
-export const update = async (
+export const updateAddress = async (
   id: string,
   addressRequest: AddressRequest,
   options?: Parameters<typeof httpClient>[1],
 ): Promise<AddressResponse> => {
-  return httpClient<AddressResponse>(getUpdateUrl(id), {
+  return httpClient<AddressResponse>(getUpdateAddressUrl(id), {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
@@ -98,26 +98,26 @@ export const update = async (
   });
 };
 
-export const getUpdateMutationKey = () => ['update'] as const;
+export const getUpdateAddressMutationKey = () => ['updateAddress'] as const;
 
-export const getUpdateMutationOptions = <
+export const getUpdateAddressMutationOptions = <
   TError = ErrorType<AddressResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof update>>,
+    Awaited<ReturnType<typeof updateAddress>>,
     TError,
-    UpdateMutationVariables,
+    UpdateAddressMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof httpClient>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof update>>,
+  Awaited<ReturnType<typeof updateAddress>>,
   TError,
-  UpdateMutationVariables,
+  UpdateAddressMutationVariables,
   TContext
 > => {
-  const mutationKey = getUpdateMutationKey();
+  const mutationKey = getUpdateAddressMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
@@ -125,46 +125,46 @@ export const getUpdateMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof update>>,
-    UpdateMutationVariables
+    Awaited<ReturnType<typeof updateAddress>>,
+    UpdateAddressMutationVariables
   > = (props) => {
     const { id, data } = props ?? {};
 
-    return update(id, data, requestOptions);
+    return updateAddress(id, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type UpdateMutationResult = NonNullable<Awaited<ReturnType<typeof update>>>;
-export type UpdateMutationBody = AddressRequest;
-export type UpdateMutationError = ErrorType<AddressResponse>;
-export type UpdateMutationVariables = { id: string; data: AddressRequest };
+export type UpdateAddressMutationResult = NonNullable<Awaited<ReturnType<typeof updateAddress>>>;
+export type UpdateAddressMutationBody = AddressRequest;
+export type UpdateAddressMutationError = ErrorType<AddressResponse>;
+export type UpdateAddressMutationVariables = { id: string; data: AddressRequest };
 
 /**
  * isDefault true makes it the default; false on the default address is ignored.
  * @summary Replace an address
  */
-export const useUpdate = <TError = ErrorType<AddressResponse>, TContext = unknown>(
+export const useUpdateAddress = <TError = ErrorType<AddressResponse>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof update>>,
+      Awaited<ReturnType<typeof updateAddress>>,
       TError,
-      UpdateMutationVariables,
+      UpdateAddressMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof update>>,
+  Awaited<ReturnType<typeof updateAddress>>,
   TError,
-  UpdateMutationVariables,
+  UpdateAddressMutationVariables,
   TContext
 > => {
-  return useMutation(getUpdateMutationOptions(options), queryClient);
+  return useMutation(getUpdateAddressMutationOptions(options), queryClient);
 };
-export const getDeleteUrl = (id: string) => {
+export const getDeleteAddressUrl = (id: string) => {
   return `/api/v1/me/addresses/${id}`;
 };
 
@@ -172,33 +172,36 @@ export const getDeleteUrl = (id: string) => {
  * If it was the default, the newest remaining address becomes the default.
  * @summary Delete an address
  */
-export const _delete = async (
+export const deleteAddress = async (
   id: string,
   options?: Parameters<typeof httpClient>[1],
 ): Promise<void> => {
-  return httpClient<void>(getDeleteUrl(id), {
+  return httpClient<void>(getDeleteAddressUrl(id), {
     ...options,
     method: 'DELETE',
   });
 };
 
-export const getDeleteMutationKey = () => ['_delete'] as const;
+export const getDeleteAddressMutationKey = () => ['deleteAddress'] as const;
 
-export const getDeleteMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
+export const getDeleteAddressMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof _delete>>,
+    Awaited<ReturnType<typeof deleteAddress>>,
     TError,
-    _DeleteMutationVariables,
+    DeleteAddressMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof httpClient>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof _delete>>,
+  Awaited<ReturnType<typeof deleteAddress>>,
   TError,
-  _DeleteMutationVariables,
+  DeleteAddressMutationVariables,
   TContext
 > => {
-  const mutationKey = getDeleteMutationKey();
+  const mutationKey = getDeleteAddressMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
@@ -206,46 +209,46 @@ export const getDeleteMutationOptions = <TError = ErrorType<void>, TContext = un
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof _delete>>,
-    _DeleteMutationVariables
+    Awaited<ReturnType<typeof deleteAddress>>,
+    DeleteAddressMutationVariables
   > = (props) => {
     const { id } = props ?? {};
 
-    return _delete(id, requestOptions);
+    return deleteAddress(id, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type _DeleteMutationResult = NonNullable<Awaited<ReturnType<typeof _delete>>>;
+export type DeleteAddressMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAddress>>>;
 
-export type _DeleteMutationError = ErrorType<void>;
-export type _DeleteMutationVariables = { id: string };
+export type DeleteAddressMutationError = ErrorType<void>;
+export type DeleteAddressMutationVariables = { id: string };
 
 /**
  * If it was the default, the newest remaining address becomes the default.
  * @summary Delete an address
  */
-export const useDelete = <TError = ErrorType<void>, TContext = unknown>(
+export const useDeleteAddress = <TError = ErrorType<void>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof _delete>>,
+      Awaited<ReturnType<typeof deleteAddress>>,
       TError,
-      _DeleteMutationVariables,
+      DeleteAddressMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof _delete>>,
+  Awaited<ReturnType<typeof deleteAddress>>,
   TError,
-  _DeleteMutationVariables,
+  DeleteAddressMutationVariables,
   TContext
 > => {
-  return useMutation(getDeleteMutationOptions(options), queryClient);
+  return useMutation(getDeleteAddressMutationOptions(options), queryClient);
 };
-export const getListUrl = () => {
+export const getListAddressesUrl = () => {
   return `/api/v1/me/addresses`;
 };
 
@@ -253,58 +256,58 @@ export const getListUrl = () => {
  * Default first, then newest first.
  * @summary List the addresses
  */
-export const list = async (
+export const listAddresses = async (
   options?: Parameters<typeof httpClient>[1],
 ): Promise<AddressResponse[]> => {
-  return httpClient<AddressResponse[]>(getListUrl(), {
+  return httpClient<AddressResponse[]>(getListAddressesUrl(), {
     ...options,
     method: 'GET',
   });
 };
 
-export const getListQueryKey = () => {
+export const getListAddressesQueryKey = () => {
   return [`/api/v1/me/addresses`] as const;
 };
 
-export const getListQueryOptions = <
-  TData = Awaited<ReturnType<typeof list>>,
+export const getListAddressesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listAddresses>>,
   TError = ErrorType<AddressResponse[]>,
 >(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof list>>, TError, TData>>;
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAddresses>>, TError, TData>>;
   request?: SecondParameter<typeof httpClient>;
 }) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListQueryKey();
+  const queryKey = queryOptions?.queryKey ?? getListAddressesQueryKey();
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof list>>> = ({ signal }) =>
-    list({ signal, ...requestOptions });
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listAddresses>>> = ({ signal }) =>
+    listAddresses({ signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof list>>,
+    Awaited<ReturnType<typeof listAddresses>>,
     TError,
     TData
   > & { queryKey: DataTag<QueryKey, TData, TError> };
 };
 
-export type ListQueryResult = NonNullable<Awaited<ReturnType<typeof list>>>;
-export type ListQueryError = ErrorType<AddressResponse[]>;
+export type ListAddressesQueryResult = NonNullable<Awaited<ReturnType<typeof listAddresses>>>;
+export type ListAddressesQueryError = ErrorType<AddressResponse[]>;
 
 /**
  * Default first, then newest first.
  * @summary List the addresses
  */
-export function useList<
-  TData = Awaited<ReturnType<typeof list>>,
+export function useListAddresses<
+  TData = Awaited<ReturnType<typeof listAddresses>>,
   TError = ErrorType<AddressResponse[]>,
 >(
   options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof list>>, TError, TData>> &
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAddresses>>, TError, TData>> &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof list>>,
+          Awaited<ReturnType<typeof listAddresses>>,
           TError,
-          Awaited<ReturnType<typeof list>>
+          Awaited<ReturnType<typeof listAddresses>>
         >,
         'initialData'
       >;
@@ -316,17 +319,17 @@ export function useList<
  * Default first, then newest first.
  * @summary List the addresses
  */
-export function useList<
-  TData = Awaited<ReturnType<typeof list>>,
+export function useListAddresses<
+  TData = Awaited<ReturnType<typeof listAddresses>>,
   TError = ErrorType<AddressResponse[]>,
 >(
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof list>>, TError, TData>> &
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAddresses>>, TError, TData>> &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof list>>,
+          Awaited<ReturnType<typeof listAddresses>>,
           TError,
-          Awaited<ReturnType<typeof list>>
+          Awaited<ReturnType<typeof listAddresses>>
         >,
         'initialData'
       >;
@@ -338,12 +341,12 @@ export function useList<
  * Default first, then newest first.
  * @summary List the addresses
  */
-export function useList<
-  TData = Awaited<ReturnType<typeof list>>,
+export function useListAddresses<
+  TData = Awaited<ReturnType<typeof listAddresses>>,
   TError = ErrorType<AddressResponse[]>,
 >(
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof list>>, TError, TData>>;
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAddresses>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
@@ -352,17 +355,17 @@ export function useList<
  * Default first, then newest first.
  * @summary List the addresses
  */
-export function useList<
-  TData = Awaited<ReturnType<typeof list>>,
+export function useListAddresses<
+  TData = Awaited<ReturnType<typeof listAddresses>>,
   TError = ErrorType<AddressResponse[]>,
 >(
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof list>>, TError, TData>>;
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAddresses>>, TError, TData>>;
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListQueryOptions(options);
+  const queryOptions = getListAddressesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;
@@ -371,7 +374,7 @@ export function useList<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getCreateUrl = () => {
+export const getCreateAddressUrl = () => {
   return `/api/v1/me/addresses`;
 };
 
@@ -379,11 +382,11 @@ export const getCreateUrl = () => {
  * At most 10. The first address becomes the default; isDefault true moves the default here.
  * @summary Add an address
  */
-export const create = async (
+export const createAddress = async (
   addressRequest: AddressRequest,
   options?: Parameters<typeof httpClient>[1],
 ): Promise<AddressResponse> => {
-  return httpClient<AddressResponse>(getCreateUrl(), {
+  return httpClient<AddressResponse>(getCreateAddressUrl(), {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
@@ -391,26 +394,26 @@ export const create = async (
   });
 };
 
-export const getCreateMutationKey = () => ['create'] as const;
+export const getCreateAddressMutationKey = () => ['createAddress'] as const;
 
-export const getCreateMutationOptions = <
+export const getCreateAddressMutationOptions = <
   TError = ErrorType<AddressResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof create>>,
+    Awaited<ReturnType<typeof createAddress>>,
     TError,
-    CreateMutationVariables,
+    CreateAddressMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof httpClient>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof create>>,
+  Awaited<ReturnType<typeof createAddress>>,
   TError,
-  CreateMutationVariables,
+  CreateAddressMutationVariables,
   TContext
 > => {
-  const mutationKey = getCreateMutationKey();
+  const mutationKey = getCreateAddressMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
       ? options
@@ -418,42 +421,42 @@ export const getCreateMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof create>>,
-    CreateMutationVariables
+    Awaited<ReturnType<typeof createAddress>>,
+    CreateAddressMutationVariables
   > = (props) => {
     const { data } = props ?? {};
 
-    return create(data, requestOptions);
+    return createAddress(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type CreateMutationResult = NonNullable<Awaited<ReturnType<typeof create>>>;
-export type CreateMutationBody = AddressRequest;
-export type CreateMutationError = ErrorType<AddressResponse>;
-export type CreateMutationVariables = { data: AddressRequest };
+export type CreateAddressMutationResult = NonNullable<Awaited<ReturnType<typeof createAddress>>>;
+export type CreateAddressMutationBody = AddressRequest;
+export type CreateAddressMutationError = ErrorType<AddressResponse>;
+export type CreateAddressMutationVariables = { data: AddressRequest };
 
 /**
  * At most 10. The first address becomes the default; isDefault true moves the default here.
  * @summary Add an address
  */
-export const useCreate = <TError = ErrorType<AddressResponse>, TContext = unknown>(
+export const useCreateAddress = <TError = ErrorType<AddressResponse>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof create>>,
+      Awaited<ReturnType<typeof createAddress>>,
       TError,
-      CreateMutationVariables,
+      CreateAddressMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof create>>,
+  Awaited<ReturnType<typeof createAddress>>,
   TError,
-  CreateMutationVariables,
+  CreateAddressMutationVariables,
   TContext
 > => {
-  return useMutation(getCreateMutationOptions(options), queryClient);
+  return useMutation(getCreateAddressMutationOptions(options), queryClient);
 };
