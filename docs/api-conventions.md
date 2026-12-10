@@ -35,7 +35,9 @@ RFC 9457 `ProblemDetail` (`application/problem+json`) ve makine tarafından okun
 }
 ```
 
-`errors` yalnızca validasyon hatalarında bulunur. `errors[].code` çoğunlukla kısıtın adıdır (`Email`, `Size`, `NotBlank`); bazı kurallar kendi kodunu verir (ör. şifre için `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `PASSWORD_TOO_COMMON`; ad ve soyad için `NAME_INVALID_CHARACTERS`; telefon için `Phone`; adreste bilinmeyen ilçe için `DISTRICT_NOT_FOUND`; adres başlığı, alıcı adı veya adres satırında kontrol ya da biçim karakteri için `ADDRESS_INVALID_CHARACTERS`).
+`errors` yalnızca validasyon hatalarında bulunur. `errors[].code` çoğunlukla kısıtın adıdır (`Email`, `Size`, `NotBlank`); bazı kurallar kendi kodunu verir (ör. şifre için `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `PASSWORD_TOO_COMMON`; ad ve soyad için `NAME_INVALID_CHARACTERS`; telefon için `Phone`; adreste bilinmeyen ilçe için `DISTRICT_NOT_FOUND`; adres başlığı, alıcı adı veya adres satırında kontrol ya da biçim karakteri için `ADDRESS_INVALID_CHARACTERS`; katalogda `translations` anahtarları tam olarak `tr` değilse `LOCALE_UNSUPPORTED`, eski fiyat fiyattan büyük değilse `compareAtPrice` alanında `COMPARE_AT_PRICE_NOT_GREATER`, varyantta ne ağırlık ne hacim varsa `weightGrams` alanında `VARIANT_SIZE_REQUIRED`, KDV oranı 0, 1, 10 veya 20 değilse `TAX_RATE_INVALID`). İç içe alanlar yol olarak yazılır: `translations[tr].slug`, `variants[0].price`. Sorgu parametresinde bilinmeyen enum değeri (ör. `type=NECTAR`) `400 VALIDATION_FAILED` döner.
+
+Para alanları (ADR-0006) yanıtta her zaman 2 ondalıklı string'dir (`"349.90"`); istekte string (`"349.9"`) ya da JSON sayısı kabul edilir. OpenAPI'de `type: string, format: decimal`.
 
 `/api/**` dışında izin verilmeyen bir yol, var olmayan bir yol gibi `404 RESOURCE_NOT_FOUND` döner.
 
@@ -61,6 +63,16 @@ Biçim: `ALAN_DURUM`. Yeni bir kod eklendiğinde bu tabloya ve `tr.json`'a yazı
 | `AUTH_CURRENT_PASSWORD_INCORRECT` | 400 | Mevcut şifre yanlış (şifre değiştirme, hesap silme) |
 | `ACCOUNT_LAST_ADMIN` | 409 | Son `ACTIVE` admin hesabı silinemez |
 | `ADDRESS_LIMIT_REACHED` | 409 | Adres sınırına (10) ulaşıldı |
+| `PRODUCT_SLUG_TAKEN` | 409 | Ürün adresi (slug) kullanımda |
+| `CATEGORY_SLUG_TAKEN` | 409 | Kategori adresi (slug) kullanımda |
+| `SKU_TAKEN` | 409 | SKU kullanımda |
+| `VARIANT_DUPLICATE` | 409 | Üründe aynı boyut ve ambalajda bir varyant zaten var |
+| `CATEGORY_NOT_EMPTY` | 409 | Kategoride ürün var, silinemez |
+| `PRODUCT_NO_ACTIVE_VARIANT` | 409 | Aktif varyantı olmayan ürün aktifleştirilemez |
+| `IMAGE_LIMIT_REACHED` | 409 | Ürün başına görsel sınırına (8) ulaşıldı |
+| `IMAGE_UNSUPPORTED_TYPE` | 415 | Görsel türü desteklenmiyor (JPEG, PNG, WebP; dosya içeriğine bakılır) |
+| `IMAGE_TOO_LARGE` | 413 | Görsel 5 MB'tan büyük |
+| `CONCURRENT_MODIFICATION` | 409 | Kayıt okunduktan sonra değişti (`version` uyuşmadı) |
 | `CART_ITEM_OUT_OF_STOCK` | 409 | Stok yetersiz |
 | `ORDER_INVALID_TRANSITION` | 409 | Geçersiz durum geçişi |
 

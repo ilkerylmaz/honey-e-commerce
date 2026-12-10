@@ -23,5 +23,16 @@ public final class ErrorCodes {
     public static final String ACCOUNT_LAST_ADMIN = "ACCOUNT_LAST_ADMIN";
     public static final String ADDRESS_LIMIT_REACHED = "ADDRESS_LIMIT_REACHED";
 
+    public static final String PRODUCT_SLUG_TAKEN = "PRODUCT_SLUG_TAKEN";
+    public static final String CATEGORY_SLUG_TAKEN = "CATEGORY_SLUG_TAKEN";
+    public static final String SKU_TAKEN = "SKU_TAKEN";
+    public static final String VARIANT_DUPLICATE = "VARIANT_DUPLICATE";
+    public static final String CATEGORY_NOT_EMPTY = "CATEGORY_NOT_EMPTY";
+    public static final String PRODUCT_NO_ACTIVE_VARIANT = "PRODUCT_NO_ACTIVE_VARIANT";
+    public static final String IMAGE_LIMIT_REACHED = "IMAGE_LIMIT_REACHED";
+    public static final String IMAGE_UNSUPPORTED_TYPE = "IMAGE_UNSUPPORTED_TYPE";
+    public static final String IMAGE_TOO_LARGE = "IMAGE_TOO_LARGE";
+    public static final String CONCURRENT_MODIFICATION = "CONCURRENT_MODIFICATION";
+
     private ErrorCodes() {}
 }

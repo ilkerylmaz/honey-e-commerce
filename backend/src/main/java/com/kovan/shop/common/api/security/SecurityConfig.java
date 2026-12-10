@@ -58,6 +58,7 @@ public class SecurityConfig {
                     authorize.requestMatchers(SecurityPaths.HEALTH).permitAll();
                     authorize.requestMatchers(SecurityPaths.PUBLIC_AUTH).permitAll();
                     authorize.requestMatchers(SecurityPaths.LOCATIONS).permitAll();
+                    authorize.requestMatchers(SecurityPaths.PUBLIC_CATALOG).permitAll();
                     if (apiDocsEnabled) {
                         authorize.requestMatchers(SecurityPaths.API_DOCS).permitAll();
                     }
@@ -118,7 +119,9 @@ public class SecurityConfig {
     private static BearerTokenResolver bearerTokenResolver() {
         DefaultBearerTokenResolver standard = new DefaultBearerTokenResolver();
         // Public endpoints ignore the Authorization header, so an expired or broken token cannot turn them into a 401.
-        return request -> SecurityPaths.PUBLIC_AUTH.matches(request) || SecurityPaths.LOCATIONS.matches(request)
+        return request -> SecurityPaths.PUBLIC_AUTH.matches(request)
+                        || SecurityPaths.LOCATIONS.matches(request)
+                        || SecurityPaths.PUBLIC_CATALOG.matches(request)
                 ? null
                 : standard.resolve(request);
     }

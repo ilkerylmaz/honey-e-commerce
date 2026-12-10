@@ -43,7 +43,7 @@ Ziyaretçi ürünleri kategoriye göre gezer, filtreler, arar ve ürün detayın
 | Ürüne özgü alanlar | Menşe bölgesi, hasat yılı, saklama koşulları, kullanım uyarıları tipten bağımsız **isteğe bağlıdır**. Admin formu tipe göre ipucu gösterir. Detay sayfasında yalnızca dolu olanlar çıkar |
 | Fiyat | KDV dahil. `compare_at_price` doluysa ve `price`'tan büyükse üstü çizili eski fiyat ve indirim yüzdesi rozeti gösterilir. Sepet ve sipariş yalnızca `price` kullanır |
 | KDV | Ürün başına `tax_rate`: `0`, `1`, `10`, `20`. Admin formunda tipe göre ön dolu öneri gelir (bal, polen, propolis için `1`). **Öneri muhasebeciyle doğrulanmalıdır, gerçek satıştan önce kontrol edilir** |
-| Slug | İlk girişte addan üretilir (Türkçe karakter dönüşümü formda), admin elle düzenleyebilir, ad değişince **otomatik değişmez**. Biçim `^[a-z0-9]+(-[a-z0-9]+)*$`, 1–120 karakter, `(locale, slug)` tekil |
+| Slug | İlk girişte addan üretilir (Türkçe karakter dönüşümü formda), admin elle düzenleyebilir, ad değişince **otomatik değişmez**. Biçim `^[a-z0-9]+(-[a-z0-9]+)*$`, 1–120 karakter, `(locale, slug)` tekil. Ürün için ayrılmış slug `filters` kullanılamaz (`/products/filters` yoluyla çakışır) |
 | Görsel | Ürün başına en çok 8, dosya başına en çok 5 MB, JPEG / PNG / WebP. İlk görsel kapaktır, sıra sürükle-bırak ile değişir |
 | Stok güncelleme | Mutlak değer atanır (`stock = N`), varyant satırında hızlı düzenlenir, her değişiklik önce/sonra değeriyle event'e yazılır |
 | Ana sayfa | Öne çıkan ürünler (8), yeni gelenler (8) ve statik tanıtım blokları. Kategori köşesi bloğu yok |
@@ -96,7 +96,7 @@ Kimlik gerekmez. Yalnızca aktif içerik döner. Tüm metinler `tr` çevirisinde
 - **Arama (`q`):**
   1. Kırpılır; 2'den kısa veya 100'den uzunsa `400 VALIDATION_FAILED`.
   2. Aksan ve büyük/küçük harf duyarsızdır. Önce `turkish` tam metin eşleşmesi (ad, kısa açıklama, açıklama; ağırlıklı sıralama).
-  3. Tam metin sonucu boşsa ya da az ise ad üzerinde trigram benzerliği ile tamamlanır (eşik başlangıçta `0.3`, testle ayarlanır). `kestne` → Kestane balı bulunur.
+  3. Tam metin sonucu boşsa ya da az ise ad üzerinde trigram **kelime** benzerliği ile tamamlanır: `similarity` değil `word_similarity` (operatör `<%`), çünkü kısa sorgu uzun adın içindeki tek kelimeyle karşılaştırılmalıdır; `similarity` adın tamamını ölçtüğü için ad uzadıkça (ör. "Anzer Yaylası Çiçek Balı") doğru yazılmış bir kelime bile eşiğin altında kalır. Karşılaştırma `shop.immutable_unaccent(lower(name))` üzerindedir (V8'deki trigram indeksi). Eşik başlangıçta `0.3`'tür (`pg_trgm.word_similarity_threshold`), testle ayarlanır. `kestne` → Kestane balı bulunur.
   4. `q` varken varsayılan sıra `relevance`; `relevance` `q` olmadan istenirse `400`.
   5. Filtreler aramayla birlikte çalışır. Sonuç yoksa boş sayfa döner (hata değil).
 - **Filtreler:** Bilinmeyen `type` / `packaging` değeri `400 VALIDATION_FAILED`. Eşleşmeyen sayısal değer (ör. `weight=999`) hata değil, boş sonuçtur. `weight` ve `packaging` **varyant** düzeyindedir: ürün, verilen varyant filtrelerinin **hepsini aynı anda** sağlayan en az bir aktif varyantı varsa listelenir ("1 kg" ve "cam" seçiliyse 1 kg camlı varyant aranır).
@@ -129,10 +129,11 @@ Hepsi `@PreAuthorize("hasAuthority('catalog:write')")`. Pasif içerik de görün
 
 ### 6.1 Davranış ayrıntıları
 
-- **Çeviri:** Gövdedeki `translations` anahtarı yalnızca `tr` olabilir; `tr` zorunludur. Bilinmeyen locale `400`.
+- **Çeviri:** Gövdedeki `translations` anahtar kümesi tam olarak `{tr}` olmalıdır; `tr` zorunludur. Başka ya da ek bir locale, boş nesne de dahil, `400 VALIDATION_FAILED` ve `translations` alanında `LOCALE_UNSUPPORTED` kodu döner; `translations` hiç yoksa kod `NotNull`'dur.
 - **Aktif kategori:** Ürünün kategorisi pasifleşince ürün de vitrinden kaybolur (ürünün `is_active` değeri değişmez).
 - **Son aktif varyantı pasife alma:** İzin verilir; ürün vitrinden kaybolur. Admin arayüzü uyarı gösterir.
-- **Slug / SKU çakışması:** `409 PRODUCT_SLUG_TAKEN`, `CATEGORY_SLUG_TAKEN`, `SKU_TAKEN`. Yarış durumunda DB unique kısıtı son kaleyi tutar ve aynı kod döner.
+- **Slug / SKU çakışması:** `409 PRODUCT_SLUG_TAKEN`, `CATEGORY_SLUG_TAKEN`, `SKU_TAKEN`. Yarış durumunda DB unique kısıtı son kaleyi tutar ve aynı kod döner. Ayrılmış ürün slug'ı (`filters`) da kullanımda sayılır ve `409 PRODUCT_SLUG_TAKEN` döner; kontrol servis katmanındadır (`CatalogConstraints.RESERVED_PRODUCT_SLUGS`).
+- **Aynı varyant:** Bir üründe aynı ağırlık, hacim ve ambalaj bileşimine sahip ikinci varyant `409 VARIANT_DUPLICATE` döner (`product_variants_size_uk`; boş değerler eşit sayılır).
 - **Görsel yükleme:** Dosya türü uzantıya veya `Content-Type`'a değil **dosyanın ilk baytlarına** (magic bytes) bakılarak belirlenir. Geçersiz tür `415 IMAGE_UNSUPPORTED_TYPE`, 5 MB üstü `413 IMAGE_TOO_LARGE`, 8'inci görselden sonra `409 IMAGE_LIMIT_REACHED`. SVG kabul edilmez. Depolama anahtarı `products/{productId}/{uuid}.{ext}` biçimindedir. İlk yüklenen görsel `sort_order = 0` olur.
 - **Görsel depolama:** `FileStorage` portu üzerinden (2.4). Yanıttaki `url`, adapter'dan bağımsız tarayıcıda doğrudan kullanılabilir mutlak ya da kökten başlayan bir yoldur.
 - **Markdown:** `description` düz metin olarak saklanır (en çok 10 000 karakter). Güvenlik sorumluluğu render tarafındadır: frontend markdown'ı **ham HTML devre dışı** olarak işler.
@@ -143,13 +144,15 @@ Hepsi `@PreAuthorize("hasAuthority('catalog:write')")`. Pasif içerik de görün
 |---|---|---|
 | `name` | 1–200 karakter | `NotBlank`, `Size` |
 | `shortDescription` | en çok 300 | `Size` |
-| `slug` | biçim yukarıda | `Pattern` |
+| `slug` | biçim yukarıda, en çok 120 | `NotBlank`, `Size`, `Pattern` |
+| `sku` | `^[A-Z0-9][A-Z0-9-]*$` (büyük harf, rakam, tire; tireyle başlamaz), en çok 64, tekil | `NotBlank`, `Size`, `Pattern` (çakışma `409 SKU_TAKEN`) |
 | `price` | > 0, en çok 2 ondalık, ≤ 9 999 999,99 | `DecimalMin`, `Digits` |
 | `compareAtPrice` | boş ya da `price`'tan büyük | `COMPARE_AT_PRICE_NOT_GREATER` |
 | varyant boyutu | `weightGrams` veya `volumeMl` en az biri | `VARIANT_SIZE_REQUIRED` |
 | `stock quantity` | 0–1 000 000 tamsayı | `Min`, `Max` |
 | `taxRate` | 0, 1, 10, 20 | `TAX_RATE_INVALID` |
 | `altText` | en çok 200 | `Size` |
+| `translations` | anahtar kümesi tam olarak `{tr}` | `NotNull`, `LOCALE_UNSUPPORTED` |
 
 ## 7. Hata kodları
 
@@ -160,6 +163,7 @@ Yeni kodlar `docs/api-conventions.md` tablosuna ve `tr.json`'a eklenir.
 | `PRODUCT_SLUG_TAKEN` | 409 | Ürün adresi (slug) kullanımda |
 | `CATEGORY_SLUG_TAKEN` | 409 | Kategori adresi kullanımda |
 | `SKU_TAKEN` | 409 | SKU kullanımda |
+| `VARIANT_DUPLICATE` | 409 | Üründe aynı boyut ve ambalajda bir varyant zaten var |
 | `CATEGORY_NOT_EMPTY` | 409 | Kategoride ürün var, silinemez |
 | `PRODUCT_NO_ACTIVE_VARIANT` | 409 | Aktif varyantı olmayan ürün aktifleştirilemez |
 | `IMAGE_LIMIT_REACHED` | 409 | Ürün başına görsel sınırı (8) |
