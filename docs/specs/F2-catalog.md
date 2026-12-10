@@ -255,7 +255,8 @@ Rotalar (PLAN §10.5): `/` · `/kategori/:slug` · `/urun/:slug` · `/arama?q=` 
 
 ## 13. Açık noktalar (uygulama planında kapatılır)
 
-- "Sepete ekle" düğmesi F3 gelene kadar nasıl görünür (devre dışı mı, gizli mi).
-- Görsel URL'sinin Local adapter'da nasıl servis edildiği (2.4 planı).
+- ~~"Sepete ekle" düğmesi F3 gelene kadar nasıl görünür~~ **Karar (2.3 planı):** Düğme görünür ama devre dışıdır, altında "Sepet yakında" notu vardır.
+- ~~Görsel URL'sinin Local adapter'da nasıl servis edildiği~~ **Karar (2.3 planı):** Local adapter dosyaları backend'in `/media/**` yolundan servis eder ve mutlak URL döner (`http://localhost:8080/media/products/…`; taban `app.storage.local.public-base-url`). Prod'da Supabase Storage public URL'si döner.
+- Bilinmeyen `categoryId` ile ürün yazma isteği `400 VALIDATION_FAILED`, `categoryId` alanında `CATEGORY_NOT_FOUND` kodu döner.
 - Trigram eşiği (`0.3`) gerçek veriyle test edilerek kesinleşir.
 - KDV öneri oranları (bal, polen, propolis için `1`) gerçek satıştan önce muhasebeciyle doğrulanır.

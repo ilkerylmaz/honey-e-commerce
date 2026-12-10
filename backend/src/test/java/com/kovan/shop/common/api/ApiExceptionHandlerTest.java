@@ -17,6 +17,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 /*
  * Tests the MVC error rendering only. The slice would apply Spring Boot's default security instead of SecurityConfig, so
@@ -131,6 +133,16 @@ class ApiExceptionHandlerTest {
     }
 
     @Test
+    void optimisticLockingFailureIsConcurrentModification() {
+        assertProblem(mvc.get().uri("/probe/stale").exchange(), 409, "CONCURRENT_MODIFICATION");
+    }
+
+    @Test
+    void tooLargeUploadIsImageTooLarge() {
+        assertProblem(mvc.get().uri("/probe/too-large").exchange(), 413, "IMAGE_TOO_LARGE");
+    }
+
+    @Test
     void unexpectedExceptionLeaksNothing() {
         MvcTestResult result = mvc.get().uri("/probe/boom").exchange();
 
@@ -175,6 +187,16 @@ class ApiExceptionHandlerTest {
         @GetMapping("/probe/conflict")
         void conflict() {
             throw new DomainException("CART_ITEM_OUT_OF_STOCK", HttpStatus.CONFLICT);
+        }
+
+        @GetMapping("/probe/stale")
+        void stale() {
+            throw new ObjectOptimisticLockingFailureException("Product", "secret-id");
+        }
+
+        @GetMapping("/probe/too-large")
+        void tooLarge() {
+            throw new MaxUploadSizeExceededException(5 * 1024 * 1024);
         }
 
         @GetMapping("/probe/boom")

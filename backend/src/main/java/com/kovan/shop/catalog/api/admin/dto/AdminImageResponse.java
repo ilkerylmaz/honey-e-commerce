@@ -1,5 +1,6 @@
 package com.kovan.shop.catalog.api.admin.dto;
 
+import com.kovan.shop.catalog.application.ImageView;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.UUID;
 
@@ -18,4 +19,9 @@ public record AdminImageResponse(
         String altText,
 
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "0 is the cover")
-        int sortOrder) {}
+        int sortOrder) {
+
+    public static AdminImageResponse of(ImageView image) {
+        return new AdminImageResponse(image.id(), image.url(), image.altText(), image.sortOrder());
+    }
+}

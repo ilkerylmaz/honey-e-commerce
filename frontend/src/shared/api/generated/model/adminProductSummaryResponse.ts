@@ -24,4 +24,6 @@ export interface AdminProductSummaryResponse {
   outOfStockVariantCount: number;
   coverImage?: CoverImageResponse;
   updatedAt: string;
+  /** Optimistic locking version, for the row's active switch (PATCH /products/{id}/active) */
+  version: number;
 }

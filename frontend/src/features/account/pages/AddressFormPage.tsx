@@ -25,7 +25,7 @@ import { ADDRESSES_PATH, noticeState } from '../addresses';
 import { AccountSection } from '../components/AccountSection';
 import { AddressNotFound } from '../components/AddressNotFound';
 import { ErrorNotice } from '../components/Notice';
-import { useFailureMessage } from '../failure-message';
+import { useFailureMessage } from '@/shared/api/use-failure-message';
 import { addressSchema } from '../schemas';
 
 const FIELDS = ['title', 'fullName', 'districtId', 'phone', 'addressLine'] as const;

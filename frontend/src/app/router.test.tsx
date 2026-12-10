@@ -133,6 +133,42 @@ describe('routes', () => {
     expect(menu(tr.nav.adminMenu)).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['/admin/urunler', tr.adminCatalog.products.title],
+    ['/admin/urunler/yeni', tr.adminCatalog.productNew.title],
+    ['/admin/kategoriler', tr.adminCatalog.categories.title],
+  ])('opens %s in the admin layout with catalog:write', async (path, title) => {
+    server.use(
+      ...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read', 'catalog:write'] }),
+    );
+    renderAt(path);
+
+    expect(await heading(title)).toBeInTheDocument();
+    expect(menu(tr.nav.adminMenu)).toBeInTheDocument();
+  });
+
+  it('shows no access on catalog admin pages without catalog:write', async () => {
+    server.use(...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read'] }));
+    renderAt('/admin/urunler');
+
+    expect(await heading(tr.pages.forbidden.title)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: tr.adminCatalog.products.title }),
+    ).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['/kategori/bal', tr.catalog.category.title],
+    ['/urun/kestane-bali', tr.catalog.product.title],
+    ['/arama', tr.catalog.search.title],
+  ])('opens the storefront page %s in the store layout', async (path, title) => {
+    server.use(...guestHandlers());
+    renderAt(path);
+
+    expect(await heading(title)).toBeInTheDocument();
+    expect(menu(tr.nav.main)).toBeInTheDocument();
+  });
+
   it.each(['/kvkk', '/mesafeli-satis'])('has a placeholder page for %s', async (path) => {
     server.use(...guestHandlers());
     renderAt(path);

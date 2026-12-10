@@ -1,0 +1,29 @@
+const tryFormat = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
+
+/**
+ * Formats a money string from the API (ADR-0006: always a string such as `"349.90"`) for display,
+ * e.g. `₺349,90`. Display only: the client never calculates with money.
+ */
+export function formatPrice(amount: string): string {
+  return tryFormat.format(Number(amount));
+}
+
+/**
+ * The discount badge's whole percentage for an old price (spec F2 §3 "Fiyat"), or `null` when
+ * there is no old price above the current one. Display only.
+ */
+export function discountPercent(
+  price: string,
+  compareAtPrice: string | null | undefined,
+): number | null {
+  if (compareAtPrice == null) {
+    return null;
+  }
+  const current = Number(price);
+  const old = Number(compareAtPrice);
+  if (!(old > current) || !(current > 0)) {
+    return null;
+  }
+  const percent = Math.round((1 - current / old) * 100);
+  return percent > 0 ? percent : null;
+}

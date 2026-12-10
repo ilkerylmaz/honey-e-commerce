@@ -32,4 +32,9 @@ public record AdminProductSummaryResponse(
         int outOfStockVariantCount,
 
         CoverImageResponse coverImage,
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant updatedAt) {}
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant updatedAt,
+
+        @Schema(
+                requiredMode = Schema.RequiredMode.REQUIRED,
+                description = "Optimistic locking version, for the row's active switch (PATCH /products/{id}/active)")
+        long version) {}

@@ -14,7 +14,7 @@ import { FormField } from '@/shared/ui/form-field';
 import { PasswordInput } from '@/shared/ui/password-input';
 import { AccountSection } from '../components/AccountSection';
 import { ErrorNotice, SuccessNotice } from '../components/Notice';
-import { useFailureMessage } from '../failure-message';
+import { useFailureMessage } from '@/shared/api/use-failure-message';
 import { accountDeletionSchema, changePasswordSchema } from '../schemas';
 
 /** /hesabim/guvenlik: change the password, sign out everywhere, delete the account. */
