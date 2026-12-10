@@ -32,6 +32,17 @@ final class SecurityPaths {
     /** Public too, and like PUBLIC_AUTH it ignores any Authorization header. */
     static final RequestMatcher LOCATIONS = pathPattern(HttpMethod.GET, "/api/v1/locations/**");
 
+    /**
+     * The public catalog (spec F2 §5): reading only, and only these exact paths; a deeper path such as
+     * {@code /api/v1/products/a/b} is not public. Writing to these paths stays authenticated, and the admin catalog lives
+     * under /api/v1/admin. Like LOCATIONS it ignores any Authorization header.
+     */
+    static final RequestMatcher PUBLIC_CATALOG = new OrRequestMatcher(
+            pathPattern(HttpMethod.GET, "/api/v1/categories"),
+            pathPattern(HttpMethod.GET, "/api/v1/products"),
+            pathPattern(HttpMethod.GET, "/api/v1/products/filters"),
+            pathPattern(HttpMethod.GET, "/api/v1/products/{slug}"));
+
     static final RequestMatcher API_DOCS = new OrRequestMatcher(
             pathPattern(HttpMethod.GET, "/v3/api-docs"),
             pathPattern(HttpMethod.GET, "/v3/api-docs/**"),

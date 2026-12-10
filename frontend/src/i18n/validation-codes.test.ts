@@ -22,10 +22,31 @@ const F1_FIELD_CODES = [
   'AUTH_CURRENT_PASSWORD_INCORRECT',
 ];
 
+// errors[].code values the F2 catalog endpoints send (spec F2-catalog §6.1, §6.2).
+const F2_FIELD_CODES = [
+  'NotEmpty',
+  'Min',
+  'Max',
+  'Positive',
+  'DecimalMin',
+  'Digits',
+  'LOCALE_UNSUPPORTED',
+  'COMPARE_AT_PRICE_NOT_GREATER',
+  'VARIANT_SIZE_REQUIRED',
+  'TAX_RATE_INVALID',
+];
+
 describe('field error messages', () => {
   it('has a message for every F1 field code', () => {
     expect(Object.keys(tr.validation)).toEqual(expect.arrayContaining(F1_FIELD_CODES));
     for (const code of F1_FIELD_CODES) {
+      expect(fieldErrorKey(code)).toBe(`validation.${code}`);
+    }
+  });
+
+  it('has a message for every F2 field code', () => {
+    expect(Object.keys(tr.validation)).toEqual(expect.arrayContaining(F2_FIELD_CODES));
+    for (const code of F2_FIELD_CODES) {
       expect(fieldErrorKey(code)).toBe(`validation.${code}`);
     }
   });
