@@ -15,7 +15,7 @@ describe('OrdersPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: tr.account.orders.browse })).toHaveAttribute(
       'href',
-      '/ballar',
+      '/',
     );
   });
 });

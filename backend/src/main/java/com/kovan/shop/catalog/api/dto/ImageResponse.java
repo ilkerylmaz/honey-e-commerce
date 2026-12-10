@@ -1,5 +1,6 @@
 package com.kovan.shop.catalog.api.dto;
 
+import com.kovan.shop.catalog.application.ImageView;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.UUID;
 
@@ -13,4 +14,9 @@ public record ImageResponse(
         String url,
 
         String altText,
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) int sortOrder) {}
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) int sortOrder) {
+
+    public static ImageResponse of(ImageView image) {
+        return new ImageResponse(image.id(), image.url(), image.altText(), image.sortOrder());
+    }
+}

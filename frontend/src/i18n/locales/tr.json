@@ -7,6 +7,7 @@
   "common": {
     "loading": "Yükleniyor…",
     "retry": "Tekrar dene",
+    "retryIn": "Kısa sürede çok fazla istek gönderdin. {{count}} dakika sonra tekrar dene.",
     "skipToContent": "İçeriğe geç"
   },
   "nav": {
@@ -91,6 +92,44 @@
     "error": {
       "title": "Bir şeyler ters gitti",
       "description": "Sayfa yüklenemedi. Sayfayı yenileyip tekrar dene."
+    }
+  },
+  "product": {
+    "type": {
+      "HONEY": "Bal",
+      "POLLEN": "Polen",
+      "PROPOLIS": "Propolis",
+      "ROYAL_JELLY": "Arı sütü",
+      "BEESWAX": "Balmumu",
+      "OTHER": "Diğer"
+    },
+    "packaging": {
+      "GLASS": "Cam",
+      "TIN": "Teneke",
+      "PLASTIC": "Plastik",
+      "COMB": "Petek",
+      "OTHER": "Diğer ambalaj"
+    },
+    "stockStatus": {
+      "IN_STOCK": "Stokta",
+      "LOW_STOCK": "Son birkaç adet",
+      "OUT_OF_STOCK": "Tükendi"
+    },
+    "unit": {
+      "grams": "{{value}} g",
+      "kilograms": "{{value}} kg",
+      "milliliters": "{{value}} ml"
+    }
+  },
+  "catalog": {
+    "category": {
+      "title": "Kategori"
+    },
+    "product": {
+      "title": "Ürün"
+    },
+    "search": {
+      "title": "Arama sonuçları"
     }
   },
   "auth": {
@@ -189,7 +228,6 @@
       "security": "Güvenlik",
       "orders": "Siparişlerim"
     },
-    "retryIn": "Kısa sürede çok fazla istek gönderdin. {{count}} dakika sonra tekrar dene.",
     "profile": {
       "title": "Kişisel bilgiler",
       "lead": "İletişim bilgilerini kontrol et ve güncelle.",
@@ -282,6 +320,20 @@
       "browse": "Ballara göz at"
     }
   },
+  "adminCatalog": {
+    "products": {
+      "title": "Ürünler"
+    },
+    "productNew": {
+      "title": "Yeni ürün"
+    },
+    "productEdit": {
+      "title": "Ürünü düzenle"
+    },
+    "categories": {
+      "title": "Kategoriler"
+    }
+  },
   "validation": {
     "NotBlank": "Bu alan zorunlu.",
     "NotNull": "Bu alan zorunlu.",
@@ -308,6 +360,7 @@
     "COMPARE_AT_PRICE_NOT_GREATER": "Eski fiyat, satış fiyatından yüksek olmalı. İndirim yoksa boş bırak.",
     "VARIANT_SIZE_REQUIRED": "Ağırlık ya da hacimden en az birini gir.",
     "TAX_RATE_INVALID": "KDV oranı olarak 0, 1, 10 veya 20 seç.",
+    "CATEGORY_NOT_FOUND": "Seçtiğin kategori bulunamadı. Listeden yeniden seç.",
     "INVALID": "Bu alanı kontrol et."
   },
   "health": {

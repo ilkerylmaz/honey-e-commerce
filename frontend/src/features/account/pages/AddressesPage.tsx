@@ -21,7 +21,7 @@ import {
 } from '../addresses';
 import { AccountSection } from '../components/AccountSection';
 import { ErrorNotice, SuccessNotice } from '../components/Notice';
-import { useFailureMessage } from '../failure-message';
+import { useFailureMessage } from '@/shared/api/use-failure-message';
 
 type ListNotice = { kind: 'saved' | 'defaultChanged' } | { kind: 'deleted'; title: string };
 

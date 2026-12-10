@@ -19,7 +19,7 @@ import { Input } from '@/shared/ui/input';
 import { LoadingScreen } from '@/shared/ui/loading-screen';
 import { AccountSection } from '../components/AccountSection';
 import { ErrorNotice, SuccessNotice } from '../components/Notice';
-import { useFailureMessage } from '../failure-message';
+import { useFailureMessage } from '@/shared/api/use-failure-message';
 import { profileSchema } from '../schemas';
 
 const FIELDS = ['firstName', 'lastName', 'phone', 'commercialMessageConsent'] as const;

@@ -1,6 +1,8 @@
 import { type ComponentType, createElement } from 'react';
 import type { RouteObject } from 'react-router';
 import { accountRoutes } from '@/features/account/routes';
+import { adminCatalogRoutes } from '@/features/admin-catalog/routes';
+import { catalogRoutes } from '@/features/catalog/routes';
 import { GuestOnly, RequireAuth, RequirePermission } from '@/features/auth/guards';
 import { LoadingScreen } from '@/shared/ui/loading-screen';
 import { AppRoot } from './AppRoot';
@@ -28,7 +30,7 @@ export const routes: RouteObject[] = [
       {
         lazy: async () => ({ Component: (await import('./layouts/StoreLayout')).StoreLayout }),
         children: [
-          { index: true, lazy: placeholder('pages.home.title') },
+          ...catalogRoutes,
           { path: 'ballar', lazy: placeholder('pages.honeys.title') },
           { path: 'ari-urunleri', lazy: placeholder('pages.beeProducts.title') },
           { path: 'sepet', lazy: placeholder('pages.cart.title') },
@@ -110,7 +112,15 @@ export const routes: RouteObject[] = [
                 lazy: async () => ({
                   Component: (await import('./layouts/AdminLayout')).AdminLayout,
                 }),
-                children: [{ index: true, lazy: placeholder('pages.admin.title') }],
+                children: [
+                  { index: true, lazy: placeholder('pages.admin.title') },
+                  {
+                    element: createElement(RequirePermission, {
+                      permission: 'catalog:write',
+                    }),
+                    children: adminCatalogRoutes,
+                  },
+                ],
               },
             ],
           },

@@ -34,6 +34,7 @@ const F2_FIELD_CODES = [
   'COMPARE_AT_PRICE_NOT_GREATER',
   'VARIANT_SIZE_REQUIRED',
   'TAX_RATE_INVALID',
+  'CATEGORY_NOT_FOUND',
 ];
 
 describe('field error messages', () => {

@@ -34,8 +34,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The catalog contract before its implementation (F2 2.2): who may call which endpoint (spec §10 criterion 16), the
- * public reads, request validation with the catalog's own field codes, and money as a string. Handlers have no body
- * yet and answer 500 once a request gets past security and validation; these tests only look at what happens before.
+ * public reads, request validation with the catalog's own field codes, and money as a string. These tests only look at
+ * what happens before a request reaches a handler; the handlers have their own tests.
  */
 class CatalogAccessTest extends IntegrationTest {
 
@@ -131,11 +131,17 @@ class CatalogAccessTest extends IntegrationTest {
         assertProblem(call(endpoint, token(others.toArray(String[]::new))), 403, "AUTH_ACCESS_DENIED");
     }
 
-    /** The positive control: with catalog:write the request reaches the handler, which has no body yet. */
+    /**
+     * The positive control: with catalog:write security lets the request through. What the handler then answers (a
+     * business error for the made-up ids, or success) is up to the implementation tests.
+     */
     @ParameterizedTest(name = "{0}")
     @MethodSource("adminEndpoints")
     void catalogWriteReachesTheHandler(Endpoint endpoint) {
-        assertThat(call(endpoint, token(Permissions.CATALOG_WRITE))).hasStatus(500);
+        assertThat(call(endpoint, token(Permissions.CATALOG_WRITE))
+                        .getResponse()
+                        .getStatus())
+                .isNotIn(401, 403);
     }
 
     @ParameterizedTest
@@ -262,9 +268,9 @@ class CatalogAccessTest extends IntegrationTest {
                 tuple("packaging", "Size"));
         assertFieldErrors(
                 mvc.get().uri("/api/v1/products?" + "origin=Ege&".repeat(11)).exchange(), tuple("origin", "Size"));
-        // Ten values are fine: past validation, the handler (no body yet) answers 500.
-        assertThat(mvc.get().uri("/api/v1/products?" + "type=HONEY&".repeat(10)).exchange())
-                .hasStatus(500);
+        // Ten values are fine.
+        assertPassesValidation(
+                mvc.get().uri("/api/v1/products?" + "type=HONEY&".repeat(10)).exchange());
     }
 
     @Test
@@ -281,7 +287,7 @@ class CatalogAccessTest extends IntegrationTest {
                         .exchange(),
                 tuple("category", "Size"));
         assertFieldErrors(mvc.get().uri("/api/v1/products?page=1001").exchange(), tuple("page", "Max"));
-        assertThat(mvc.get().uri("/api/v1/products?page=1000").exchange()).hasStatus(500);
+        assertPassesValidation(mvc.get().uri("/api/v1/products?page=1000").exchange());
         assertFieldErrors(
                 mvc.get()
                         .uri("/api/v1/admin/products?page=1001")
@@ -537,6 +543,11 @@ class CatalogAccessTest extends IntegrationTest {
     private static void assertProblem(MvcTestResult result, int status, String code) {
         assertThat(result).hasStatus(status).hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
         assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(code);
+    }
+
+    /** Validation let the request through; what the handler answers is up to the implementation tests. */
+    private static void assertPassesValidation(MvcTestResult result) {
+        assertThat(result.getResponse().getStatus()).isNotEqualTo(400);
     }
 
     private static void assertFieldErrors(MvcTestResult result, org.assertj.core.groups.Tuple... errors) {

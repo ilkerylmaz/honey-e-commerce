@@ -106,7 +106,7 @@ describe('SecurityPage: change password', () => {
     await changePassword('eski-sifre-123', 'yeni-sifre-456');
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      tr.account.retryIn.replace('{{count}}', '3'),
+      tr.common.retryIn.replace('{{count}}', '3'),
     );
   });
 });

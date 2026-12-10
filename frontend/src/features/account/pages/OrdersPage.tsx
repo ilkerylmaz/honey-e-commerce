@@ -17,7 +17,7 @@ export function OrdersPage() {
         </h3>
         <p className="text-body text-muted-foreground">{t('account.orders.emptyText')}</p>
         <Button asChild size="lg" className="mt-1">
-          <Link to="/ballar">{t('account.orders.browse')}</Link>
+          <Link to="/">{t('account.orders.browse')}</Link>
         </Button>
       </div>
     </AccountSection>

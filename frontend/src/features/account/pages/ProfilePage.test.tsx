@@ -145,7 +145,7 @@ describe('ProfilePage', () => {
     await save();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      tr.account.retryIn.replace('{{count}}', '3'),
+      tr.common.retryIn.replace('{{count}}', '3'),
     );
   });
 });
