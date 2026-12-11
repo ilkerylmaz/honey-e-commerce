@@ -12,7 +12,10 @@ export function StoreLayout() {
       <SignOutNotice />
       <RouteNotice />
       <EmailVerificationBanner />
-      <main id="content" className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-8 md:px-16">
+      <main
+        id="content"
+        className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-8 md:px-8 lg:px-16"
+      >
         <Outlet />
       </main>
       <SiteFooter />

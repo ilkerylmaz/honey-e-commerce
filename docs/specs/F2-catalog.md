@@ -46,7 +46,7 @@ Ziyaretçi ürünleri kategoriye göre gezer, filtreler, arar ve ürün detayın
 | Slug | İlk girişte addan üretilir (Türkçe karakter dönüşümü formda), admin elle düzenleyebilir, ad değişince **otomatik değişmez**. Biçim `^[a-z0-9]+(-[a-z0-9]+)*$`, 1–120 karakter, `(locale, slug)` tekil. Ürün için ayrılmış slug `filters` kullanılamaz (`/products/filters` yoluyla çakışır) |
 | Görsel | Ürün başına en çok 8, dosya başına en çok 5 MB, JPEG / PNG / WebP. İlk görsel kapaktır, sıra sürükle-bırak ile değişir |
 | Stok güncelleme | Mutlak değer atanır (`stock = N`), varyant satırında hızlı düzenlenir, her değişiklik önce/sonra değeriyle event'e yazılır |
-| Ana sayfa | Öne çıkan ürünler (8), yeni gelenler (8) ve statik tanıtım blokları. Kategori köşesi bloğu yok |
+| Ana sayfa | Figma tasarımı: hero, kategori kartları (`/categories`), öne çıkan ürünler (8) ve kategori başına sekmeler ("Tümü" + her kategori), statik tanıtım blokları (alışveriş bilgileri, marka hikâyesi). Ayrı "yeni gelenler" bölümü yok |
 | Eşzamanlı düzenleme | Ürün ve varyant `version` kolonuyla optimistic locking yapar. Admin isteği `version` taşır, eşleşmezse `409 CONCURRENT_MODIFICATION` |
 
 ### Plan'dan sapmalar
@@ -125,7 +125,7 @@ Hepsi `@PreAuthorize("hasAuthority('catalog:write')")`. Pasif içerik de görün
 | `POST /products/{id}/images` | `multipart/form-data` (`file`, `altText`). Sınırlar §3'te |
 | `PUT /products/{id}/images/order` | `{ imageIds: [...] }`, ürünün tüm görsellerini içermeli |
 | `PATCH /images/{id}` | `{ altText }` |
-| `DELETE /images/{id}` | Satırı ve dosyayı siler. Dosya silinemezse hata yutulmaz ama satır yine silinir; durum loglanır |
+| `DELETE /images/{id}` | Satırı ve dosyayı siler. Dosya silinemezse satır yine silinir, yanıt 204'tür; anahtar WARN seviyesinde loglanır (yetim dosya elle temizlenir). |
 
 ### 6.1 Davranış ayrıntıları
 
@@ -152,6 +152,8 @@ Hepsi `@PreAuthorize("hasAuthority('catalog:write')")`. Pasif içerik de görün
 | `stock quantity` | 0–1 000 000 tamsayı | `Min`, `Max` |
 | `taxRate` | 0, 1, 10, 20 | `TAX_RATE_INVALID` |
 | `altText` | en çok 200 | `Size` |
+| `imageIds` | ürünün görsellerinin tamamı, her biri bir kez | `NotEmpty`, `IMAGE_ORDER_MISMATCH` |
+| görsel `file` | boş olamaz | `NotEmpty` |
 | `translations` | anahtar kümesi tam olarak `{tr}` | `NotNull`, `LOCALE_UNSUPPORTED` |
 
 ## 7. Hata kodları
@@ -184,9 +186,9 @@ Validasyon alan kodları §6.2'dedir. Var olmayan kaynak, pasif ürün ve bilinm
 
 Rotalar (PLAN §10.5): `/` · `/kategori/:slug` · `/urun/:slug` · `/arama?q=` · `/admin/urunler` · `/admin/urunler/yeni` · `/admin/urunler/:id` · `/admin/kategoriler`. Klasör: `src/features/catalog` (vitrin) ve `src/features/admin-catalog` (admin); birbirini import etmez.
 
-- **Ana sayfa:** Tanıtım bloğu (hero ve "neden Kovan" gibi statik, i18n anahtarlı bloklar; Figma'daki tasarım), öne çıkan ürünler (`featured=true&size=8`), yeni gelenler (`sort=newest&size=8`).
+- **Ana sayfa:** Figma'daki tasarım: hero, alışveriş bilgileri şeridi, "Kovanı keşfet" kategori kartları (`/categories`; kartın görseli bilinen slug'lar için marka fotoğrafı, diğerlerinde genel görsel), "Kovan seçkisi" öne çıkan ürünler (`featured=true&size=8`) ve "Tümü" + her kategori için bir sekme (sekme `category` ile süzer), "Her kavanozun bir yöresi var" hikâye bloğu. Ayrı "yeni gelenler" bölümü yok. Metinler i18n anahtarlı.
 - **Liste:** Kategori başlığı, filtre paneli (mobilde çekmece), sıralama seçici, ürün kartları, "Daha fazla yükle". Filtre ve sıralama URL query'sinde; sayfa yenilenince korunur. Filtre seçenekleri `/products/filters`'tan gelir. Boş sonuç ve yüklenme (iskelet) durumları vardır.
-- **Kart:** Kapak görseli, ad, "X ₺'den başlayan" fiyat, varsa üstü çizili fiyat ve %indirim rozeti, "Tükendi" / "Son birkaç adet" rozeti.
+- **Kart:** Kapak görseli, ad, birden çok varyantta "En düşük ₺X" fiyat ("X ₺'den başlayan" değil: Türkçe ek, sayının okunuşuna göre değişir ve şablonla doğru üretilemez), varsa üstü çizili fiyat ve %indirim rozeti, "Tükendi" / "Son birkaç adet" rozeti.
 - **Detay:** Görsel galerisi, ad, breadcrumb, varyant seçici (ağırlık + ambalaj), seçilen varyanta göre fiyat ve stok durumu, açıklama (markdown), menşe, hasat yılı, saklama koşulları, **kullanım uyarıları** (dolu ise belirgin). Stoksuz varyant seçilebilir ama "Sepete ekle" devre dışıdır. "Sepete ekle" düğmesinin davranışı F3'tür; bu fazda düğme görünür ama etkisizdir ya da yerine "Yakında" yer tutucu konur (2.5 planında karara bağlanır).
 - **Arama:** Üst çubuktaki arama kutusu `/arama?q=` sayfasına gider. Sonuç sayısı ve "bulunamadı" durumu gösterilir.
 - **Admin ürün listesi:** Arama, kategori ve durum filtresi, satırda ad, tip, aktiflik anahtarı, stok özeti.
@@ -223,7 +225,7 @@ Rotalar (PLAN §10.5): `/` · `/kategori/:slug` · `/urun/:slug` · `/arama?q=` 
 24. **Kategori silme.** *Given* ürünü olan kategori, *then* `409 CATEGORY_NOT_EMPTY`; boş kategori silinir.
 25. **Çeviri.** *Given* `tr` olmayan ya da `tr`'siz çeviri gövdesi, *then* `400`.
 26. **N+1.** *When* 12 ve 48 öğelik sayfa istenir, *then* çalışan SQL sayısı aynıdır ve sabit bir üst sınırın (ör. ≤ 5) altındadır.
-27. **Vitrin.** Ana sayfa öne çıkan ve yeni ürünleri gösterir; listede filtre değişince URL güncellenir, sayfa yenilenince filtre korunur; "Daha fazla yükle" sonraki sayfayı ekler, son sayfada düğme kaybolur.
+27. **Vitrin.** Ana sayfa öne çıkan ürünleri (kategori sekmeleriyle) ve kategori kartlarını gösterir; listede filtre değişince URL güncellenir, sayfa yenilenince filtre korunur; "Daha fazla yükle" sonraki sayfayı ekler, son sayfada düğme kaybolur.
 28. **Admin arayüzü.** Admin formdan ürün ekler, görsel yükler, 3 varyant girer, aktifleştirir ve ürünü vitrinde görür.
 
 ## 11. Test listesi

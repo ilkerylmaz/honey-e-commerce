@@ -35,3 +35,10 @@ app:
     require-https: true
   mail:
     from: ${MAIL_FROM:}
+  # Required: SUPABASE_URL (https) and SUPABASE_SERVICE_ROLE_KEY; SUPABASE_STORAGE_BUCKET defaults to product-images.
+  # Missing values stop the application at startup.
+  # prod always stores images in Supabase: any other provider (e.g. APP_STORAGE_PROVIDER=local copied from
+  # .env.example) stops the application at startup.
+  storage:
+    provider: ${APP_STORAGE_PROVIDER:supabase}
+    required-provider: supabase

@@ -12,8 +12,8 @@ import org.springframework.core.env.PropertySource;
 import org.springframework.core.io.ClassPathResource;
 
 /**
- * prod refuses to start without the settings e-mail needs: the frontend URL (https), the SMTP host and the sender.
- * Each test starts the whole application in prod with one setting missing or spoiled.
+ * prod refuses to start without the settings e-mail needs: the frontend URL (https), the SMTP host and the sender; and
+ * without the Supabase Storage URL (https) and service key for product images. Each test starts the whole application in prod with one setting missing or spoiled.
  */
 class ProdSettingsRequiredTest {
 
@@ -48,6 +48,55 @@ class ProdSettingsRequiredTest {
         assertFailsWith("app.mail.from", "", "app.mail");
     }
 
+    /** prod stores product images in Supabase Storage (spec F2 §6.1); its URL and service key have no default. */
+    @Test
+    void supabaseUrlIsRequired() {
+        assertFailsWith("app.storage.supabase.url", "", "app.storage.supabase");
+    }
+
+    @Test
+    void supabaseUrlMustUseHttps() {
+        assertFailsWith("app.storage.supabase.url", "http://project.supabase.example", "app.storage.supabase");
+    }
+
+    @Test
+    void supabaseServiceKeyIsRequired() {
+        assertFailsWith("app.storage.supabase.service-key", "", "app.storage.supabase");
+    }
+
+    /** The service key must not end up in the startup failure report. */
+    @Test
+    void startupFailureDoesNotPrintTheServiceKey() {
+        Map<String, String> settings = ProdStartup.validSettings();
+        settings.put("app.storage.supabase.url", "");
+        settings.put("app.storage.supabase.service-key", "very-secret-service-key");
+
+        assertThatThrownBy(() -> ProdStartup.run(settings))
+                .hasStackTraceContaining("app.storage.supabase")
+                .satisfies(ex -> assertThat(stackTrace(ex)).doesNotContain("very-secret-service-key"));
+    }
+
+    @Test
+    void prodUsesSupabaseStorage() throws IOException {
+        List<PropertySource<?>> sources = new YamlPropertySourceLoader()
+                .load("application-prod.yml", new ClassPathResource("application-prod.yml"));
+
+        assertThat(sources).anySatisfy(source -> {
+            assertThat(source.getProperty("app.storage.provider")).isEqualTo("${APP_STORAGE_PROVIDER:supabase}");
+            assertThat(source.getProperty("app.storage.required-provider")).isEqualTo("supabase");
+        });
+    }
+
+    /** An APP_STORAGE_PROVIDER=local copied from .env.example must not move prod images to the server's disk. */
+    @Test
+    void prodRefusesTheLocalProvider() {
+        Map<String, String> settings = ProdStartup.validSettings();
+        settings.put("APP_STORAGE_PROVIDER", "local");
+
+        assertThatThrownBy(() -> ProdStartup.run(settings))
+                .hasStackTraceContaining("app.storage.provider (APP_STORAGE_PROVIDER) must be supabase");
+    }
+
     /** STARTTLS is mandatory in prod; credentials are optional (empty means no SMTP AUTH). */
     @Test
     void prodMailUsesStarttls() throws IOException {
@@ -69,5 +118,11 @@ class ProdSettingsRequiredTest {
         settings.put(setting, value);
 
         assertThatThrownBy(() -> ProdStartup.run(settings)).hasStackTraceContaining(message);
+    }
+
+    private static String stackTrace(Throwable ex) {
+        java.io.StringWriter out = new java.io.StringWriter();
+        ex.printStackTrace(new java.io.PrintWriter(out));
+        return out.toString();
     }
 }

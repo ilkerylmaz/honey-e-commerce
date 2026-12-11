@@ -36,6 +36,7 @@ const F2_FIELD_CODES = [
   'TAX_RATE_INVALID',
   'CATEGORY_NOT_FOUND',
   'SORT_REQUIRES_QUERY',
+  'IMAGE_ORDER_MISMATCH',
 ];
 
 describe('field error messages', () => {

@@ -44,13 +44,22 @@ public class ProductImage {
 
     protected ProductImage() {}
 
-    /** Created through {@link Product#addImage}. */
+    /** Created through {@link Product#addImage} or {@link #of}. */
     ProductImage(Product product, String storageKey, String altText, int sortOrder, Instant now) {
         this.product = Objects.requireNonNull(product);
         this.storageKey = Objects.requireNonNull(storageKey);
         this.altText = altText;
         this.sortOrder = (short) sortOrder;
         this.createdAt = Objects.requireNonNull(now);
+    }
+
+    /**
+     * A new image of {@code product}, to be persisted on its own. Unlike {@link Product#addImage} it leaves the
+     * product's images collection alone, so {@code product} may be an uninitialized reference and the product's
+     * {@code version} does not change: image edits do not conflict with an admin editing the product's fields.
+     */
+    public static ProductImage of(Product product, String storageKey, String altText, int sortOrder, Instant now) {
+        return new ProductImage(product, storageKey, altText, sortOrder, now);
     }
 
     public void moveTo(int sortOrder) {

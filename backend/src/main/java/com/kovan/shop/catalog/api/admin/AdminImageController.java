@@ -6,6 +6,8 @@ import com.kovan.shop.catalog.api.admin.dto.AdminImageResponse;
 import com.kovan.shop.catalog.api.admin.dto.ImageOrderRequest;
 import com.kovan.shop.catalog.api.admin.dto.ImageUpdateRequest;
 import com.kovan.shop.catalog.api.admin.dto.ImageUpload;
+import com.kovan.shop.catalog.application.image.ImageUploadCommand;
+import com.kovan.shop.catalog.application.image.ProductImageService;
 import com.kovan.shop.common.api.OpenApiConfig;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -14,12 +16,15 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
+import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,6 +47,12 @@ class AdminImageController {
 
     static final String IMAGES = AdminCatalogPaths.ADMIN + "/images";
 
+    private final ProductImageService images;
+
+    AdminImageController(ProductImageService images) {
+        this.images = images;
+    }
+
     @Operation(
             summary = "Upload an image",
             description = "JPEG, PNG or WebP, judged by the file's first bytes; at most 5 MB. Added at the end.")
@@ -55,15 +66,22 @@ class AdminImageController {
     @ApiResponse(responseCode = "415", description = "IMAGE_UNSUPPORTED_TYPE")
     @PostMapping(path = "/products/{productId}/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     ResponseEntity<AdminImageResponse> adminUploadImage(
+            @Parameter(hidden = true) @AuthenticationPrincipal Jwt principal,
             @PathVariable UUID productId,
             @RequestPart("file") MultipartFile file,
             @Parameter(description = "Image description for screen readers")
                     @RequestPart(value = "altText", required = false)
                     @Size(max = ALT_TEXT_MAX)
                     String altText) {
-        // Trimmed like PATCH /images/{id}; the 200 limit above applies to the text as sent.
+        // Trimmed like PATCH /images/{id}. Unlike there, the 200 limit above applies to the text as sent: moving it
+        // after the trim would change the OpenAPI contract (spec F2 review G6, open).
         ImageUpload upload = new ImageUpload(file, altText);
-        throw new UnsupportedOperationException("Not implemented yet (F2 2.4)");
+        // The client's file name and Content-Type are not passed on: the service judges the bytes.
+        ImageUploadCommand command =
+                new ImageUploadCommand(upload.file(), upload.file().getSize(), upload.altText());
+        AdminImageResponse created =
+                AdminImageResponse.of(images.upload(AdminActor.userId(principal), productId, command));
+        return ResponseEntity.created(URI.create(IMAGES + "/" + created.id())).body(created);
     }
 
     @Operation(summary = "Reorder the images of a product", description = "The first one becomes the cover.")
@@ -74,8 +92,12 @@ class AdminImageController {
     @ApiResponse(responseCode = "404", description = "RESOURCE_NOT_FOUND (product)")
     @PutMapping(path = "/products/{productId}/images/order", consumes = MediaType.APPLICATION_JSON_VALUE)
     List<AdminImageResponse> adminReorderImages(
-            @PathVariable UUID productId, @Valid @RequestBody ImageOrderRequest request) {
-        throw new UnsupportedOperationException("Not implemented yet (F2 2.4)");
+            @Parameter(hidden = true) @AuthenticationPrincipal Jwt principal,
+            @PathVariable UUID productId,
+            @Valid @RequestBody ImageOrderRequest request) {
+        return images.reorder(AdminActor.userId(principal), productId, request.imageIds()).stream()
+                .map(AdminImageResponse::of)
+                .toList();
     }
 
     @Operation(summary = "Change the description of an image")
@@ -85,8 +107,11 @@ class AdminImageController {
     @ApiResponse(responseCode = "403", description = "AUTH_ACCESS_DENIED")
     @ApiResponse(responseCode = "404", description = "RESOURCE_NOT_FOUND")
     @PatchMapping(path = "/images/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
-    AdminImageResponse adminUpdateImage(@PathVariable UUID id, @Valid @RequestBody ImageUpdateRequest request) {
-        throw new UnsupportedOperationException("Not implemented yet (F2 2.4)");
+    AdminImageResponse adminUpdateImage(
+            @Parameter(hidden = true) @AuthenticationPrincipal Jwt principal,
+            @PathVariable UUID id,
+            @Valid @RequestBody ImageUpdateRequest request) {
+        return AdminImageResponse.of(images.changeAltText(AdminActor.userId(principal), id, request.altText()));
     }
 
     @Operation(
@@ -98,7 +123,7 @@ class AdminImageController {
     @ApiResponse(responseCode = "404", description = "RESOURCE_NOT_FOUND")
     @DeleteMapping("/images/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void adminDeleteImage(@PathVariable UUID id) {
-        throw new UnsupportedOperationException("Not implemented yet (F2 2.4)");
+    void adminDeleteImage(@Parameter(hidden = true) @AuthenticationPrincipal Jwt principal, @PathVariable UUID id) {
+        images.delete(AdminActor.userId(principal), id);
     }
 }

@@ -43,6 +43,12 @@ final class SecurityPaths {
             pathPattern(HttpMethod.GET, "/api/v1/products/filters"),
             pathPattern(HttpMethod.GET, "/api/v1/products/{slug}"));
 
+    /**
+     * Product images of the local storage adapter (spec F2 §13), read only. Like LOCATIONS it ignores any Authorization
+     * header. With the Supabase adapter nothing is served here and the path answers 404.
+     */
+    static final RequestMatcher MEDIA = pathPattern(HttpMethod.GET, "/media/**");
+
     static final RequestMatcher API_DOCS = new OrRequestMatcher(
             pathPattern(HttpMethod.GET, "/v3/api-docs"),
             pathPattern(HttpMethod.GET, "/v3/api-docs/**"),
