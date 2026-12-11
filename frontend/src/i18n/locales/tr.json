@@ -471,6 +471,7 @@
     "VARIANT_SIZE_REQUIRED": "Ağırlık ya da hacimden en az birini gir.",
     "TAX_RATE_INVALID": "KDV oranı olarak 0, 1, 10 veya 20 seç.",
     "CATEGORY_NOT_FOUND": "Seçtiğin kategori bulunamadı. Listeden yeniden seç.",
+    "SORT_REQUIRES_QUERY": "İlgi sıralaması yalnızca aramada kullanılabilir.",
     "IMAGE_ORDER_MISMATCH": "Görsel listesi değişmiş. Sayfayı yenileyip sıralamayı tekrar yap.",
     "INVALID": "Bu alanı kontrol et."
   },

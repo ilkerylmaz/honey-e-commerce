@@ -241,7 +241,7 @@ Rotalar (PLAN §10.5): `/` · `/kategori/:slug` · `/urun/:slug` · `/arama?q=` 
 - Görsel: magic bytes sahteciliği, boyut sınırı, adet sınırı, sıra, silme, depolama anahtarında kullanıcı dosya adı bulunmaması.
 - Event: `CatalogAdminAction` yayınlanır (stok, aktiflik, ürün güncelleme).
 - Yetki: her admin ucu için anonim `401`, izinsiz kullanıcı `403` (parametrik).
-- **Sorgu sayısı:** Hibernate istatistiği ile liste ve detay uçları (kriter 26).
+- **Sorgu sayısı:** JDBC seviyesinde sorgu sayacı (DataSource proxy'si) ile liste ve detay uçları (kriter 26).
 - Migration: kısıtların (CHECK, unique, FK) DB düzeyinde çalıştığını doğrulayan testler (negatif fiyat, `compare_at_price ≤ price` vb.).
 
 **Frontend (Vitest + Testing Library + MSW):**

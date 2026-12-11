@@ -1,6 +1,8 @@
 package com.kovan.shop.catalog.api.validation;
 
+import com.kovan.shop.catalog.domain.ProductSlugs;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /** Field rules shared by the catalog requests (spec §3, §6.2), matching the V8 schema checks. */
 public final class CatalogConstraints {
@@ -10,11 +12,14 @@ public final class CatalogConstraints {
 
     public static final int SLUG_MAX = 120;
 
+    private static final Pattern SLUG = Pattern.compile(SLUG_PATTERN);
+
     /**
      * Product slugs that would collide with a fixed path: {@code /products/filters} is matched before
-     * {@code /products/{slug}}. Rejected like a slug in use, 409 PRODUCT_SLUG_TAKEN (spec §6.1); enforced by the service.
+     * {@code /products/{slug}}. Rejected like a slug in use, 409 PRODUCT_SLUG_TAKEN (spec §6.1); enforced by the service,
+     * which cannot see the api layer, so the set itself lives in the domain.
      */
-    public static final Set<String> RESERVED_PRODUCT_SLUGS = Set.of("filters");
+    public static final Set<String> RESERVED_PRODUCT_SLUGS = ProductSlugs.RESERVED;
 
     /** Upper-case letters, digits and hyphens, not starting with a hyphen; at most 64 characters. */
     public static final String SKU_PATTERN = "^[A-Z0-9][A-Z0-9-]*$";
@@ -32,4 +37,11 @@ public final class CatalogConstraints {
     public static final int ALT_TEXT_MAX = 200;
 
     private CatalogConstraints() {}
+
+    /** Whether {@code value} could be a slug: {@link #SLUG_PATTERN}, at most {@link #SLUG_MAX} characters. */
+    public static boolean isSlug(String value) {
+        return value != null
+                && value.length() <= SLUG_MAX
+                && SLUG.matcher(value).matches();
+    }
 }
