@@ -1,15 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { useCategoryLinks } from '@/features/catalog/use-category-links';
 import { BrandLogo } from '@/shared/ui/brand-logo';
 
 export function SiteFooter() {
   const { t } = useTranslation();
 
-  const links = [
-    { to: '/ballar', label: t('nav.honeys') },
-    { to: '/ari-urunleri', label: t('nav.beeProducts') },
-    { to: '/hesabim', label: t('nav.account') },
-  ];
+  const links = [...useCategoryLinks(), { to: '/hesabim', label: t('nav.account') }];
   const legal = [
     { to: '/kvkk', label: t('pages.privacyNotice.title') },
     { to: '/mesafeli-satis', label: t('pages.distanceSales.title') },
@@ -17,7 +14,7 @@ export function SiteFooter() {
 
   return (
     <footer className="mt-16 bg-night text-paper">
-      <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-10 md:grid-cols-3 md:items-start md:px-16">
+      <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-10 md:grid-cols-3 md:items-start md:px-8 lg:px-16">
         <div className="flex flex-col gap-4">
           <Link to="/" aria-label={t('app.homeLink')} className="w-fit">
             <BrandLogo markClassName="text-honey" />

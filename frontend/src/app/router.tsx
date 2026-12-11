@@ -31,8 +31,6 @@ export const routes: RouteObject[] = [
         lazy: async () => ({ Component: (await import('./layouts/StoreLayout')).StoreLayout }),
         children: [
           ...catalogRoutes,
-          { path: 'ballar', lazy: placeholder('pages.honeys.title') },
-          { path: 'ari-urunleri', lazy: placeholder('pages.beeProducts.title') },
           { path: 'sepet', lazy: placeholder('pages.cart.title') },
           { path: 'kvkk', lazy: placeholder('pages.privacyNotice.title') },
           { path: 'mesafeli-satis', lazy: placeholder('pages.distanceSales.title') },

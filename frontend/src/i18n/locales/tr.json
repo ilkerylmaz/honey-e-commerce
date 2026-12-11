@@ -17,8 +17,6 @@
     "admin": "Yönetim",
     "adminMenu": "Yönetim menüsü",
     "home": "Ana sayfa",
-    "honeys": "Ballar",
-    "beeProducts": "Arı ürünleri",
     "cart": "Sepet ({{count}})",
     "login": "Giriş yap",
     "logout": "Oturumu kapat",
@@ -27,7 +25,11 @@
     "store": "Mağazaya dön",
     "footer": "Alt menü",
     "legal": "Yasal metinler",
-    "breadcrumb": "Bulunduğun sayfa"
+    "breadcrumb": "Bulunduğun sayfa",
+    "openMenu": "Menüyü aç",
+    "closeMenu": "Menüyü kapat",
+    "menuTitle": "Mağaza",
+    "mobileMenu": "Mağaza menüsü"
   },
   "layout": {
     "announcement": "₺750 ve üzeri siparişlerde ücretsiz kargo",
@@ -54,7 +56,7 @@
   },
   "pages": {
     "home": {
-      "title": "Ana sayfa"
+      "title": "Kovandan sofrana."
     },
     "login": {
       "title": "Giriş yap"
@@ -64,12 +66,6 @@
     },
     "admin": {
       "title": "Yönetim paneli"
-    },
-    "honeys": {
-      "title": "Ballar"
-    },
-    "beeProducts": {
-      "title": "Arı ürünleri"
     },
     "cart": {
       "title": "Sepet"
@@ -122,14 +118,128 @@
     }
   },
   "catalog": {
+    "notFound": "Aradığın ürün ya da kategori yok veya artık satışta değil.",
+    "searchBox": {
+      "label": "Ürün ara",
+      "placeholder": "Bal, polen, propolis ara",
+      "submit": "Ara"
+    },
+    "home": {
+      "hero": {
+        "eyebrow": "Kovan / Anadolu hasadı",
+        "titleLine1": "Kovandan",
+        "titleLine2": "sofrana.",
+        "text": "Anadolu’nun farklı yörelerinden ballar ve arı ürünleri. Her kavanozda ayrı bir tat, ayrı bir yöre.",
+        "cta": "Ürünleri keşfet"
+      },
+      "trust": {
+        "label": "Alışveriş bilgileri",
+        "originTitle": "Yöresi belli",
+        "originText": "Ürünlerde menşe bilgisi",
+        "selectionTitle": "Kovan seçkisi",
+        "selectionText": "Ballar ve arı ürünleri",
+        "shippingTitle": "Ücretsiz kargo",
+        "shippingText": "₺750 ve üzeri siparişlerde"
+      },
+      "categories": {
+        "eyebrow": "01 / Kategoriler",
+        "title": "Kovanı keşfet",
+        "cta": "Kategoriyi incele",
+        "loadFailed": "Kategoriler yüklenemedi."
+      },
+      "featured": {
+        "eyebrow": "02 / Mağaza",
+        "title": "Kovan seçkisi",
+        "all": "Tümü",
+        "tabs": "Seçkiyi kategoriye göre göster",
+        "empty": "Bu kategoride şu an öne çıkan ürün yok. Kategorinin tüm ürünlerine göz atabilirsin.",
+        "seeCategory": "{{name}} kategorisine git",
+        "loadFailed": "Seçki yüklenemedi."
+      },
+      "story": {
+        "eyebrow": "03 / Kovan’ın hikâyesi",
+        "title": "Her kavanozun bir yöresi var.",
+        "text": "Yayla çiçeği balının ferah, kestane balının yoğun tadı var. Kovan, bu farkı sofraya taşır; ürünün yetiştiği yöreyi her kavanozda belirtir."
+      }
+    },
+    "card": {
+      "view": "İncele"
+    },
+    "price": {
+      "from": "En düşük",
+      "old": "Eski fiyat:",
+      "discount": "%{{percent}} indirim"
+    },
+    "listing": {
+      "count": "{{count}} ürün",
+      "sort": "Sırala",
+      "sortOptions": {
+        "featured": "Öne çıkanlar",
+        "newest": "En yeniler",
+        "relevance": "En alakalı"
+      },
+      "filters": "Filtreler",
+      "filtersHint": "Seçtiğin her filtre listeyi hemen günceller.",
+      "openFilters": "Filtrele",
+      "openFiltersCount": "Filtrele ({{count}})",
+      "showResults": "Sonuçları göster",
+      "clearFilters": "Filtreleri temizle",
+      "noFilters": "Bu liste için filtre yok.",
+      "groups": {
+        "type": "Ürün tipi",
+        "weight": "Ağırlık",
+        "packaging": "Ambalaj",
+        "origin": "Yöre",
+        "harvestYear": "Hasat yılı"
+      },
+      "loading": "Ürünler yükleniyor…",
+      "loadMore": "Daha fazla yükle",
+      "loadingMore": "Yükleniyor…",
+      "loadFailed": "Ürünler yüklenemedi.",
+      "loadMoreFailed": "Sonraki ürünler yüklenemedi.",
+      "noMatchTitle": "Bu seçime uyan ürün yok",
+      "noMatchText": "Filtrelerden birkaçını kaldırmayı dene.",
+      "filtersFailed": "Filtreler yüklenemedi."
+    },
     "category": {
-      "title": "Kategori"
+      "title": "Kategori",
+      "eyebrow": "Kovan / Kategori",
+      "others": "Kategoriler",
+      "emptyTitle": "Bu kategoride henüz ürün yok",
+      "emptyText": "Yakında burada olacak. Bu arada diğer kategorilere göz atabilirsin."
     },
     "product": {
-      "title": "Ürün"
+      "title": "Ürün",
+      "loadFailed": "Ürün yüklenemedi.",
+      "gallery": "Ürün görselleri",
+      "showImage": "{{index}}. görseli göster",
+      "imageAlt": "{{name}}, görsel {{index}}",
+      "variant": "Seçenek",
+      "perSize": "/ {{size}}",
+      "quantity": "Adet",
+      "decrease": "Azalt",
+      "increase": "Artır",
+      "addToCart": "Sepete ekle",
+      "cartSoon": "Sepet yakında: şimdilik ürünleri inceleyebilirsin.",
+      "freeShipping": "₺750 ve üzeri siparişlerde ücretsiz kargo.",
+      "details": "Ürün bilgileri",
+      "origin": "Menşe",
+      "harvestYear": "Hasat yılı",
+      "netQuantity": "Net miktar",
+      "type": "Ürün tipi",
+      "storage": "Saklama koşulları",
+      "warnings": "Kullanım uyarıları",
+      "description": "Ürün hakkında",
+      "opensInNewTab": "(yeni sekmede açılır)",
+      "soldOutNote": "Bu seçenek tükendi. Başka bir seçenek seçebilirsin."
     },
     "search": {
-      "title": "Arama sonuçları"
+      "title": "Arama sonuçları",
+      "lead": "Ürün adında ve açıklamasında ara.",
+      "resultCount": "“{{query}}” için {{count}} ürün bulundu.",
+      "tooShort": "Aramak için en az 2 karakter yaz.",
+      "emptyTitle": "“{{query}}” için sonuç bulunamadı",
+      "emptyText": "Yazımı kontrol et ya da daha genel bir kelimeyle ara. Kategorilere de göz atabilirsin."
     }
   },
   "auth": {
