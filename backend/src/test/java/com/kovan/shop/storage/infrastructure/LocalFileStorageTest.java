@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -20,8 +21,16 @@ class LocalFileStorageTest {
             "products/0b6c1c1e-9d43-4b55-9a51-0f4d1c2b7a10/5d3f2c1b-1111-4222-8333-944455556666.jpg";
     private static final byte[] BYTES = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1, 2, 3};
 
+    /** Owned by the test, so a key that escaped the root would land here, not in the system temp folder. */
     @TempDir
-    Path root;
+    Path sandbox;
+
+    private Path root;
+
+    @BeforeEach
+    void createRoot() throws IOException {
+        root = Files.createDirectory(sandbox.resolve("root"));
+    }
 
     private LocalFileStorage storage() {
         return new LocalFileStorage(new LocalStorageProperties(root.toString(), "http://localhost:8080/media/"));
@@ -107,7 +116,7 @@ class LocalFileStorageTest {
                 .isInstanceOf(FileStorageException.class)
                 .hasMessage("Invalid storage key");
         assertThatThrownBy(() -> storage.delete(key)).isInstanceOf(FileStorageException.class);
-        try (Stream<Path> files = Files.walk(root.getParent(), 2)) {
+        try (Stream<Path> files = Files.walk(sandbox, 3)) {
             assertThat(files.filter(path -> path.getFileName().toString().startsWith("outside")))
                     .isEmpty();
         }
