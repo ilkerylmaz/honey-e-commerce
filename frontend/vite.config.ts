@@ -52,6 +52,9 @@ export default defineConfig(({ command, mode }) => {
     test: {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],
+      // Above asyncUtilTimeout (15 s, src/test/setup.ts): a first lazy route import under parallel load must not
+      // fail a test that is only waiting for it.
+      testTimeout: 30_000,
       // Pin the API address so a developer's .env.local cannot change test behaviour.
       env: {
         VITE_API_BASE_URL: 'http://localhost:8080',

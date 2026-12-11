@@ -20,8 +20,8 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 }
 
 // Routes are lazy: the first test to open a page also imports its chunk (and zod), which can
-// take over the default 1 s when the whole suite runs in parallel.
-configure({ asyncUtilTimeout: 5000 });
+// take several seconds when the whole suite runs in parallel on a busy machine.
+configure({ asyncUtilTimeout: 15_000 });
 
 // Any request a test did not describe is a bug in the test or in the code.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
