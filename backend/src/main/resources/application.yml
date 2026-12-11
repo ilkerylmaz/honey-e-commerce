@@ -34,9 +34,21 @@ spring:
       shutdown:
         await-termination: true
         await-termination-period: 30s
+  # The only upload is a product image of at most 5 MB (spec F2 §3); the request adds the alt text and the multipart
+  # framing. Larger requests get 413 IMAGE_TOO_LARGE.
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+      # Parse a multipart body only when the image endpoint asks for its parts, never earlier (e.g. in a filter).
+      resolve-lazily: true
 
 server:
   shutdown: graceful
+  tomcat:
+    # After a too-large upload is refused, Tomcat reads and discards up to this much of the rest of the request so the
+    # client receives the 413 instead of a reset connection. Must stay above max-request-size.
+    max-swallow-size: 8MB
 
 # Only health is reachable over HTTP.
 management:
@@ -78,6 +90,25 @@ app:
     url: ${APP_FRONTEND_URL:http://localhost:5173}
   mail:
     from: "${MAIL_FROM:Kovan <no-reply@kovan.local>}"
+  # Product images (spec F2 §6.1). local: files on disk, served by the backend under /media/**. supabase: Supabase
+  # Storage (prod). Only the selected provider's settings are checked at startup.
+  storage:
+    # local or supabase. prod pins supabase (application-prod.yml, required-provider).
+    provider: ${APP_STORAGE_PROVIDER:local}
+    local:
+      # Relative to the working directory: backend/uploads/ (git-ignored).
+      root: uploads
+      # The absolute address of the backend's /media path; image URLs are this plus /<key>.
+      public-base-url: http://localhost:8080/media
+    supabase:
+      # https://<project-ref>.supabase.co
+      url: ${SUPABASE_URL:}
+      # A public bucket.
+      bucket: ${SUPABASE_STORAGE_BUCKET:product-images}
+      # Secret: the service role key. Never logged.
+      service-key: ${SUPABASE_SERVICE_ROLE_KEY:}
+      connect-timeout: 5s
+      read-timeout: 30s
   identity:
     # Single-use links sent by e-mail (spec §3).
     email-verification-ttl: 24h

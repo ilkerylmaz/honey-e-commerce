@@ -47,6 +47,8 @@ class JwtKeysRequiredTest {
                         "--app.frontend.url=https://shop.example",
                         "--spring.mail.host=smtp.example",
                         "--app.mail.from=Kovan <no-reply@shop.example>",
+                        "--app.storage.supabase.url=https://project.supabase.example",
+                        "--app.storage.supabase.service-key=test-service-key",
                         "--app.jwt.private-key=",
                         "--app.jwt.public-key=",
                         "--app.jwt.allow-ephemeral-keys=true"))

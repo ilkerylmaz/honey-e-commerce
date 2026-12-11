@@ -10,3 +10,7 @@ app:
     allowed-origins: http://localhost:5173
   jwt:
     allow-ephemeral-keys: true
+  # The local adapter still exists in tests (InMemoryFileStorage wins as @Primary); keep its folder in target/.
+  storage:
+    local:
+      root: target/test-uploads
