@@ -125,7 +125,7 @@ Hepsi `@PreAuthorize("hasAuthority('catalog:write')")`. Pasif içerik de görün
 | `POST /products/{id}/images` | `multipart/form-data` (`file`, `altText`). Sınırlar §3'te |
 | `PUT /products/{id}/images/order` | `{ imageIds: [...] }`, ürünün tüm görsellerini içermeli |
 | `PATCH /images/{id}` | `{ altText }` |
-| `DELETE /images/{id}` | Satırı ve dosyayı siler. Dosya silinemezse hata yutulmaz ama satır yine silinir; durum loglanır |
+| `DELETE /images/{id}` | Satırı ve dosyayı siler. Dosya silinemezse satır yine silinir, yanıt 204'tür; anahtar WARN seviyesinde loglanır (yetim dosya elle temizlenir). |
 
 ### 6.1 Davranış ayrıntıları
 
@@ -152,6 +152,8 @@ Hepsi `@PreAuthorize("hasAuthority('catalog:write')")`. Pasif içerik de görün
 | `stock quantity` | 0–1 000 000 tamsayı | `Min`, `Max` |
 | `taxRate` | 0, 1, 10, 20 | `TAX_RATE_INVALID` |
 | `altText` | en çok 200 | `Size` |
+| `imageIds` | ürünün görsellerinin tamamı, her biri bir kez | `NotEmpty`, `IMAGE_ORDER_MISMATCH` |
+| görsel `file` | boş olamaz | `NotEmpty` |
 | `translations` | anahtar kümesi tam olarak `{tr}` | `NotNull`, `LOCALE_UNSUPPORTED` |
 
 ## 7. Hata kodları

@@ -24,6 +24,9 @@ final class ProdStartup {
         settings.put("app.frontend.url", "https://shop.example");
         settings.put("spring.mail.host", "smtp.example");
         settings.put("app.mail.from", "Kovan <no-reply@shop.example>");
+        // Product images go to Supabase Storage in prod; nothing is uploaded at startup.
+        settings.put("app.storage.supabase.url", "https://project.supabase.example");
+        settings.put("app.storage.supabase.service-key", "test-service-key");
         return settings;
     }
 

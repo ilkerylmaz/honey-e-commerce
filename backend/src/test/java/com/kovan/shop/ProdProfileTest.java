@@ -26,6 +26,8 @@ class ProdProfileTest extends IntegrationTest {
         registry.add("app.frontend.url", () -> "https://shop.example");
         registry.add("spring.mail.host", () -> "smtp.example");
         registry.add("app.mail.from", () -> "Kovan <no-reply@shop.example>");
+        registry.add("app.storage.supabase.url", () -> "https://project.supabase.example");
+        registry.add("app.storage.supabase.service-key", () -> "test-service-key");
     }
 
     @Autowired
