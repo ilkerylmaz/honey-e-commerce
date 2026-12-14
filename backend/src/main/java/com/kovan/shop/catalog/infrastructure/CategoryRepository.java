@@ -2,6 +2,7 @@ package com.kovan.shop.catalog.infrastructure;
 
 import com.kovan.shop.catalog.domain.Category;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -18,6 +19,12 @@ public interface CategoryRepository extends JpaRepository<Category, UUID> {
             select count(t) > 0 from CategoryTranslation t
             where t.id.locale = :locale and t.slug = :slug""")
     boolean existsSlug(@Param("locale") String locale, @Param("slug") String slug);
+
+    /** The category whose translation in {@code locale} has {@code slug}, active or not. */
+    @Query("""
+            select t.category.id from CategoryTranslation t
+            where t.id.locale = :locale and t.slug = :slug""")
+    Optional<UUID> findIdBySlug(@Param("locale") String locale, @Param("slug") String slug);
 
     @Query("""
             select count(t) > 0 from CategoryTranslation t
