@@ -15,7 +15,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.transaction.PlatformTransactionManager;
 
-/** The seeder exists only when app.seed.catalog is true, and never under the dev or prod profile. */
+/** The seeder exists only under the local profile with app.seed.catalog true (spec F2 §12): never under dev, prod or test. */
 class LocalCatalogSeederConditionTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
@@ -40,16 +40,16 @@ class LocalCatalogSeederConditionTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"local", "test"})
-    void onWhenThePropertyIsTrue(String profile) {
+    @ValueSource(strings = {"local"})
+    void onUnderLocalWhenThePropertyIsTrue(String profile) {
         runner.withPropertyValues("app.seed.catalog=true")
                 .withInitializer(context -> context.getEnvironment().setActiveProfiles(profile))
                 .run(context -> assertThat(context).hasNotFailed().hasSingleBean(LocalCatalogSeeder.class));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"dev", "prod"})
-    void neverUnderDevOrProd(String profile) {
+    @ValueSource(strings = {"dev", "prod", "test"})
+    void neverOutsideLocal(String profile) {
         runner.withPropertyValues("app.seed.catalog=true")
                 .withInitializer(context -> context.getEnvironment().setActiveProfiles(profile))
                 .run(context -> assertThat(context).hasNotFailed().doesNotHaveBean(LocalCatalogSeeder.class));

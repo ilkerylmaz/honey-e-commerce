@@ -38,7 +38,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Fills a developer database with the sample catalog of {@link SeedCatalog} at startup (spec F2 §12). Off unless
- * {@value #PROPERTY} is true, which only application-local.yml sets; under the dev or prod profile the bean does not
+ * {@value #PROPERTY} is true, which only application-local.yml sets; outside the local profile the bean does not
  * exist at all, whatever the property says.
  *
  * <p>The database may already hold a catalog entered by hand, so the seed only adds and never changes or deletes:
@@ -55,7 +55,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * behind the seed.
  */
 @Component
-@Profile("!dev & !prod")
+@Profile("local")
 @ConditionalOnBooleanProperty(LocalCatalogSeeder.PROPERTY)
 class LocalCatalogSeeder implements ApplicationRunner {
 
