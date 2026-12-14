@@ -1,7 +1,7 @@
 # F2: Katalog
 
 - **Faz:** 2 (`docs/PLAN.md` §6.2, §15)
-- **Durum:** Taslak, onay bekliyor
+- **Durum:** Onaylandı (PR #18); Faz 2 uygulaması #19–#26 ile tamamlandı, 2.8 incelemesinde güncellendi
 - **İlgili kararlar:** ADR-0006 (para), ADR-0007 (çeviri tabloları), ADR-0010 (modül arayüzü)
 - **Dayanak:** PLAN §1.2, §6.2, §6.7, §7. Bu spec onlarla çelişirse spec geçerlidir (bkz. §3, "Plan'dan sapmalar").
 
@@ -97,11 +97,14 @@ Kimlik gerekmez. Yalnızca aktif içerik döner. Tüm metinler `tr` çevirisinde
   1. Kırpılır; 2'den kısa veya 100'den uzunsa `400 VALIDATION_FAILED`.
   2. Aksan ve büyük/küçük harf duyarsızdır. Önce `turkish` tam metin eşleşmesi (ad, kısa açıklama, açıklama; ağırlıklı sıralama).
   3. Tam metin sonucu boşsa ya da az ise ad üzerinde trigram **kelime** benzerliği ile tamamlanır: `similarity` değil `word_similarity` (operatör `<%`), çünkü kısa sorgu uzun adın içindeki tek kelimeyle karşılaştırılmalıdır; `similarity` adın tamamını ölçtüğü için ad uzadıkça (ör. "Anzer Yaylası Çiçek Balı") doğru yazılmış bir kelime bile eşiğin altında kalır. Karşılaştırma `shop.immutable_unaccent(lower(name))` üzerindedir (V8'deki trigram indeksi). Eşik başlangıçta `0.3`'tür (`pg_trgm.word_similarity_threshold`), testle ayarlanır. `kestne` → Kestane balı bulunur.
-  4. `q` varken varsayılan sıra `relevance`; `relevance` `q` olmadan istenirse `400`.
+  4. `q` varken varsayılan sıra `relevance`; `relevance` `q` olmadan istenirse `400` (`sort` alanında `SORT_REQUIRES_QUERY`).
   5. Filtreler aramayla birlikte çalışır. Sonuç yoksa boş sayfa döner (hata değil).
 - **Filtreler:** Bilinmeyen `type` / `packaging` değeri `400 VALIDATION_FAILED`. Eşleşmeyen sayısal değer (ör. `weight=999`) hata değil, boş sonuçtur. `weight` ve `packaging` **varyant** düzeyindedir: ürün, verilen varyant filtrelerinin **hepsini aynı anda** sağlayan en az bir aktif varyantı varsa listelenir ("1 kg" ve "cam" seçiliyse 1 kg camlı varyant aranır).
-- **`size` > 48** → 48'e kısılmaz, `400` döner. `page` negatifse `400`.
+- **`size` > 48** → 48'e kısılmaz, `400` döner. `page` negatifse veya 1000'den büyükse `400`.
 - **`category` bilinmiyorsa veya pasifse** `404 RESOURCE_NOT_FOUND` (boş liste değil).
+- **Çok değerli filtreler** (`type`, `weight`, `packaging`, `origin`, `harvestYear`) en çok 10 değer alır; fazlası `400` (`Size`). `origin` değeri en çok 100, `category` slug'ı en çok 120 karakterdir (admin'in kabul ettiği slug uzunluğu).
+- **Arama hız sınırı:** `q` içeren istekler IP başına dakikada 60 ile sınırlıdır; aşılırsa `429 RATE_LIMITED` ve `Retry-After`. `q` olmadan gezinme sınırlanmaz. IP, auth sınırlarındaki gibi doğrudan bağlantı adresidir (IPv6 için /64).
+- **Yalnızca GET:** Public katalog yolları yalnızca `GET` için açıktır; aynı yola başka bir metot (ör. `HEAD`) kimlik doğrulama ister ve `401` döner.
 - **Sorgu sayısı:** Liste isteği, sayfa boyutundan bağımsız sabit sayıda SQL çalıştırır (N+1 yok, bkz. §9).
 
 ## 6. Admin uç noktalar
@@ -136,6 +139,7 @@ Hepsi `@PreAuthorize("hasAuthority('catalog:write')")`. Pasif içerik de görün
 - **Aynı varyant:** Bir üründe aynı ağırlık, hacim ve ambalaj bileşimine sahip ikinci varyant `409 VARIANT_DUPLICATE` döner (`product_variants_size_uk`; boş değerler eşit sayılır).
 - **Görsel yükleme:** Dosya türü uzantıya veya `Content-Type`'a değil **dosyanın ilk baytlarına** (magic bytes) bakılarak belirlenir. Geçersiz tür `415 IMAGE_UNSUPPORTED_TYPE`, 5 MB üstü `413 IMAGE_TOO_LARGE`, 8'inci görselden sonra `409 IMAGE_LIMIT_REACHED`. SVG kabul edilmez. Depolama anahtarı `products/{productId}/{uuid}.{ext}` biçimindedir. İlk yüklenen görsel `sort_order = 0` olur.
 - **Görsel depolama:** `FileStorage` portu üzerinden (2.4). Yanıttaki `url`, adapter'dan bağımsız tarayıcıda doğrudan kullanılabilir mutlak ya da kökten başlayan bir yoldur.
+- **Admin ürün listesi:** `category` parametresi slug değil kategori **id**'sidir (UUID). `size` 1–100 (varsayılan 20), `page` 0–1000.
 - **Markdown:** `description` düz metin olarak saklanır (en çok 10 000 karakter). Güvenlik sorumluluğu render tarafındadır: frontend markdown'ı **ham HTML devre dışı** olarak işler.
 
 ### 6.2 Validasyon
@@ -155,6 +159,7 @@ Hepsi `@PreAuthorize("hasAuthority('catalog:write')")`. Pasif içerik de görün
 | `imageIds` | ürünün görsellerinin tamamı, her biri bir kez | `NotEmpty`, `IMAGE_ORDER_MISMATCH` |
 | görsel `file` | boş olamaz | `NotEmpty` |
 | `translations` | anahtar kümesi tam olarak `{tr}` | `NotNull`, `LOCALE_UNSUPPORTED` |
+| `categoryId` | var olan kategori | `NotNull`, `CATEGORY_NOT_FOUND` (`400 VALIDATION_FAILED`) |
 
 ## 7. Hata kodları
 
@@ -188,8 +193,8 @@ Rotalar (PLAN §10.5): `/` · `/kategori/:slug` · `/urun/:slug` · `/arama?q=` 
 
 - **Ana sayfa:** Figma'daki tasarım: hero, alışveriş bilgileri şeridi, "Kovanı keşfet" kategori kartları (`/categories`; kartın görseli bilinen slug'lar için marka fotoğrafı, diğerlerinde genel görsel), "Kovan seçkisi" öne çıkan ürünler (`featured=true&size=8`) ve "Tümü" + her kategori için bir sekme (sekme `category` ile süzer), "Her kavanozun bir yöresi var" hikâye bloğu. Ayrı "yeni gelenler" bölümü yok. Metinler i18n anahtarlı.
 - **Liste:** Kategori başlığı, filtre paneli (mobilde çekmece), sıralama seçici, ürün kartları, "Daha fazla yükle". Filtre ve sıralama URL query'sinde; sayfa yenilenince korunur. Filtre seçenekleri `/products/filters`'tan gelir. Boş sonuç ve yüklenme (iskelet) durumları vardır.
-- **Kart:** Kapak görseli, ad, birden çok varyantta "En düşük ₺X" fiyat ("X ₺'den başlayan" değil: Türkçe ek, sayının okunuşuna göre değişir ve şablonla doğru üretilemez), varsa üstü çizili fiyat ve %indirim rozeti, "Tükendi" / "Son birkaç adet" rozeti.
-- **Detay:** Görsel galerisi, ad, breadcrumb, varyant seçici (ağırlık + ambalaj), seçilen varyanta göre fiyat ve stok durumu, açıklama (markdown), menşe, hasat yılı, saklama koşulları, **kullanım uyarıları** (dolu ise belirgin). Stoksuz varyant seçilebilir ama "Sepete ekle" devre dışıdır. "Sepete ekle" düğmesinin davranışı F3'tür; bu fazda düğme görünür ama etkisizdir ya da yerine "Yakında" yer tutucu konur (2.5 planında karara bağlanır).
+- **Kart:** Kapak görseli, ad, birden çok varyantta "En düşük ₺X" fiyat ("X ₺'den başlayan" değil: Türkçe ek, sayının okunuşuna göre değişir ve şablonla doğru üretilemez), varsa üstü çizili fiyat ve %indirim rozeti, "Tükendi" rozeti. Ürün düzeyindeki stok durumu yalnızca `IN_STOCK` / `OUT_OF_STOCK` olduğu için (§5.1) "Son birkaç adet" kartta görünmez; yalnızca detayda seçilen varyant için gösterilir.
+- **Detay:** Görsel galerisi, ad, breadcrumb, varyant seçici (tek seçim grubu; her seçenek ağırlık veya hacim ile ambalajı birlikte gösterir, ör. "450 g · Cam"), seçilen varyanta göre fiyat ve stok durumu, açıklama (markdown), menşe, hasat yılı, saklama koşulları, **kullanım uyarıları** (dolu ise belirgin). Stoksuz varyant seçilebilir ama "Sepete ekle" devre dışıdır. "Sepete ekle" düğmesinin davranışı F3'tür; bu fazda düğme görünür ama devre dışıdır, altında "Sepet yakında" notu vardır (§13).
 - **Arama:** Üst çubuktaki arama kutusu `/arama?q=` sayfasına gider. Sonuç sayısı ve "bulunamadı" durumu gösterilir.
 - **Admin ürün listesi:** Arama, kategori ve durum filtresi, satırda ad, tip, aktiflik anahtarı, stok özeti.
 - **Admin ürün formu:** Sekmeler: Genel (ad, slug, kategori, tip, KDV, öne çıkan, kısa/uzun açıklama), Ürün bilgisi (menşe, hasat yılı, saklama, uyarılar; tipe göre ipucu), Varyantlar (satır içi fiyat, stok, aktiflik), Görseller (yükle, sürükle-bırak sıralama, alt metin, sil). Kaydederken `version` çakışması kullanıcıya "sayfayı yenile" olarak gösterilir.
@@ -259,6 +264,6 @@ Rotalar (PLAN §10.5): `/` · `/kategori/:slug` · `/urun/:slug` · `/arama?q=` 
 
 - ~~"Sepete ekle" düğmesi F3 gelene kadar nasıl görünür~~ **Karar (2.3 planı):** Düğme görünür ama devre dışıdır, altında "Sepet yakında" notu vardır.
 - ~~Görsel URL'sinin Local adapter'da nasıl servis edildiği~~ **Karar (2.3 planı):** Local adapter dosyaları backend'in `/media/**` yolundan servis eder ve mutlak URL döner (`http://localhost:8080/media/products/…`; taban `app.storage.local.public-base-url`). Prod'da Supabase Storage public URL'si döner.
-- Bilinmeyen `categoryId` ile ürün yazma isteği `400 VALIDATION_FAILED`, `categoryId` alanında `CATEGORY_NOT_FOUND` kodu döner.
+- ~~Bilinmeyen `categoryId` ile ürün yazma isteği~~ **Karar:** `400 VALIDATION_FAILED`, `categoryId` alanında `CATEGORY_NOT_FOUND` (§6.2 tablosunda).
 - Trigram eşiği (`0.3`) gerçek veriyle test edilerek kesinleşir.
 - KDV öneri oranları (bal, polen, propolis için `1`) gerçek satıştan önce muhasebeciyle doğrulanır.

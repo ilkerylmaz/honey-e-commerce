@@ -1,5 +1,6 @@
 package com.kovan.shop.catalog.api.dto;
 
+import com.kovan.shop.catalog.api.validation.CatalogConstraints;
 import com.kovan.shop.catalog.domain.Packaging;
 import com.kovan.shop.catalog.domain.ProductSort;
 import com.kovan.shop.catalog.domain.ProductType;
@@ -16,7 +17,7 @@ import java.util.List;
  * cannot build an arbitrarily large query.
  */
 public record ProductSearchParams(
-        @Parameter(description = "Category slug; unknown or inactive: 404") @Size(max = MAX_TEXT)
+        @Parameter(description = "Category slug; unknown or inactive: 404") @Size(max = CatalogConstraints.SLUG_MAX)
         String category,
 
         @Parameter(description = "Product types (OR)") @Size(max = MAX_VALUES)
