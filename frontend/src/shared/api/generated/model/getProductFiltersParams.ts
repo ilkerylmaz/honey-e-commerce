@@ -10,7 +10,7 @@ export type GetProductFiltersParams = {
   /**
    * Category slug; unknown or inactive: 404
    * @minLength 0
-   * @maxLength 100
+   * @maxLength 120
    */
   category?: string;
   /**

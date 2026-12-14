@@ -276,16 +276,26 @@ class CatalogAccessTest extends IntegrationTest {
     @Test
     void textFiltersAndPagesAreBounded() {
         String longText = "a".repeat(101);
+        // Category slugs may be as long as the admin accepts them (SLUG_MAX, 120); one more is rejected.
+        String tooLongSlug = "a".repeat(121);
         assertProblem(
                 mvc.get().uri("/api/v1/products").param("origin", longText).exchange(), 400, "VALIDATION_FAILED");
         assertFieldErrors(
-                mvc.get().uri("/api/v1/products").param("category", longText).exchange(), tuple("category", "Size"));
+                mvc.get().uri("/api/v1/products").param("category", tooLongSlug).exchange(), tuple("category", "Size"));
         assertFieldErrors(
                 mvc.get()
                         .uri("/api/v1/products/filters")
-                        .param("category", longText)
+                        .param("category", tooLongSlug)
                         .exchange(),
                 tuple("category", "Size"));
+        assertPassesValidation(mvc.get()
+                .uri("/api/v1/products")
+                .param("category", "a".repeat(120))
+                .exchange());
+        assertPassesValidation(mvc.get()
+                .uri("/api/v1/products/filters")
+                .param("category", "a".repeat(120))
+                .exchange());
         assertFieldErrors(mvc.get().uri("/api/v1/products?page=1001").exchange(), tuple("page", "Max"));
         assertPassesValidation(mvc.get().uri("/api/v1/products?page=1000").exchange());
         assertFieldErrors(

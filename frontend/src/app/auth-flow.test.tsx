@@ -46,6 +46,22 @@ describe('auth guards and session start-up', () => {
     expect(router.state.location.pathname).toBe('/hesabim');
   });
 
+  // Spec F2 §9: the catalog admin pages are guarded too; a guest is sent to login, not shown them.
+  it.each(['/admin/urunler', '/admin/urunler/yeni', '/admin/kategoriler'])(
+    'sends a guest from the catalog admin page %s to login',
+    async (path) => {
+      server.use(...guestHandlers());
+      const router = renderAt(path);
+
+      expect(await heading(tr.auth.login.title)).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/giris');
+      expect(new URLSearchParams(router.state.location.search).get('next')).toBe(path);
+      expect(
+        screen.queryByRole('heading', { name: tr.adminCatalog.products.title }),
+      ).not.toBeInTheDocument();
+    },
+  );
+
   it('waits for the start-up refresh before deciding, then opens the protected page', async () => {
     let release: () => void = () => {};
     const refreshed = new Promise<void>((resolve) => {
