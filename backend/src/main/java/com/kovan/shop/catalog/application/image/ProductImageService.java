@@ -113,7 +113,7 @@ public class ProductImageService {
         });
         checkLimit(productId, images.countOfProduct(productId));
 
-        String key = "products/" + productId + "/" + UUID.randomUUID() + "." + type.extension();
+        String key = ImageKeys.newKey(productId, type);
         store(key, command, type);
 
         AtomicBoolean cleanupRegistered = new AtomicBoolean();
