@@ -384,7 +384,12 @@ export const adminGetProduct = async (
 };
 
 export const getAdminGetProductQueryKey = (id: string) => {
-  return [`/api/v1/admin/products/${id}`] as const;
+  const queryKey = [`/api/v1/admin/products/${id}`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof adminGetProduct>>,
+    ErrorType<AdminProductResponse>
+  >;
 };
 
 export const getAdminGetProductQueryOptions = <
@@ -410,7 +415,7 @@ export const getAdminGetProductQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof adminGetProduct>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminGetProduct>>, TError>;
   };
 };
 
@@ -439,7 +444,9 @@ export function useAdminGetProduct<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminGetProduct>>, TError>;
+};
 /**
  * Texts, all variants with stock, images and version.
  * @summary Get a product
@@ -462,7 +469,9 @@ export function useAdminGetProduct<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminGetProduct>>, TError>;
+};
 /**
  * Texts, all variants with stock, images and version.
  * @summary Get a product
@@ -477,7 +486,9 @@ export function useAdminGetProduct<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminGetProduct>>, TError>;
+};
 /**
  * Texts, all variants with stock, images and version.
  * @summary Get a product
@@ -492,11 +503,13 @@ export function useAdminGetProduct<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminGetProduct>>, TError>;
+} {
   const queryOptions = getAdminGetProductQueryOptions(id, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminGetProduct>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -796,7 +809,12 @@ export const adminListProducts = async (
 };
 
 export const getAdminListProductsQueryKey = (params?: AdminListProductsParams) => {
-  return [`/api/v1/admin/products`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/v1/admin/products`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof adminListProducts>>,
+    ErrorType<PageResponseAdminProductSummaryResponse>
+  >;
 };
 
 export const getAdminListProductsQueryOptions = <
@@ -820,7 +838,7 @@ export const getAdminListProductsQueryOptions = <
     Awaited<ReturnType<typeof adminListProducts>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminListProducts>>, TError> };
 };
 
 export type AdminListProductsQueryResult = NonNullable<
@@ -850,7 +868,9 @@ export function useAdminListProducts<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminListProducts>>, TError>;
+};
 /**
  * Inactive ones included, newest first.
  * @summary List the products
@@ -873,7 +893,9 @@ export function useAdminListProducts<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminListProducts>>, TError>;
+};
 /**
  * Inactive ones included, newest first.
  * @summary List the products
@@ -888,7 +910,9 @@ export function useAdminListProducts<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminListProducts>>, TError>;
+};
 /**
  * Inactive ones included, newest first.
  * @summary List the products
@@ -903,11 +927,13 @@ export function useAdminListProducts<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminListProducts>>, TError>;
+} {
   const queryOptions = getAdminListProductsQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminListProducts>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -1211,7 +1237,12 @@ export const adminListCategories = async (
 };
 
 export const getAdminListCategoriesQueryKey = () => {
-  return [`/api/v1/admin/categories`] as const;
+  const queryKey = [`/api/v1/admin/categories`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof adminListCategories>>,
+    ErrorType<AdminCategoryResponse[]>
+  >;
 };
 
 export const getAdminListCategoriesQueryOptions = <
@@ -1232,7 +1263,7 @@ export const getAdminListCategoriesQueryOptions = <
     Awaited<ReturnType<typeof adminListCategories>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminListCategories>>, TError> };
 };
 
 export type AdminListCategoriesQueryResult = NonNullable<
@@ -1263,7 +1294,9 @@ export function useAdminListCategories<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminListCategories>>, TError>;
+};
 /**
  * Inactive ones included, by sortOrder.
  * @summary List all categories
@@ -1287,7 +1320,9 @@ export function useAdminListCategories<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminListCategories>>, TError>;
+};
 /**
  * Inactive ones included, by sortOrder.
  * @summary List all categories
@@ -1303,7 +1338,9 @@ export function useAdminListCategories<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminListCategories>>, TError>;
+};
 /**
  * Inactive ones included, by sortOrder.
  * @summary List all categories
@@ -1319,11 +1356,13 @@ export function useAdminListCategories<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminListCategories>>, TError>;
+} {
   const queryOptions = getAdminListCategoriesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminListCategories>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

@@ -86,7 +86,12 @@ export const searchProducts = async (
 };
 
 export const getSearchProductsQueryKey = (params?: SearchProductsParams) => {
-  return [`/api/v1/products`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/v1/products`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof searchProducts>>,
+    ErrorType<PageResponseProductSummaryResponse>
+  >;
 };
 
 export const getSearchProductsQueryOptions = <
@@ -110,7 +115,7 @@ export const getSearchProductsQueryOptions = <
     Awaited<ReturnType<typeof searchProducts>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchProducts>>, TError> };
 };
 
 export type SearchProductsQueryResult = NonNullable<Awaited<ReturnType<typeof searchProducts>>>;
@@ -138,7 +143,9 @@ export function useSearchProducts<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchProducts>>, TError>;
+};
 /**
  * Sellable products. Several values of one filter are OR'ed, different filters AND'ed; weight and packaging must hold for the same variant. Default sort: relevance with q, featured without.
  * @summary List or search the products
@@ -161,7 +168,9 @@ export function useSearchProducts<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchProducts>>, TError>;
+};
 /**
  * Sellable products. Several values of one filter are OR'ed, different filters AND'ed; weight and packaging must hold for the same variant. Default sort: relevance with q, featured without.
  * @summary List or search the products
@@ -176,7 +185,9 @@ export function useSearchProducts<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchProducts>>, TError>;
+};
 /**
  * Sellable products. Several values of one filter are OR'ed, different filters AND'ed; weight and packaging must hold for the same variant. Default sort: relevance with q, featured without.
  * @summary List or search the products
@@ -191,11 +202,13 @@ export function useSearchProducts<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchProducts>>, TError>;
+} {
   const queryOptions = getSearchProductsQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchProducts>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -220,7 +233,12 @@ export const getProduct = async (
 };
 
 export const getGetProductQueryKey = (slug: string) => {
-  return [`/api/v1/products/${slug}`] as const;
+  const queryKey = [`/api/v1/products/${slug}`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getProduct>>,
+    ErrorType<ProductDetailResponse>
+  >;
 };
 
 export const getGetProductQueryOptions = <
@@ -246,7 +264,7 @@ export const getGetProductQueryOptions = <
     enabled: slug !== null && slug !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getProduct>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProduct>>, TError>;
   };
 };
 
@@ -275,7 +293,9 @@ export function useGetProduct<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProduct>>, TError>;
+};
 /**
  * Images in order and the active variants.
  * @summary Get a product
@@ -298,7 +318,9 @@ export function useGetProduct<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProduct>>, TError>;
+};
 /**
  * Images in order and the active variants.
  * @summary Get a product
@@ -313,7 +335,9 @@ export function useGetProduct<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProduct>>, TError>;
+};
 /**
  * Images in order and the active variants.
  * @summary Get a product
@@ -328,11 +352,13 @@ export function useGetProduct<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProduct>>, TError>;
+} {
   const queryOptions = getGetProductQueryOptions(slug, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProduct>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -378,7 +404,12 @@ export const getProductFilters = async (
 };
 
 export const getGetProductFiltersQueryKey = (params?: GetProductFiltersParams) => {
-  return [`/api/v1/products/filters`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/v1/products/filters`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getProductFilters>>,
+    ErrorType<ProductFiltersResponse>
+  >;
 };
 
 export const getGetProductFiltersQueryOptions = <
@@ -402,7 +433,7 @@ export const getGetProductFiltersQueryOptions = <
     Awaited<ReturnType<typeof getProductFilters>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProductFilters>>, TError> };
 };
 
 export type GetProductFiltersQueryResult = NonNullable<
@@ -432,7 +463,9 @@ export function useGetProductFilters<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProductFilters>>, TError>;
+};
 /**
  * Values that sellable products of the category and types actually have.
  * @summary Filter values of a selection
@@ -455,7 +488,9 @@ export function useGetProductFilters<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProductFilters>>, TError>;
+};
 /**
  * Values that sellable products of the category and types actually have.
  * @summary Filter values of a selection
@@ -470,7 +505,9 @@ export function useGetProductFilters<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProductFilters>>, TError>;
+};
 /**
  * Values that sellable products of the category and types actually have.
  * @summary Filter values of a selection
@@ -485,11 +522,13 @@ export function useGetProductFilters<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProductFilters>>, TError>;
+} {
   const queryOptions = getGetProductFiltersQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProductFilters>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -513,7 +552,12 @@ export const listCategories = async (
 };
 
 export const getListCategoriesQueryKey = () => {
-  return [`/api/v1/categories`] as const;
+  const queryKey = [`/api/v1/categories`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listCategories>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getListCategoriesQueryOptions = <
@@ -534,7 +578,7 @@ export const getListCategoriesQueryOptions = <
     Awaited<ReturnType<typeof listCategories>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCategories>>, TError> };
 };
 
 export type ListCategoriesQueryResult = NonNullable<Awaited<ReturnType<typeof listCategories>>>;
@@ -561,7 +605,9 @@ export function useListCategories<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCategories>>, TError>;
+};
 /**
  * Active categories by sortOrder.
  * @summary List the categories
@@ -583,7 +629,9 @@ export function useListCategories<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCategories>>, TError>;
+};
 /**
  * Active categories by sortOrder.
  * @summary List the categories
@@ -597,7 +645,9 @@ export function useListCategories<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCategories>>, TError>;
+};
 /**
  * Active categories by sortOrder.
  * @summary List the categories
@@ -611,11 +661,13 @@ export function useListCategories<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCategories>>, TError>;
+} {
   const queryOptions = getListCategoriesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCategories>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
