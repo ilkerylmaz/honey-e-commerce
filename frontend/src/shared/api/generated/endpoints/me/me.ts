@@ -272,7 +272,12 @@ export const profile = async (
 };
 
 export const getProfileQueryKey = () => {
-  return [`/api/v1/me`] as const;
+  const queryKey = [`/api/v1/me`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof profile>>,
+    ErrorType<ProfileResponse>
+  >;
 };
 
 export const getProfileQueryOptions = <
@@ -293,7 +298,7 @@ export const getProfileQueryOptions = <
     Awaited<ReturnType<typeof profile>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof profile>>, TError> };
 };
 
 export type ProfileQueryResult = NonNullable<Awaited<ReturnType<typeof profile>>>;
@@ -320,7 +325,9 @@ export function useProfile<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof profile>>, TError>;
+};
 /**
  * With roles and permissions.
  * @summary Get the profile
@@ -342,7 +349,9 @@ export function useProfile<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof profile>>, TError>;
+};
 /**
  * With roles and permissions.
  * @summary Get the profile
@@ -356,7 +365,9 @@ export function useProfile<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof profile>>, TError>;
+};
 /**
  * With roles and permissions.
  * @summary Get the profile
@@ -370,11 +381,13 @@ export function useProfile<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof profile>>, TError>;
+} {
   const queryOptions = getProfileQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof profile>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

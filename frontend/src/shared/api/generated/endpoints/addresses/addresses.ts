@@ -266,7 +266,12 @@ export const listAddresses = async (
 };
 
 export const getListAddressesQueryKey = () => {
-  return [`/api/v1/me/addresses`] as const;
+  const queryKey = [`/api/v1/me/addresses`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listAddresses>>,
+    ErrorType<AddressResponse[]>
+  >;
 };
 
 export const getListAddressesQueryOptions = <
@@ -287,7 +292,7 @@ export const getListAddressesQueryOptions = <
     Awaited<ReturnType<typeof listAddresses>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAddresses>>, TError> };
 };
 
 export type ListAddressesQueryResult = NonNullable<Awaited<ReturnType<typeof listAddresses>>>;
@@ -314,7 +319,9 @@ export function useListAddresses<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAddresses>>, TError>;
+};
 /**
  * Default first, then newest first.
  * @summary List the addresses
@@ -336,7 +343,9 @@ export function useListAddresses<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAddresses>>, TError>;
+};
 /**
  * Default first, then newest first.
  * @summary List the addresses
@@ -350,7 +359,9 @@ export function useListAddresses<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAddresses>>, TError>;
+};
 /**
  * Default first, then newest first.
  * @summary List the addresses
@@ -364,11 +375,13 @@ export function useListAddresses<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAddresses>>, TError>;
+} {
   const queryOptions = getListAddressesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAddresses>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

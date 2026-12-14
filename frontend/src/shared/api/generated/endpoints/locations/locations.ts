@@ -56,7 +56,12 @@ export const cities = async (
 };
 
 export const getCitiesQueryKey = () => {
-  return [`/api/v1/locations/cities`] as const;
+  const queryKey = [`/api/v1/locations/cities`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof cities>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getCitiesQueryOptions = <
@@ -77,7 +82,7 @@ export const getCitiesQueryOptions = <
     Awaited<ReturnType<typeof cities>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cities>>, TError> };
 };
 
 export type CitiesQueryResult = NonNullable<Awaited<ReturnType<typeof cities>>>;
@@ -98,7 +103,9 @@ export function useCities<TData = Awaited<ReturnType<typeof cities>>, TError = E
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cities>>, TError>;
+};
 /** @summary List the provinces */
 export function useCities<TData = Awaited<ReturnType<typeof cities>>, TError = ErrorType<unknown>>(
   options?: {
@@ -114,7 +121,9 @@ export function useCities<TData = Awaited<ReturnType<typeof cities>>, TError = E
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cities>>, TError>;
+};
 /** @summary List the provinces */
 export function useCities<TData = Awaited<ReturnType<typeof cities>>, TError = ErrorType<unknown>>(
   options?: {
@@ -122,7 +131,9 @@ export function useCities<TData = Awaited<ReturnType<typeof cities>>, TError = E
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cities>>, TError>;
+};
 /** @summary List the provinces */
 export function useCities<TData = Awaited<ReturnType<typeof cities>>, TError = ErrorType<unknown>>(
   options?: {
@@ -130,11 +141,13 @@ export function useCities<TData = Awaited<ReturnType<typeof cities>>, TError = E
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cities>>, TError>;
+} {
   const queryOptions = getCitiesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cities>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -158,7 +171,12 @@ export const districts = async (
 };
 
 export const getDistrictsQueryKey = (id: number) => {
-  return [`/api/v1/locations/cities/${id}/districts`] as const;
+  const queryKey = [`/api/v1/locations/cities/${id}/districts`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof districts>>,
+    ErrorType<PlaceResponse[]>
+  >;
 };
 
 export const getDistrictsQueryOptions = <
@@ -184,7 +202,7 @@ export const getDistrictsQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof districts>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof districts>>, TError>;
   };
 };
 
@@ -210,7 +228,9 @@ export function useDistricts<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof districts>>, TError>;
+};
 /** @summary List the districts of a province */
 export function useDistricts<
   TData = Awaited<ReturnType<typeof districts>>,
@@ -230,7 +250,9 @@ export function useDistricts<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof districts>>, TError>;
+};
 /** @summary List the districts of a province */
 export function useDistricts<
   TData = Awaited<ReturnType<typeof districts>>,
@@ -242,7 +264,9 @@ export function useDistricts<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof districts>>, TError>;
+};
 /** @summary List the districts of a province */
 export function useDistricts<
   TData = Awaited<ReturnType<typeof districts>>,
@@ -254,11 +278,13 @@ export function useDistricts<
     request?: SecondParameter<typeof httpClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof districts>>, TError>;
+} {
   const queryOptions = getDistrictsQueryOptions(id, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof districts>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
