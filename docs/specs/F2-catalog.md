@@ -84,7 +84,7 @@ Kimlik gerekmez. Yalnızca aktif içerik döner. Tüm metinler `tr` çevirisinde
 | `GET /api/v1/products/filters` | Seçili `category`/`type` bağlamında mevcut filtre değerleri: `types`, `weights`, `packagings`, `origins`, `harvestYears`. Yalnızca satılabilir ürünlerde gerçekten bulunan değerler döner |
 | `GET /api/v1/products/{slug}` | Detay: ürün alanları, kategori (breadcrumb), görseller (sıralı), aktif varyantlar |
 
-**Liste öğesi (`ProductSummary`):** `id`, `slug`, `name`, `shortDescription`, `productType`, `category {slug, name}`, `coverImage {url, altText}`, `priceFrom` (en ucuz **aktif** varyant), `compareAtPriceFrom` (aynı varyantın, varsa), `hasMultipleVariants`, `stockStatus`, `isFeatured`. Para alanları string.
+**Liste öğesi (`ProductSummary`):** `id`, `slug`, `name`, `shortDescription`, `productType`, `category {slug, name}`, `coverImage {url, altText}`, `priceFrom` (en ucuz **aktif** varyant), `compareAtPriceFrom` (aynı varyantın, varsa), `hasMultipleVariants`, `singleVariantId` (F3 ile eklendi), `stockStatus`, `isFeatured`. Para alanları string.
 
 **Detay (`ProductDetail`):** özet alanlarına ek olarak `description` (markdown), `originRegion`, `harvestYear`, `storageInfo`, `usageWarnings`, `images[]`, `variants[]`. **Varyant (`VariantView`):** `id`, `sku`, `weightGrams`, `volumeMl`, `packaging`, `price`, `compareAtPrice`, `stockStatus`. `stockQuantity`, `taxRate`, `lowStockThreshold` public yanıtta **yoktur**.
 

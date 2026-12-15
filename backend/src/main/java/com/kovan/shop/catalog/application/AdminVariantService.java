@@ -4,10 +4,10 @@ import static com.kovan.shop.catalog.application.AdminWrites.state;
 
 import com.kovan.shop.catalog.CatalogAdminAction.Action;
 import com.kovan.shop.catalog.CatalogAdminAction.EntityType;
+import com.kovan.shop.catalog.Packaging;
 import com.kovan.shop.catalog.application.AdminCommands.VariantChange;
 import com.kovan.shop.catalog.application.AdminCommands.VariantCommand;
 import com.kovan.shop.catalog.application.AdminViews.AdminVariantView;
-import com.kovan.shop.catalog.domain.Packaging;
 import com.kovan.shop.catalog.domain.Product;
 import com.kovan.shop.catalog.domain.ProductVariant;
 import com.kovan.shop.catalog.infrastructure.ProductRepository;

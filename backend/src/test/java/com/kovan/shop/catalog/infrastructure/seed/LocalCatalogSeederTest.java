@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.kovan.shop.InMemoryFileStorage;
 import com.kovan.shop.IntegrationTest;
+import com.kovan.shop.catalog.Packaging;
 import com.kovan.shop.catalog.application.image.ImageType;
-import com.kovan.shop.catalog.domain.Packaging;
 import com.kovan.shop.catalog.infrastructure.CategoryRepository;
 import com.kovan.shop.catalog.infrastructure.ProductImageRepository;
 import com.kovan.shop.catalog.infrastructure.ProductRepository;

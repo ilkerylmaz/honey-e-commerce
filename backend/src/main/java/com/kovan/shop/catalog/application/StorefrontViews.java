@@ -1,8 +1,8 @@
 package com.kovan.shop.catalog.application;
 
-import com.kovan.shop.catalog.domain.Packaging;
-import com.kovan.shop.catalog.domain.ProductType;
-import com.kovan.shop.catalog.domain.StockStatus;
+import com.kovan.shop.catalog.Packaging;
+import com.kovan.shop.catalog.ProductType;
+import com.kovan.shop.catalog.StockStatus;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
@@ -19,6 +19,7 @@ public final class StorefrontViews {
 
     /**
      * @param cover null without images
+     * @param singleVariantId the active variant if there is exactly one, otherwise null
      * @param stockStatus IN_STOCK or OUT_OF_STOCK
      */
     public record ProductSummaryView(
@@ -33,6 +34,7 @@ public final class StorefrontViews {
             BigDecimal priceFrom,
             BigDecimal compareAtPriceFrom,
             boolean hasMultipleVariants,
+            UUID singleVariantId,
             StockStatus stockStatus,
             boolean featured) {}
 

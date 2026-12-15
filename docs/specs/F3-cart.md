@@ -147,9 +147,10 @@ Bildirim kodları (`QUANTITY_REDUCED`, `OUT_OF_STOCK`, `UNAVAILABLE`, `LINE_LIMI
 
 - Kod `com.kovan.shop.cart.{api,application,domain,infrastructure}` altındadır.
 - **`CatalogApi`** (catalog kök paketi, ADR-0010) bu fazda eklenir. Cart, catalog'un repository veya entity'lerine erişmez; yalnızca bu arayüzü kullanır:
-  - `List<VariantSnapshot> variants(Collection<UUID> variantIds)`: `variantId`, `productId`, `productSlug`, `productName`, `coverImage`, `weightGrams`, `volumeMl`, `packaging`, `originRegion`, `price`, `stockQuantity`, `sellable`. Bilinmeyen id'ler listede yoktur. Tek sorguda (N+1 yok).
+  - `List<VariantSnapshot> variants(Collection<UUID> variantIds)`: `variantId`, `productId`, `productSlug`, `productName`, `coverImage`, `weightGrams`, `volumeMl`, `packaging`, `originRegion`, `price`, `stockQuantity`, `stockStatus`, `sellable`. Bilinmeyen id'ler listede yoktur, pasif varyantlar `sellable = false` ile döner. Tek sorguda (N+1 yok).
   - `List<ProductCard> productCards(Collection<UUID> productIds)`: favori listesi için, vitrindeki ürün kartının verisi (yalnızca satılabilir ürünler). Tek sorguda.
   - `boolean isSellableProduct(UUID productId)`.
+  - `Packaging`, `ProductType` ve `StockStatus` enum'ları bu yüzden catalog'un kök paketindedir.
 - **Katalog public API değişikliği:** `ProductSummary`'ye `singleVariantId` (uuid, nullable) eklenir: ürünün satılabilir tek varyantı varsa onun id'si, yoksa `null`. Liste sorgusuna ek sorgu getirmez (F2 sorgu sayısı testi korunur). Eklemeli bir değişiklik olduğu için mevcut istemcileri bozmaz; `api:generate` gerekir.
   - `stockQuantity` yalnızca modül içinde kullanılır, cart'ın public yanıtına girmez. Faz 4 ordering de aynı arayüzü kullanır.
 - Cart, identity'nin kök paketindeki **`UserDeleted`** event'ini dinler ve kullanıcının sepetini ve favorilerini siler (identity'nin transaction'ı commit olduktan sonra; dinleyici kalıbı 3.1 planında projedeki mevcut event kullanımına göre seçilir). DB'deki `ON DELETE CASCADE` yalnızca fiziksel silme için yedektir; identity kullanıcıyı anonimleştirir, satırı silmez.
@@ -223,7 +224,7 @@ Davranış:
 
 ## 12. Açık noktalar (uygulama planında kapatılır)
 
-- `ProductCard`'ın F2'deki `ProductSummaryResponse` ile aynı alanları taşıması; DTO paylaşımı mı, ayrı DTO mu, 3.1 planında karara bağlanır.
+- Kapatıldı (3.1): favori listesi ayrı bir DTO döner (`FavoriteProductResponse`), çünkü cart, catalog'un REST DTO'sunu kullanamaz (ADR-0010). Alanları `ProductSummaryResponse` ile aynıdır; bir test aynı ürünün iki uçtaki JSON'unun eşit olduğunu doğrular.
 
 ## 13. 3.0 görüşmesinde teyit edilenler
 

@@ -1,7 +1,7 @@
 package com.kovan.shop.catalog.api.dto;
 
-import com.kovan.shop.catalog.domain.Packaging;
-import com.kovan.shop.catalog.domain.StockStatus;
+import com.kovan.shop.catalog.Packaging;
+import com.kovan.shop.catalog.StockStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.util.UUID;

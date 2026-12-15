@@ -3,14 +3,14 @@ package com.kovan.shop.catalog.api.validation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
+import com.kovan.shop.catalog.Packaging;
+import com.kovan.shop.catalog.ProductType;
 import com.kovan.shop.catalog.api.admin.dto.CategoryCreateRequest;
 import com.kovan.shop.catalog.api.admin.dto.CategoryTranslationRequest;
 import com.kovan.shop.catalog.api.admin.dto.ProductCreateRequest;
 import com.kovan.shop.catalog.api.admin.dto.ProductTranslationRequest;
 import com.kovan.shop.catalog.api.admin.dto.VariantCreateRequest;
 import com.kovan.shop.catalog.api.admin.dto.VariantUpdateRequest;
-import com.kovan.shop.catalog.domain.Packaging;
-import com.kovan.shop.catalog.domain.ProductType;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;

@@ -1,7 +1,7 @@
 package com.kovan.shop.catalog.api.admin.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.kovan.shop.catalog.domain.ProductType;
+import com.kovan.shop.catalog.ProductType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.List;

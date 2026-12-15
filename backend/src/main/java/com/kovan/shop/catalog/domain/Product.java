@@ -1,5 +1,7 @@
 package com.kovan.shop.catalog.domain;
 
+import com.kovan.shop.catalog.Packaging;
+import com.kovan.shop.catalog.ProductType;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

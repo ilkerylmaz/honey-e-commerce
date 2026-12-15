@@ -8,11 +8,11 @@ import static com.kovan.shop.catalog.api.validation.CatalogConstraints.SKU_PATTE
 import static com.kovan.shop.catalog.api.validation.CatalogConstraints.STOCK_MAX;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.kovan.shop.catalog.Packaging;
 import com.kovan.shop.catalog.api.validation.CompareAtPriceGreater;
 import com.kovan.shop.catalog.api.validation.PricedVariant;
 import com.kovan.shop.catalog.api.validation.SizedVariant;
 import com.kovan.shop.catalog.api.validation.VariantSizeRequired;
-import com.kovan.shop.catalog.domain.Packaging;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;

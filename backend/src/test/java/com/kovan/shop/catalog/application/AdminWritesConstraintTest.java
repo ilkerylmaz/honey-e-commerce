@@ -4,10 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
 
 import com.kovan.shop.IntegrationTest;
+import com.kovan.shop.catalog.Packaging;
+import com.kovan.shop.catalog.ProductType;
 import com.kovan.shop.catalog.domain.Category;
-import com.kovan.shop.catalog.domain.Packaging;
 import com.kovan.shop.catalog.domain.Product;
-import com.kovan.shop.catalog.domain.ProductType;
 import com.kovan.shop.catalog.infrastructure.CategoryRepository;
 import com.kovan.shop.catalog.infrastructure.ProductRepository;
 import com.kovan.shop.common.domain.DomainException;

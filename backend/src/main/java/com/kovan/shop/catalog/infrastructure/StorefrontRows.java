@@ -1,7 +1,7 @@
 package com.kovan.shop.catalog.infrastructure;
 
-import com.kovan.shop.catalog.domain.Packaging;
-import com.kovan.shop.catalog.domain.ProductType;
+import com.kovan.shop.catalog.Packaging;
+import com.kovan.shop.catalog.ProductType;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
@@ -20,6 +20,7 @@ public final class StorefrontRows {
      * @param priceFrom price of the cheapest active variant
      * @param compareAtPriceFrom compare-at price of that same variant
      * @param activeVariantCount at least 1
+     * @param singleVariantId the active variant if there is exactly one, otherwise null
      * @param anyActiveVariantInStock whether some active variant has stock
      * @param cover null if the product has no image
      */
@@ -35,6 +36,7 @@ public final class StorefrontRows {
             BigDecimal priceFrom,
             BigDecimal compareAtPriceFrom,
             long activeVariantCount,
+            UUID singleVariantId,
             boolean anyActiveVariantInStock,
             ImageRow cover) {}
 
@@ -58,6 +60,26 @@ public final class StorefrontRows {
             BigDecimal compareAtPrice,
             int stockQuantity,
             int lowStockThreshold) {}
+
+    /**
+     * Any variant with its product, active or not.
+     *
+     * @param sellable the variant, its product and its category are active
+     */
+    public record VariantSnapshotRow(
+            UUID variantId,
+            UUID productId,
+            String productSlug,
+            String productName,
+            ImageRow cover,
+            Integer weightGrams,
+            Integer volumeMl,
+            Packaging packaging,
+            String originRegion,
+            BigDecimal price,
+            int stockQuantity,
+            int lowStockThreshold,
+            boolean sellable) {}
 
     /** An active category with the number of its sellable products. */
     public record CategoryRow(UUID id, String slug, String name, String description, long productCount) {}

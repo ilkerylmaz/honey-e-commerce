@@ -5,10 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.kovan.shop.IntegrationTest;
 import com.kovan.shop.catalog.domain.Category;
-import com.kovan.shop.catalog.domain.Packaging;
 import com.kovan.shop.catalog.domain.Product;
 import com.kovan.shop.catalog.domain.ProductImage;
-import com.kovan.shop.catalog.domain.ProductType;
 import com.kovan.shop.catalog.domain.ProductVariant;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;

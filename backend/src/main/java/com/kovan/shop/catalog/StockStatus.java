@@ -1,4 +1,4 @@
-package com.kovan.shop.catalog.domain;
+package com.kovan.shop.catalog;
 
 /**
  * Stock as the storefront sees it (spec §3, §5.1); the exact quantity never leaves the admin API. A variant has all

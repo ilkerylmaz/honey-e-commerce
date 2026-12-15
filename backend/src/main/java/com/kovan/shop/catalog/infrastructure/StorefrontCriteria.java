@@ -1,8 +1,8 @@
 package com.kovan.shop.catalog.infrastructure;
 
-import com.kovan.shop.catalog.domain.Packaging;
+import com.kovan.shop.catalog.Packaging;
+import com.kovan.shop.catalog.ProductType;
 import com.kovan.shop.catalog.domain.ProductSort;
-import com.kovan.shop.catalog.domain.ProductType;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
