@@ -50,6 +50,33 @@ class CartMergeTest {
         assertThat(merge.notices()).isEmpty();
     }
 
+    /** Both stay for the calculator, which reports each of them once. */
+    @Test
+    void sharedLinesAreAddedUpWhateverTheirState() {
+        VariantSnapshot soldOut = variant("10.00", 0);
+
+        CartMerge merge = CartMerge.of(
+                List.of(line(retired, 2), line(soldOut, 8)),
+                List.of(line(soldOut, 5), line(retired, 3)),
+                byId(retired, soldOut),
+                new CartLimits(10, 30));
+
+        assertThat(merge.lines()).containsExactly(line(retired, 5), line(soldOut, 13));
+        assertThat(merge.notices()).isEmpty();
+    }
+
+    /** The guest's variant without stock takes a place like any other. */
+    @Test
+    void guestLineOutOfStockIsTaken() {
+        VariantSnapshot soldOut = variant("10.00", 0);
+
+        CartMerge merge = CartMerge.of(
+                List.of(line(a, 1)), List.of(line(soldOut, 1), line(b, 1)), byId(a, b, soldOut), new CartLimits(10, 2));
+
+        assertThat(merge.lines()).containsExactly(line(a, 1), line(soldOut, 1));
+        assertThat(merge.notices()).containsExactly(new CartNotice(LINE_LIMIT, b.variantId(), "Bal", null));
+    }
+
     /** The limit was lowered: what is stored stays, nothing new comes in. */
     @Test
     void cartOverTheLimitKeepsItsLines() {

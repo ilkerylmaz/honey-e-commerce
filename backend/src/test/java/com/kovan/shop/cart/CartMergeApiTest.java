@@ -59,6 +59,66 @@ class CartMergeApiTest extends CartApiTest {
         assertThat(notices(cart)).containsExactly("LINE_LIMIT " + second, "LINE_LIMIT " + third);
     }
 
+    /** PLAN §8.1: min(guest + stored, stock, 10). */
+    @Test
+    void sumIsCutToTheStock() {
+        UUID honey = variant("10.00", 5);
+        ok(add(honey, 3));
+
+        JsonNode cart = ok(merge(UUID.randomUUID(), item(honey, 9)));
+
+        assertThat(lines(cart)).containsExactly(line(honey, 5));
+        assertThat(notices(cart)).containsExactly("QUANTITY_REDUCED " + honey + " 5");
+        assertThat(amount(cart, "subtotal")).isEqualTo("50.00");
+        assertThat(notices(ok(getCart()))).isEmpty();
+    }
+
+    @Test
+    void variantOutOfStockInBothCartsStaysWithoutCounting() {
+        UUID soldOut = variant("10.00", 50);
+        UUID honey = variant("20.00", 50);
+        ok(add(soldOut, 8));
+        setStock(soldOut, 0);
+
+        JsonNode cart = ok(merge(UUID.randomUUID(), item(soldOut, 5), item(honey, 1)));
+
+        assertThat(lines(cart)).containsExactly(line(soldOut, 10), line(honey, 1));
+        assertThat(notices(cart)).containsExactly("QUANTITY_REDUCED " + soldOut + " 10", "OUT_OF_STOCK " + soldOut);
+        assertThat(cart.path("summary").path("itemCount").asInt()).isEqualTo(1);
+        assertThat(amount(cart, "subtotal")).isEqualTo("20.00");
+    }
+
+    @Test
+    void variantNotOnSaleInBothCartsIsReportedOnce() {
+        UUID retired = variant("10.00", 50);
+        UUID honey = variant("10.00", 50);
+        ok(add(retired, 2));
+        ok(add(honey, 1));
+        setVariantActive(retired, false);
+
+        JsonNode cart = ok(merge(UUID.randomUUID(), item(retired, 3)));
+
+        assertThat(lines(cart)).containsExactly(line(honey, 1));
+        assertThat(notices(cart)).containsExactly("UNAVAILABLE " + retired);
+        assertThat(notices(ok(getCart()))).isEmpty();
+    }
+
+    @Test
+    void fullCartTakesMoreOfItsOwnVariantsOnly() {
+        List<UUID> stored = new ArrayList<>();
+        for (int i = 0; i < 30; i++) {
+            stored.add(variant("10.00", 10));
+            ok(add(stored.getLast(), 1));
+        }
+        UUID oneMore = variant("10.00", 10);
+
+        JsonNode cart = ok(merge(UUID.randomUUID(), item(oneMore, 1), item(stored.getLast(), 2)));
+
+        assertThat(cart.path("lines")).hasSize(30);
+        assertThat(lines(cart).getLast()).isEqualTo(line(stored.getLast(), 3));
+        assertThat(notices(cart)).containsExactly("LINE_LIMIT " + oneMore);
+    }
+
     /** The first cart of an account: one request stores many lines and keeps their order. Sold out ones come along. */
     @Test
     void mergeCreatesTheCartInTheGuestsOrder() {

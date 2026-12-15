@@ -6,7 +6,7 @@ import {
 } from '@/shared/api/generated/endpoints/cart/cart';
 import type { CartResponse } from '@/shared/api/generated/model';
 import { useAuthStore } from '@/shared/auth/auth-store';
-import { guestCartQueryKey, itemsOf, sameItems, storeGuestCart } from './cart-cache';
+import { currentOwner, guestCartQueryKey, itemsOf, sameItems, storeGuestCart } from './cart-cache';
 import { useCartUiStore } from './cart-ui-store';
 import { useGuestCartStore } from './guest-cart-store';
 
@@ -29,8 +29,11 @@ export function useCart() {
   const account = useQuery({
     queryKey: getGetCartQueryKey(),
     queryFn: async ({ signal }) => {
+      const owner = currentOwner();
       const cart = await getCart({ signal });
-      useCartUiStore.getState().addNotices(cart.notices);
+      if (owner === currentOwner()) {
+        useCartUiStore.getState().addNotices(cart.notices);
+      }
       return cart;
     },
     enabled: signedIn && !merging,
