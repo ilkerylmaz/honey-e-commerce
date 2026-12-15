@@ -153,7 +153,7 @@ Bildirim kodları (`QUANTITY_REDUCED`, `OUT_OF_STOCK`, `UNAVAILABLE`, `LINE_LIMI
   - `Packaging`, `ProductType` ve `StockStatus` enum'ları bu yüzden catalog'un kök paketindedir.
 - **Katalog public API değişikliği:** `ProductSummary`'ye `singleVariantId` (uuid, nullable) eklenir: ürünün satılabilir tek varyantı varsa onun id'si, yoksa `null`. Liste sorgusuna ek sorgu getirmez (F2 sorgu sayısı testi korunur). Eklemeli bir değişiklik olduğu için mevcut istemcileri bozmaz; `api:generate` gerekir.
   - `stockQuantity` yalnızca modül içinde kullanılır, cart'ın public yanıtına girmez. Faz 4 ordering de aynı arayüzü kullanır.
-- Cart, identity'nin kök paketindeki **`UserDeleted`** event'ini dinler ve kullanıcının sepetini ve favorilerini siler (identity'nin transaction'ı commit olduktan sonra; dinleyici kalıbı 3.1 planında projedeki mevcut event kullanımına göre seçilir). DB'deki `ON DELETE CASCADE` yalnızca fiziksel silme için yedektir; identity kullanıcıyı anonimleştirir, satırı silmez.
+- Cart, identity'nin kök paketindeki **`UserDeleted`** event'ini dinler ve kullanıcının sepetini ve favorilerini siler. Dinleyici hesap silmeyle **aynı transaction'da** çalışır (PLAN §5.3): ikisi birlikte olur ya da hiçbiri olmaz. Projede event kayıt defteri olmadığı için commit sonrası bir dinleyici, uygulama kapanırsa silmeyi kaybederdi. DB'deki `ON DELETE CASCADE` yalnızca fiziksel silme için yedektir; identity kullanıcıyı anonimleştirir, satırı silmez.
 - **`ShippingApi`** (cart kök paketi): `ShippingQuote quote(BigDecimal subtotal)` → `fee`, `freeThreshold`, `remaining`. Sepet özeti ve Faz 4 checkout aynı hesabı kullanır. Ayarlar her istekte okunur (iki satırlık sorgu); önbellek gerekirse Faz 6.2.
 - Bu fazda cart event yayınlamaz.
 

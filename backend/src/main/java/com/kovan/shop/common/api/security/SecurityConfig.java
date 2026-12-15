@@ -59,6 +59,7 @@ public class SecurityConfig {
                     authorize.requestMatchers(SecurityPaths.PUBLIC_AUTH).permitAll();
                     authorize.requestMatchers(SecurityPaths.LOCATIONS).permitAll();
                     authorize.requestMatchers(SecurityPaths.PUBLIC_CATALOG).permitAll();
+                    authorize.requestMatchers(SecurityPaths.CART_PREVIEW).permitAll();
                     authorize.requestMatchers(SecurityPaths.MEDIA).permitAll();
                     if (apiDocsEnabled) {
                         authorize.requestMatchers(SecurityPaths.API_DOCS).permitAll();
@@ -123,6 +124,7 @@ public class SecurityConfig {
         return request -> SecurityPaths.PUBLIC_AUTH.matches(request)
                         || SecurityPaths.LOCATIONS.matches(request)
                         || SecurityPaths.PUBLIC_CATALOG.matches(request)
+                        || SecurityPaths.CART_PREVIEW.matches(request)
                         || SecurityPaths.MEDIA.matches(request)
                 ? null
                 : standard.resolve(request);

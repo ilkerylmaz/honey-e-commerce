@@ -44,6 +44,12 @@ final class SecurityPaths {
             pathPattern(HttpMethod.GET, "/api/v1/products/{slug}"));
 
     /**
+     * Calculates a guest's cart without storing anything (spec F3 §5). The only public cart endpoint; like LOCATIONS it
+     * ignores any Authorization header.
+     */
+    static final RequestMatcher CART_PREVIEW = pathPattern(HttpMethod.POST, "/api/v1/cart/preview");
+
+    /**
      * Product images of the local storage adapter (spec F2 §13), read only. Like LOCATIONS it ignores any Authorization
      * header. With the Supabase adapter nothing is served here and the path answers 404.
      */

@@ -18,7 +18,7 @@ import org.springframework.context.annotation.Bean;
  * that called {@link #count} are counted (MockMvc runs the request on the test thread). No dependency needed: plain
  * {@link Proxy}. Import {@link Config} only in the test that measures, since it changes the application context.
  */
-final class StatementCounter {
+public final class StatementCounter {
 
     private static final AtomicInteger COUNT = new AtomicInteger();
     private static volatile Thread counted;
@@ -26,7 +26,7 @@ final class StatementCounter {
     private StatementCounter() {}
 
     /** Runs {@code action} and returns how many statements it executed. */
-    static int count(Runnable action) {
+    public static int count(Runnable action) {
         COUNT.set(0);
         counted = Thread.currentThread();
         try {
@@ -38,7 +38,7 @@ final class StatementCounter {
     }
 
     @TestConfiguration(proxyBeanMethods = false)
-    static class Config {
+    public static class Config {
 
         @Bean
         static BeanPostProcessor statementCountingDataSource() {

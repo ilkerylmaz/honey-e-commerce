@@ -14,31 +14,31 @@ import org.springframework.jdbc.core.simple.JdbcClient;
  * many products quickly. The database is shared by the whole test run, so every slug and SKU is unique; tests narrow
  * their lists with their own category.
  */
-final class CatalogFixtures {
+public final class CatalogFixtures {
 
     private final JdbcClient jdbc;
 
-    CatalogFixtures(JdbcClient jdbc) {
+    public CatalogFixtures(JdbcClient jdbc) {
         this.jdbc = jdbc;
     }
 
-    record CategoryRow(UUID id, String slug) {}
+    public record CategoryRow(UUID id, String slug) {}
 
-    record ProductRow(UUID id, String slug, List<UUID> variantIds) {}
+    public record ProductRow(UUID id, String slug, List<UUID> variantIds) {}
 
-    static String uniqueSlug(String prefix) {
+    public static String uniqueSlug(String prefix) {
         return prefix + "-" + UUID.randomUUID();
     }
 
-    static String uniqueSku() {
+    public static String uniqueSku() {
         return "T-" + UUID.randomUUID().toString().toUpperCase();
     }
 
-    CategoryRow category() {
+    public CategoryRow category() {
         return category(true, 0, "Kategori");
     }
 
-    CategoryRow category(boolean active, int sortOrder, String name) {
+    public CategoryRow category(boolean active, int sortOrder, String name) {
         UUID id = jdbc.sql("""
                         INSERT INTO shop.categories (sort_order, is_active, created_at, updated_at)
                         VALUES (:sortOrder, :active, now(), now()) RETURNING id
@@ -55,18 +55,18 @@ final class CatalogFixtures {
         return new CategoryRow(id, slug);
     }
 
-    void setCategoryActive(UUID categoryId, boolean active) {
+    public void setCategoryActive(UUID categoryId, boolean active) {
         jdbc.sql("UPDATE shop.categories SET is_active = :active WHERE id = :id")
                 .param("active", active)
                 .param("id", categoryId)
                 .update();
     }
 
-    ProductBuilder product(UUID categoryId) {
+    public ProductBuilder product(UUID categoryId) {
         return new ProductBuilder(categoryId);
     }
 
-    record Variant(
+    public record Variant(
             Integer weightGrams,
             Integer volumeMl,
             String packaging,
@@ -77,7 +77,7 @@ final class CatalogFixtures {
             boolean active,
             int sortOrder) {}
 
-    final class ProductBuilder {
+    public final class ProductBuilder {
 
         private final UUID categoryId;
         private String name = "Ürün";
@@ -96,63 +96,63 @@ final class CatalogFixtures {
             this.categoryId = categoryId;
         }
 
-        ProductBuilder name(String value) {
+        public ProductBuilder name(String value) {
             this.name = value;
             return this;
         }
 
-        ProductBuilder texts(String shortDescriptionValue, String descriptionValue) {
+        public ProductBuilder texts(String shortDescriptionValue, String descriptionValue) {
             this.shortDescription = shortDescriptionValue;
             this.description = descriptionValue;
             return this;
         }
 
-        ProductBuilder type(String value) {
+        public ProductBuilder type(String value) {
             this.type = value;
             return this;
         }
 
-        ProductBuilder origin(String value) {
+        public ProductBuilder origin(String value) {
             this.origin = value;
             return this;
         }
 
-        ProductBuilder harvestYear(Integer value) {
+        public ProductBuilder harvestYear(Integer value) {
             this.harvestYear = value;
             return this;
         }
 
-        ProductBuilder featured(boolean value) {
+        public ProductBuilder featured(boolean value) {
             this.featured = value;
             return this;
         }
 
-        ProductBuilder active(boolean value) {
+        public ProductBuilder active(boolean value) {
             this.active = value;
             return this;
         }
 
-        ProductBuilder createdAt(Instant value) {
+        public ProductBuilder createdAt(Instant value) {
             this.createdAt = value;
             return this;
         }
 
-        ProductBuilder images(int count) {
+        public ProductBuilder images(int count) {
             this.images = count;
             return this;
         }
 
         /** An active variant by weight with plenty of stock. */
-        ProductBuilder variant(int weightGrams, String packaging, String price) {
+        public ProductBuilder variant(int weightGrams, String packaging, String price) {
             return variant(new Variant(weightGrams, null, packaging, price, null, 100, 5, true, variants.size()));
         }
 
-        ProductBuilder variant(Variant variant) {
+        public ProductBuilder variant(Variant variant) {
             variants.add(variant);
             return this;
         }
 
-        ProductRow create() {
+        public ProductRow create() {
             UUID id = jdbc.sql("""
                             INSERT INTO shop.products (category_id, product_type, origin_region, harvest_year, tax_rate,
                                                        is_active, is_featured, created_at, updated_at)

@@ -34,5 +34,10 @@ public final class ErrorCodes {
     public static final String IMAGE_TOO_LARGE = "IMAGE_TOO_LARGE";
     public static final String CONCURRENT_MODIFICATION = "CONCURRENT_MODIFICATION";
 
+    public static final String CART_ITEM_UNAVAILABLE = "CART_ITEM_UNAVAILABLE";
+    public static final String CART_ITEM_OUT_OF_STOCK = "CART_ITEM_OUT_OF_STOCK";
+    public static final String CART_LINE_LIMIT_REACHED = "CART_LINE_LIMIT_REACHED";
+    public static final String FAVORITE_LIMIT_REACHED = "FAVORITE_LIMIT_REACHED";
+
     private ErrorCodes() {}
 }
