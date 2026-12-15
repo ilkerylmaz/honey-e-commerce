@@ -1,8 +1,8 @@
 package com.kovan.shop.catalog.api.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.kovan.shop.catalog.domain.ProductType;
-import com.kovan.shop.catalog.domain.StockStatus;
+import com.kovan.shop.catalog.ProductType;
+import com.kovan.shop.catalog.StockStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.util.List;

@@ -22,6 +22,8 @@ export interface ProductSummaryResponse {
   /** compareAtPrice of that same variant, if it has one */
   compareAtPriceFrom?: string;
   hasMultipleVariants: boolean;
+  /** The active variant if there is exactly one (spec F3 §3, add to cart from the card) */
+  singleVariantId?: string;
   /** IN_STOCK or OUT_OF_STOCK */
   stockStatus: StockStatus;
   isFeatured: boolean;

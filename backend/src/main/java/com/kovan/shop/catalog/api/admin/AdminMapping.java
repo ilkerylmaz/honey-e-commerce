@@ -1,5 +1,6 @@
 package com.kovan.shop.catalog.api.admin;
 
+import com.kovan.shop.catalog.ProductType;
 import com.kovan.shop.catalog.api.admin.dto.AdminCategoryResponse;
 import com.kovan.shop.catalog.api.admin.dto.AdminImageResponse;
 import com.kovan.shop.catalog.api.admin.dto.AdminProductResponse;
@@ -23,7 +24,6 @@ import com.kovan.shop.catalog.application.AdminViews.AdminCategoryView;
 import com.kovan.shop.catalog.application.AdminViews.AdminProductSummaryView;
 import com.kovan.shop.catalog.application.AdminViews.AdminProductView;
 import com.kovan.shop.catalog.application.AdminViews.AdminVariantView;
-import com.kovan.shop.catalog.domain.ProductType;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;

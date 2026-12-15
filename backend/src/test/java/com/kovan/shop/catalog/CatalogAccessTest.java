@@ -452,6 +452,7 @@ class CatalogAccessTest extends IntegrationTest {
                         "priceFrom",
                         "compareAtPriceFrom",
                         "hasMultipleVariants",
+                        "singleVariantId",
                         "stockStatus",
                         "isFeatured");
         // Admin images have their own type, so admin-only fields can never leak into the storefront.

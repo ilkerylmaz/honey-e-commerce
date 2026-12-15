@@ -1,7 +1,7 @@
 package com.kovan.shop.catalog.infrastructure;
 
+import com.kovan.shop.catalog.ProductType;
 import com.kovan.shop.catalog.domain.AdminProductStatus;
-import com.kovan.shop.catalog.domain.ProductType;
 import com.kovan.shop.catalog.infrastructure.StorefrontRows.ImageRow;
 import com.kovan.shop.catalog.infrastructure.StorefrontRows.PageRows;
 import java.time.Instant;

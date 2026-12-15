@@ -174,6 +174,7 @@ class CatalogController {
                 summary.priceFrom(),
                 summary.compareAtPriceFrom(),
                 summary.hasMultipleVariants(),
+                summary.singleVariantId(),
                 summary.stockStatus(),
                 summary.featured());
     }

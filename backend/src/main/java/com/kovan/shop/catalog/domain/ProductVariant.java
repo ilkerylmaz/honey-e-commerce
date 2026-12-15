@@ -1,5 +1,6 @@
 package com.kovan.shop.catalog.domain;
 
+import com.kovan.shop.catalog.Packaging;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

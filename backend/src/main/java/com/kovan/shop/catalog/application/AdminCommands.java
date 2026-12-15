@@ -1,8 +1,8 @@
 package com.kovan.shop.catalog.application;
 
+import com.kovan.shop.catalog.Packaging;
+import com.kovan.shop.catalog.ProductType;
 import com.kovan.shop.catalog.domain.AdminProductStatus;
-import com.kovan.shop.catalog.domain.Packaging;
-import com.kovan.shop.catalog.domain.ProductType;
 import java.math.BigDecimal;
 import java.util.Map;
 import java.util.Objects;

@@ -1,13 +1,13 @@
 package com.kovan.shop.catalog.application;
 
+import com.kovan.shop.catalog.ProductType;
+import com.kovan.shop.catalog.StockStatus;
 import com.kovan.shop.catalog.application.StorefrontViews.CategoryView;
 import com.kovan.shop.catalog.application.StorefrontViews.ProductDetailView;
 import com.kovan.shop.catalog.application.StorefrontViews.ProductFiltersView;
 import com.kovan.shop.catalog.application.StorefrontViews.ProductSummaryView;
 import com.kovan.shop.catalog.application.StorefrontViews.VariantView;
 import com.kovan.shop.catalog.domain.ProductSort;
-import com.kovan.shop.catalog.domain.ProductType;
-import com.kovan.shop.catalog.domain.StockStatus;
 import com.kovan.shop.catalog.infrastructure.StorefrontCriteria;
 import com.kovan.shop.catalog.infrastructure.StorefrontQueries;
 import com.kovan.shop.catalog.infrastructure.StorefrontRows.FilterValuesRow;
@@ -129,7 +129,7 @@ public class CatalogReadService {
         return queries.findActiveCategoryId(slug.strip()).orElseThrow(CatalogReadService::notFound);
     }
 
-    private ProductSummaryView summary(ProductRow row) {
+    ProductSummaryView summary(ProductRow row) {
         ImageRow cover = row.cover();
         return new ProductSummaryView(
                 row.id(),
@@ -145,6 +145,7 @@ public class CatalogReadService {
                 row.priceFrom(),
                 row.compareAtPriceFrom(),
                 row.activeVariantCount() > 1,
+                row.singleVariantId(),
                 StockStatus.ofProduct(row.anyActiveVariantInStock()),
                 row.featured());
     }

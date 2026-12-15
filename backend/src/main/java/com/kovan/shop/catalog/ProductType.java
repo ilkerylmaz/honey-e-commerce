@@ -1,4 +1,4 @@
-package com.kovan.shop.catalog.domain;
+package com.kovan.shop.catalog;
 
 /** Kind of bee product (spec §4, products_product_type_ck). Stored by name. */
 public enum ProductType {

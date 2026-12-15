@@ -1,9 +1,9 @@
 package com.kovan.shop.catalog.api.admin.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.kovan.shop.catalog.ProductType;
 import com.kovan.shop.catalog.api.validation.SupportedLocales;
 import com.kovan.shop.catalog.api.validation.TaxRate;
-import com.kovan.shop.catalog.domain.ProductType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;

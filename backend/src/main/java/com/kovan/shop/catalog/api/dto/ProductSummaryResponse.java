@@ -1,8 +1,8 @@
 package com.kovan.shop.catalog.api.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.kovan.shop.catalog.domain.ProductType;
-import com.kovan.shop.catalog.domain.StockStatus;
+import com.kovan.shop.catalog.ProductType;
+import com.kovan.shop.catalog.StockStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -24,6 +24,9 @@ public record ProductSummaryResponse(
         BigDecimal compareAtPriceFrom,
 
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean hasMultipleVariants,
+
+        @Schema(description = "The active variant if there is exactly one (spec F3 §3, add to cart from the card)")
+        UUID singleVariantId,
 
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "IN_STOCK or OUT_OF_STOCK")
         StockStatus stockStatus,

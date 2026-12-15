@@ -1,7 +1,7 @@
 package com.kovan.shop.catalog.infrastructure.seed;
 
-import com.kovan.shop.catalog.domain.Packaging;
-import com.kovan.shop.catalog.domain.ProductType;
+import com.kovan.shop.catalog.Packaging;
+import com.kovan.shop.catalog.ProductType;
 import java.math.BigDecimal;
 import java.util.List;
 

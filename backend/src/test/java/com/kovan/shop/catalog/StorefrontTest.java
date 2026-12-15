@@ -332,8 +332,11 @@ class StorefrontTest extends CatalogApiTest {
         assertThat(slugs(getOk(PRODUCTS + "?sort=newest&category=" + category.slug())))
                 .containsExactly(single.slug(), soldOut.slug());
         assertThat(content.get(0).path("hasMultipleVariants").asBoolean()).isFalse();
+        assertThat(content.get(0).path("singleVariantId").asString())
+                .isEqualTo(single.variantIds().getFirst().toString());
         assertThat(content.get(0).path("stockStatus").asString()).isEqualTo("IN_STOCK");
         assertThat(content.get(1).path("hasMultipleVariants").asBoolean()).isTrue();
+        assertThat(content.get(1).path("singleVariantId").isNull()).isTrue();
         assertThat(content.get(1).path("stockStatus").asString()).isEqualTo("OUT_OF_STOCK");
 
         JsonNode singleDetail = getOk(PRODUCTS + "/" + single.slug());
@@ -417,6 +420,7 @@ class StorefrontTest extends CatalogApiTest {
                         "priceFrom",
                         "compareAtPriceFrom",
                         "hasMultipleVariants",
+                        "singleVariantId",
                         "stockStatus",
                         "isFeatured");
         assertThat(detail.path("variants").get(0).propertyNames())

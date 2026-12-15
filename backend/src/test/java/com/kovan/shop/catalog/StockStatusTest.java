@@ -1,4 +1,4 @@
-package com.kovan.shop.catalog.domain;
+package com.kovan.shop.catalog;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

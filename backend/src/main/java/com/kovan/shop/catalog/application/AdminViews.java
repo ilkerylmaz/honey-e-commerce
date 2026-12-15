@@ -1,14 +1,14 @@
 package com.kovan.shop.catalog.application;
 
+import com.kovan.shop.catalog.Packaging;
+import com.kovan.shop.catalog.ProductType;
+import com.kovan.shop.catalog.StockStatus;
 import com.kovan.shop.catalog.application.AdminCommands.CategoryTexts;
 import com.kovan.shop.catalog.application.AdminCommands.ProductTexts;
 import com.kovan.shop.catalog.domain.Category;
 import com.kovan.shop.catalog.domain.CategoryTranslation;
-import com.kovan.shop.catalog.domain.Packaging;
 import com.kovan.shop.catalog.domain.ProductTranslation;
-import com.kovan.shop.catalog.domain.ProductType;
 import com.kovan.shop.catalog.domain.ProductVariant;
-import com.kovan.shop.catalog.domain.StockStatus;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;

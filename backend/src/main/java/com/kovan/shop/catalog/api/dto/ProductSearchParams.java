@@ -1,9 +1,9 @@
 package com.kovan.shop.catalog.api.dto;
 
+import com.kovan.shop.catalog.Packaging;
+import com.kovan.shop.catalog.ProductType;
 import com.kovan.shop.catalog.api.validation.CatalogConstraints;
-import com.kovan.shop.catalog.domain.Packaging;
 import com.kovan.shop.catalog.domain.ProductSort;
-import com.kovan.shop.catalog.domain.ProductType;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
