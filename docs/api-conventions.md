@@ -17,9 +17,10 @@
 ```
 
 ## Idempotency
-`POST /checkout` ve `POST /orders/{id}/payments` için `Idempotency-Key` başlığı zorunlu.
-- Aynı anahtar + aynı gövde: önceki yanıt aynen döner.
-- Aynı anahtar + farklı gövde: `422`.
+`POST /checkout` ve `POST /orders/{number}/payments` için `Idempotency-Key` başlığı (uuid) zorunlu (F4 spec §5).
+- Checkout, aynı anahtar + aynı gövde: yeni sipariş oluşmaz, aynı siparişin güncel hâli döner. Farklı gövde: `422`.
+- Ödeme, aynı anahtar: `409`; ikinci bir deneme açılmaz. 3DS sayfası saklanmadığı için önceki yanıt dönmez, istemci yeni anahtarla yeniden başlar.
+- Hatayla biten checkout saklanmaz; aynı anahtarla yeniden denenebilir.
 
 ## Hatalar
 RFC 9457 `ProblemDetail` (`application/problem+json`) ve makine tarafından okunabilir `code`. Backend kullanıcıya gösterilecek Türkçe cümle döndürmez; frontend mesajı `code` üzerinden kendi i18n dosyasından üretir.
