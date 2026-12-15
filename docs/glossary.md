@@ -31,6 +31,9 @@ Kodda **İngilizce** sütundaki ad kullanılır (bkz. [ADR-0009](adr/0009-dil-ko
 | Sipariş | `Order` | |
 | Sipariş numarası | `orderNumber` | `KV-2026-000123` |
 | Stok rezervasyonu | stock reservation | `reservedUntil` |
+| Bekleyen sipariş | pending order | `PENDING_PAYMENT`; kullanıcı başına en çok bir tane |
+| Teslimat / fatura adresi | `shippingAddress` / `billingAddress` | Siparişte kopyası durur |
+| Sipariş notu | `customerNote` | |
 | Kargo ücreti | `shippingFee` | |
 | Ücretsiz kargo eşiği | `freeShippingThreshold` | |
 | Ara toplam / Genel toplam | `subtotal` / `grandTotal` | |
@@ -55,6 +58,9 @@ Kodda **İngilizce** sütundaki ad kullanılır (bkz. [ADR-0009](adr/0009-dil-ko
 | İptal | `cancel` | Aynı gün |
 | İade | `refund` | Sonraki günler |
 | 3D Secure doğrulaması | `threeDs` | |
+| Para çekme | `authorize` (iyzico `auth`), `AUTHORIZING` | Paranın çekildiği tek adım |
+| Mutabakat | reconciliation | Sonucu belirsiz ödemenin sağlayıcıya sorulması |
+| Ödeme kalemi | `PaymentTransaction` | iyzico'nun kalem numarası, iade için |
 
 ## Kimlik ve hukuk
 | Türkçe | Kodda | Açıklama |

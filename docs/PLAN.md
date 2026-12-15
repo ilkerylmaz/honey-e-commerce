@@ -241,13 +241,12 @@ catalog/
 |---|---|---|
 | `UserRegistered` | identity | notification (doğrulama e-postası) |
 | `OrderPlaced` | ordering | audit |
-| `PaymentSucceeded` | payment | ordering (→ PAID), notification (sipariş onayı), audit |
-| `PaymentFailed` | payment | ordering (deneme sayacı), audit |
+| `OrderPaid` | ordering | ordering (onay e-postası, event kayıt defteriyle), audit |
 | `OrderCancelled` | ordering | payment (iptal/iade), audit, notification |
 | `OrderStatusChanged` | ordering | notification (kargoya verildi vb.), audit |
 | `StockLow` | catalog | (ileride) admin bildirimi |
 
-Kritik akışlarda (ödeme → sipariş durumu) event dinleyicisi **aynı transaction içinde** çalışır ya da Spring Modulith'in event publication registry'si kullanılır. Böylece event kaybolmaz.
+Ödeme sonucu event değildir: `payment`, `OrderingApi`'yi aynı transaction içinde çağırır (F4 spec §3). Diğer kritik akışlarda event dinleyicisi **aynı transaction içinde** çalışır ya da Spring Modulith'in event publication registry'si kullanılır. Böylece event kaybolmaz.
 
 ### 5.4 Hata yönetimi
 - Global `@RestControllerAdvice`, RFC 9457 `ProblemDetail` döner.
@@ -290,6 +289,8 @@ Kritik akışlarda (ödeme → sipariş durumu) event dinleyicisi **aynı transa
 | `favorites` | user_id, product_id, created_at · PK(user_id, product_id) |
 
 ### 6.4 ordering
+> Kesin şema: `docs/specs/F4-checkout-payment.md` §4. `store_settings` `cart` modülündedir (F3 spec §3).
+
 | Tablo | Önemli kolonlar |
 |---|---|
 | `orders` | id, order_number (unique, ör. `KV-2026-000123`), user_id, status, currency (`TRY`), subtotal, shipping_fee, tax_total, grand_total, shipping_address (jsonb snapshot), billing_address (jsonb snapshot), customer_note, reserved_until, placed_at, paid_at, cancelled_at, version |
@@ -297,12 +298,14 @@ Kritik akışlarda (ödeme → sipariş durumu) event dinleyicisi **aynı transa
 | `order_status_history` | id, order_id, from_status, to_status, changed_by, reason, created_at |
 | `legal_acceptances` | id, order_id, document_type (`PRE_INFO_FORM`/`DISTANCE_SALES`), document_version, accepted_at, ip |
 | `store_settings` | key, value (jsonb), updated_by, updated_at. Örnek anahtarlar: `shipping.flat_fee`, `shipping.free_threshold` |
-| `idempotency_keys` | key, user_id, request_hash, response_status, response_body (jsonb), created_at, expires_at |
 
 ### 6.5 payment
+> Kesin şema: `docs/specs/F4-checkout-payment.md` §4. `refunds` Faz 5.1'de eklenir.
+
 | Tablo | Önemli kolonlar |
 |---|---|
-| `payments` | id, order_id, provider (`IYZICO`/`MOCK`), status (`INITIATED`/`THREEDS_PENDING`/`SUCCEEDED`/`FAILED`/`CANCELLED`/`REFUNDED`), amount, conversation_id, provider_payment_id, card_last4, card_brand, card_association, failure_code, failure_message, raw_response (jsonb, **maskelenmiş**), created_at, updated_at |
+| `payments` | id, order_id, provider (`IYZICO`/`MOCK`), status (`INITIATED`/`THREEDS_PENDING`/`AUTHORIZING`/`SUCCEEDED`/`FAILED`), amount, conversation_id, provider_payment_id, card_last4, card_brand, card_association, failure_code, created_at, updated_at |
+| `payment_transactions` | id, payment_id, order_item_id, provider_transaction_id, paid_price |
 | `refunds` | id, payment_id, amount, provider_ref, status, reason, created_by, created_at |
 
 ### 6.6 audit
@@ -393,7 +396,8 @@ PENDING_PAYMENT ────┼──► PAID ──► PREPARING ──► SHIP
 6. Sepet **temizlenmez**. Ödeme başarılı olunca temizlenir.
 
 - **Süre aşımı işi:** `@Scheduled` bir iş, her dakika süresi dolmuş `PENDING_PAYMENT` siparişleri `EXPIRED` durumuna çeker ve stoğu iade eder. Birden fazla instance çalışırsa iş `SELECT ... FOR UPDATE SKIP LOCKED` ile güvenli hale getirilir.
-- **Idempotency:** Aynı anahtar ve aynı istek gövdesi gelirse önceki yanıt aynen döner. Aynı anahtar farklı bir gövdeyle gelirse `422` döner.
+- **Idempotency:** Aynı anahtar ve aynı istek gövdesi gelirse aynı sipariş döner. Aynı anahtar farklı bir gövdeyle gelirse `422` döner.
+- Kullanıcı başına tek bekleyen sipariş olur; toplam, müşterinin gördüğünden farklıysa sipariş oluşmaz. Ayrıntı: F4 spec §5.1.
 
 ### 8.4 Fiyat ve vergi
 - Fiyatlar KDV dahildir. KDV oranı **ürün bazında** (`products.tax_rate`) tutulur ve sipariş satırına kopyalanır. Gerçek oranlar bir mali müşavirle teyit edilmelidir. Sistem oranı sabit yazmaz.
@@ -431,6 +435,8 @@ Implementasyonlar:
 - `MockPaymentGateway` (profil: `local`, `test`, `e2e`): İnternet bağlantısı gerektirmez, iyzico'nun davranışını taklit eder. Belirli kart numaraları başarı, ret ve 3DS hatası senaryolarını tetikler. Kendi sahte 3DS sayfasını sunar.
 
 ### 9.3 Akış
+> Ayrıntı ve hata durumları: F4 spec §5.3–§5.5. `auth`'tan önce sipariş kilitlenip süresi denetlenir; süresi dolduysa `auth` çağrılmaz.
+
 ```
 Frontend                    Backend                         iyzico
    │ POST /orders/{id}/payments (kart bilgileri, Idempotency-Key)
@@ -445,8 +451,8 @@ Frontend                    Backend                         iyzico
    │                           │ imza doğrulanır, mdStatus == 1 mi?
    │                           │ POST /payment/3dsecure/auth ─────────────────►│
    │                           │◄──────────────────────────── sonuç ───────────│
-   │                           │ payments: SUCCEEDED → PaymentSucceeded event → sipariş PAID, sepet temizlenir
-   │◄── 302 → {FRONTEND}/checkout/sonuc?order=KV-2026-000123
+   │                           │ payments: SUCCEEDED → OrderingApi → sipariş PAID, sepetten düşülür
+   │◄── 303 → {FRONTEND}/odeme/sonuc?siparis=KV-2026-000123
    │ GET /orders/{number} ile sonuç gösterilir
 ```
 
@@ -533,7 +539,7 @@ Bugün ve son 7 / 30 günün ciro ve sipariş sayısı, durumlara göre sipariş
 - **Tarihler:** ISO-8601, UTC. Gösterim frontend'de `Europe/Istanbul` saat dilimiyle yapılır.
 - **Para:** JSON'da string olarak gönderilir (`"349.90"`). Hassasiyet kaybını önler. Frontend `Intl.NumberFormat('tr-TR', {style:'currency', currency:'TRY'})` ile gösterir.
 - **Hata:** `ProblemDetail` ve `code` alanı (bkz. §5.4).
-- **Idempotency:** `POST /checkout` ve `POST /orders/{id}/payments` uçlarında `Idempotency-Key` başlığı zorunlu.
+- **Idempotency:** `POST /checkout` ve `POST /orders/{number}/payments` uçlarında `Idempotency-Key` başlığı zorunlu.
 - **Sözleşme akışı:** Backend DTO'ları ve controller imzaları yazılır → springdoc `openapi.json` üretir → `npm run api:generate` (orval) frontend client'ını üretir. CI, üretilen client ile repo'daki client arasında fark varsa build'i kırar (bkz. §14).
 - **DTO'lar** Java `record` olarak yazılır. Entity'ler asla doğrudan API'den dönmez.
 
@@ -674,17 +680,19 @@ Her PR'da paralel çalışan job'lar:
 **Bitti sayılması için:** Misafir olarak 2 ürün eklenip giriş yapıldığında, hesapta zaten bulunan sepetle kurallara uygun şekilde birleşiyor. Fiyat değiştiğinde sepette uyarı görünüyor.
 
 ### Faz 4 — Checkout, sipariş ve ödeme
-**Çalışma şekli:** En riskli faz. **Ödeme ve stok kodu tek elden, plan mode'da yazılır.** Paralellik sadece frontend ve testlerde.
+**Çalışma şekli:** En riskli faz. **Ödeme ve stok kodu tek elden yazılır.** Paketler sırayla gider, paralel çalışma yok (kullanıcı kararı).
 
 | ID | İş | Boyut | Paralel | Agent |
 |---|---|---|---|---|
 | 4.0 | Spec: `F4-checkout-payment.md` ve ADR-0004/0005'in son hali | M | — | Ana oturum (Opus, plan mode) |
-| 4.1 | Migration'lar: orders, items, history, legal, settings, idempotency, payments, refunds | M | — | backend-dev |
-| 4.2 | Ordering: checkout servisi, fiyat hesabı, stok rezervasyonu, idempotency, durum makinesi, süre aşımı işi | L | — | backend-dev |
-| 4.3 | Payment: port, MockGateway (sahte 3DS sayfasıyla), IyzicoGateway, callback, imza doğrulama, event'ler | L | 4.2 bittikten sonra | backend-dev |
-| 4.4 | Notification: sipariş onayı e-postası | S | 4.3 ile paralel | backend-dev (2. örnek) |
-| 4.5 | Frontend: checkout adımları, yasal onaylar, kart formu (Luhn, marka tespiti, maske), 3DS render, sonuç sayfası, siparişlerim | L | 4.2/4.3 ile paralel (sözleşmeden sonra) | frontend-dev |
-| 4.6 | Testler: eşzamanlılık, idempotency, WireMock ile iyzico senaryoları, kart verisinin log'lara düşmediğini doğrulayan test | L | 4.5 ile paralel | test-engineer |
+| 4.1 | Modül arayüzleri: `IdentityApi`, `CartApi`, `CatalogApi` ekleri; sepette kendi rezervasyonunun hesaba katılması | M | — | Ana oturum |
+| 4.2 | `V10`, ordering: checkout, siparişler, stok rezervasyonu, durum makinesi, süre aşımı işi, eşzamanlılık testleri | L | — | Ana oturum |
+| 4.3a | `V11`, payment: port, mock (sahte 3DS sayfasıyla), callback, mutabakat işi | L | — | Ana oturum |
+| 4.3b | iyzico adapter'ı: kimlik başlığı, imza doğrulama, hata eşlemesi | M | — | Ana oturum |
+| 4.4 | Sipariş onay e-postası, event kayıt defteri | S | — | backend-dev |
+| 4.5a | Frontend: checkout adımları, yasal onaylar, kart formu, 3DS, sonuç sayfası | L | — | frontend-dev |
+| 4.5b | Frontend: Siparişlerim ve sipariş detayı | M | — | frontend-dev |
+| 4.6 | Kalan testler ve kapsam matrisi; kart verisinin log'lara ve tablolara düşmediğini doğrulayan test | M | — | test-engineer |
 | 4.7 | Sandbox ile manuel uçtan uca test (test kartları, ret senaryoları) | S | — | **Sen** |
 | 4.8 | **Güvenlik incelemesi** (zorunlu kapı) | M | — | security-reviewer |
 
