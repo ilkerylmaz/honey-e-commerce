@@ -27,3 +27,14 @@ export function discountPercent(
   const percent = Math.round((1 - current / old) * 100);
   return percent > 0 ? percent : null;
 }
+
+export const isZero = (amount: string): boolean => Number(amount) === 0;
+
+/** How far along a bar towards `goal` is when `remaining` is missing, 0–100. Display only. */
+export function progressPercent(remaining: string, goal: string): number {
+  const target = Number(goal);
+  if (!(target > 0)) {
+    return 100;
+  }
+  return Math.min(100, Math.max(0, (1 - Number(remaining) / target) * 100));
+}

@@ -13,8 +13,8 @@ import { cn } from '@/shared/lib/utils';
 import { variantLabel } from '@/shared/lib/variant-label';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { CatalogNotFound } from '../components/CatalogNotFound';
-import { LoadError } from '../components/LoadError';
-import { PriceTag } from '../components/PriceTag';
+import { LoadError } from '@/shared/ui/load-error';
+import { PriceTag } from '@/shared/product/PriceTag';
 import { ProductDescription } from '../components/ProductDescription';
 import { ProductGallery } from '../components/ProductGallery';
 import { PurchaseControls } from '../components/PurchaseControls';
@@ -151,8 +151,7 @@ function ProductView({ product }: { product: ProductDetailResponse }) {
             />
           )}
 
-          {/* The cart arrives in F3 (spec F2 §13). */}
-          <PurchaseControls soldOut={stock === 'OUT_OF_STOCK'} cartEnabled={false} />
+          <PurchaseControls variantId={variantId} soldOut={stock === 'OUT_OF_STOCK' || !variant} />
           <p className="text-sm text-muted-foreground">{t('catalog.product.freeShipping')}</p>
 
           {facts.length > 0 && (

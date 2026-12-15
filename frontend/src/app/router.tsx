@@ -2,6 +2,7 @@ import { type ComponentType, createElement } from 'react';
 import type { RouteObject } from 'react-router';
 import { accountRoutes } from '@/features/account/routes';
 import { adminCatalogRoutes } from '@/features/admin-catalog/routes';
+import { cartRoutes } from '@/features/cart/routes';
 import { catalogRoutes } from '@/features/catalog/routes';
 import { GuestOnly, RequireAuth, RequirePermission } from '@/features/auth/guards';
 import { LoadingScreen } from '@/shared/ui/loading-screen';
@@ -31,7 +32,7 @@ export const routes: RouteObject[] = [
         lazy: async () => ({ Component: (await import('./layouts/StoreLayout')).StoreLayout }),
         children: [
           ...catalogRoutes,
-          { path: 'sepet', lazy: placeholder('pages.cart.title') },
+          ...cartRoutes,
           { path: 'kvkk', lazy: placeholder('pages.privacyNotice.title') },
           { path: 'mesafeli-satis', lazy: placeholder('pages.distanceSales.title') },
           {

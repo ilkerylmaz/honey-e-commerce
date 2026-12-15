@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { ImageResponse } from '@/shared/api/generated/model';
 import { mediaUrl } from '@/shared/lib/media-url';
 import { cn } from '@/shared/lib/utils';
-import { ImagePlaceholder } from './ImagePlaceholder';
+import { ImagePlaceholder } from '@/shared/product/ImagePlaceholder';
 
 type GalleryImage = { key: string; src: string; alt: string };
 

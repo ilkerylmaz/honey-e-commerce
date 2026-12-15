@@ -16,8 +16,8 @@ import {
 import { FILTER_KEYS, hasActiveFilters } from '../lib/listing-params';
 import type { ProductListing } from '../lib/use-product-listing';
 import { FilterPanel } from './FilterPanel';
-import { LoadError } from './LoadError';
-import { ProductGrid, ProductGridSkeleton } from './ProductGrid';
+import { LoadError } from '@/shared/ui/load-error';
+import { ProductGrid, ProductGridSkeleton } from '@/shared/product/ProductGrid';
 
 type ProductListingViewProps = {
   listing: ProductListing;

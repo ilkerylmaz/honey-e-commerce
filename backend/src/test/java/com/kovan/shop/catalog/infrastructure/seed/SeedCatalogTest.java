@@ -62,7 +62,7 @@ class SeedCatalogTest {
             }
             assertThat(product.imageAltTexts()).hasSizeBetween(1, 3);
             product.imageAltTexts().forEach(alt -> assertThat(alt).hasSizeBetween(1, CatalogConstraints.ALT_TEXT_MAX));
-            assertThat(product.variants()).as(product.slug()).hasSizeBetween(2, 4);
+            assertThat(product.variants()).as(product.slug()).hasSizeBetween(1, 4);
 
             List<List<Object>> sizes = new ArrayList<>();
             for (SeedVariant variant : product.variants()) {
@@ -89,6 +89,10 @@ class SeedCatalogTest {
             assertThat(new HashSet<>(sizes)).as(product.slug()).hasSameSizeAs(sizes);
         }
         assertThat(SeedCatalog.PRODUCTS.stream().filter(product -> !product.active()))
+                .hasSize(1);
+        assertThat(SeedCatalog.PRODUCTS.stream()
+                        .filter(product -> product.variants().size() == 1))
+                .as("the card's direct add to cart can be tried")
                 .hasSize(1);
         assertThat(SeedCatalog.PRODUCTS.stream().map(SeedProduct::name)).contains("Kestane Balı", "Çiçek Balı");
     }

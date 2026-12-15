@@ -18,7 +18,7 @@ import { Input } from '@/shared/ui/input';
 import { PasswordInput } from '@/shared/ui/password-input';
 import { AuthPageHeader } from '../components/AuthPageHeader';
 import { SIGNED_OUT_EVERYWHERE } from '../guards';
-import { safeNextPath } from '../next-path';
+import { safeNextPath } from '@/shared/auth/next-path';
 import { loginSchema } from '../schemas';
 
 const NOTICES = [SIGNED_OUT_EVERYWHERE];

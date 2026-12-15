@@ -42,7 +42,7 @@ const threeVariants = detail({
   ],
 });
 
-const addToCart = () => screen.getByRole('button', { name: new RegExp(texts.addToCart) });
+const addToCart = () => screen.getByRole('button', { name: tr.cart.add });
 
 describe('ProductPage', () => {
   beforeAll(preloadCatalogPages, 30_000);
@@ -107,7 +107,7 @@ describe('ProductPage', () => {
     expect(screen.queryByRole('heading', { name: texts.warnings })).not.toBeInTheDocument();
   });
 
-  it('follows the picked variant with price, discount and stock; the cart button stays off', async () => {
+  it('follows the picked variant with price, discount, stock and the cart button', async () => {
     productApi(threeVariants);
     renderCatalog('/urun/yayla-cicek-bali');
     const user = userEvent.setup();
@@ -118,8 +118,7 @@ describe('ProductPage', () => {
     expect(within(group).getByRole('radio', { name: /450 g · Cam/ })).toBeChecked();
     expect(screen.getByText('₺389,00')).toBeInTheDocument();
     expect(screen.queryByText(/indirim/)).not.toBeInTheDocument();
-    expect(addToCart()).toBeDisabled();
-    expect(addToCart()).toHaveAccessibleDescription(texts.cartSoon);
+    expect(addToCart()).toBeEnabled();
 
     await user.click(large);
     expect(large).toBeChecked();

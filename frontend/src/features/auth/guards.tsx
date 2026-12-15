@@ -4,7 +4,7 @@ import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
 import { useAuthStore } from '@/shared/auth/auth-store';
 import { useCurrentUser } from '@/shared/auth/use-current-user';
 import { LoadingScreen } from '@/shared/ui/loading-screen';
-import { loginPathFor, safeNextPath } from './next-path';
+import { loginPathFor, safeNextPath } from '@/shared/auth/next-path';
 
 /*
  * The guards only shape the user experience. The backend checks every request (PLAN §10.4).

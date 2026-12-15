@@ -6,6 +6,8 @@ import { SearchBox } from '@/features/catalog/components/SearchBox';
 import { useCategoryLinks } from '@/features/catalog/use-category-links';
 import { useAuthStore } from '@/shared/auth/auth-store';
 import { signOut } from '@/shared/auth/session';
+import { useCartUiStore } from '@/shared/cart/cart-ui-store';
+import { useCart } from '@/shared/cart/use-cart';
 import { BrandLogo } from '@/shared/ui/brand-logo';
 import { Button } from '@/shared/ui/button';
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/shared/ui/sheet';
@@ -26,7 +28,9 @@ export function SiteHeader() {
   const accountLink: MenuLink = signedIn
     ? { to: '/hesabim', label: t('nav.account') }
     : { to: '/giris', label: t('nav.login') };
-  const cartLabel = t('nav.cart', { count: 0 });
+  const { itemCount } = useCart();
+  const openCart = useCartUiStore((state) => state.openDrawer);
+  const cartLabel = t('nav.cart', { count: itemCount });
 
   const logout = () => {
     // A failure is shown by SignOutNotice; the local session has ended either way.
@@ -81,14 +85,15 @@ export function SiteHeader() {
               {t('nav.logout')}
             </button>
           )}
-          {/* The cart arrives in Faz 3; until then it is always empty. */}
-          <Link
-            to="/sepet"
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={openCart}
             className="inline-flex min-h-11 items-center gap-2 rounded-control bg-honey px-4 text-sm font-semibold text-ink hover:brightness-95"
           >
             <ShoppingBag aria-hidden="true" className="size-4" />
             {cartLabel}
-          </Link>
+          </button>
           <MobileMenu
             links={[...links, accountLink, { to: '/sepet', label: cartLabel }]}
             onLogout={signedIn ? logout : undefined}

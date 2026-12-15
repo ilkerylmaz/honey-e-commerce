@@ -120,13 +120,13 @@ class LocalCatalogSeederTest extends IntegrationTest {
         Result first = seeder.seed();
 
         assertThat(first).isEqualTo(new Result(3, 0, PRODUCT_SLUGS.size(), 0, 0, IMAGE_COUNT));
-        assertThat(PRODUCT_SLUGS).hasSize(12);
-        assertThat(seededCounts()).isEqualTo(List.of(3L, 12L, (long) VARIANT_COUNT, (long) IMAGE_COUNT));
+        assertThat(PRODUCT_SLUGS).hasSize(13);
+        assertThat(seededCounts()).isEqualTo(List.of(3L, 13L, (long) VARIANT_COUNT, (long) IMAGE_COUNT));
 
         Result second = seeder.seed();
 
         assertThat(second).isEqualTo(new Result(0, 3, 0, PRODUCT_SLUGS.size(), 0, 0));
-        assertThat(seededCounts()).isEqualTo(List.of(3L, 12L, (long) VARIANT_COUNT, (long) IMAGE_COUNT));
+        assertThat(seededCounts()).isEqualTo(List.of(3L, 13L, (long) VARIANT_COUNT, (long) IMAGE_COUNT));
     }
 
     @Test
@@ -146,7 +146,7 @@ class LocalCatalogSeederTest extends IntegrationTest {
         Result retried = seeder.seed();
 
         assertThat(retried).isEqualTo(new Result(0, 3, PRODUCT_SLUGS.size(), 0, 0, IMAGE_COUNT));
-        assertThat(seededCounts()).isEqualTo(List.of(3L, 12L, (long) VARIANT_COUNT, (long) IMAGE_COUNT));
+        assertThat(seededCounts()).isEqualTo(List.of(3L, 13L, (long) VARIANT_COUNT, (long) IMAGE_COUNT));
     }
 
     @Test
