@@ -721,7 +721,10 @@
     "IMAGE_UNSUPPORTED_TYPE": "Yalnızca JPEG, PNG veya WebP görsel yükleyebilirsin.",
     "IMAGE_TOO_LARGE": "Görsel 5 MB’tan büyük olamaz.",
     "CONCURRENT_MODIFICATION": "Bu kayıt sen düzenlerken değişti. Sayfayı yenileyip tekrar dene.",
-    "CART_ITEM_OUT_OF_STOCK": "Sepetindeki bir ürün için yeterli stok yok.",
+    "CART_ITEM_UNAVAILABLE": "Bu ürün artık satışta değil.",
+    "CART_ITEM_OUT_OF_STOCK": "Bu ürün için yeterli stok yok.",
+    "CART_LINE_LIMIT_REACHED": "Sepetine en fazla 30 farklı ürün ekleyebilirsin.",
+    "FAVORITE_LIMIT_REACHED": "En fazla 200 ürünü favorilerine ekleyebilirsin.",
     "ORDER_INVALID_TRANSITION": "Sipariş bu duruma geçirilemez.",
     "UNKNOWN": "İşlem tamamlanamadı. Tekrar dene."
   }

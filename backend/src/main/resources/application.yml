@@ -113,6 +113,11 @@ app:
     # Adds a sample catalog at startup (spec F2 §12, LocalCatalogSeeder); only application-local.yml turns it on. Outside
     # the local profile the seeder does not exist, whatever this says. It never changes or deletes existing rows.
     catalog: false
+  cart:
+    # Pieces of one variant in a cart (spec F3 §3). The database allows up to 99.
+    max-quantity-per-line: 10
+    # Different variants in a cart.
+    max-lines: 30
   identity:
     # Single-use links sent by e-mail (spec §3).
     email-verification-ttl: 24h

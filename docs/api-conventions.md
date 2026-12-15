@@ -35,7 +35,7 @@ RFC 9457 `ProblemDetail` (`application/problem+json`) ve makine tarafından okun
 }
 ```
 
-`errors` yalnızca validasyon hatalarında bulunur. `errors[].code` çoğunlukla kısıtın adıdır (`Email`, `Size`, `NotBlank`); bazı kurallar kendi kodunu verir (ör. şifre için `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `PASSWORD_TOO_COMMON`; ad ve soyad için `NAME_INVALID_CHARACTERS`; telefon için `Phone`; adreste bilinmeyen ilçe için `DISTRICT_NOT_FOUND`; adres başlığı, alıcı adı veya adres satırında kontrol ya da biçim karakteri için `ADDRESS_INVALID_CHARACTERS`; katalogda `translations` anahtarları tam olarak `tr` değilse `LOCALE_UNSUPPORTED`, eski fiyat fiyattan büyük değilse `compareAtPrice` alanında `COMPARE_AT_PRICE_NOT_GREATER`, varyantta ne ağırlık ne hacim varsa `weightGrams` alanında `VARIANT_SIZE_REQUIRED`, KDV oranı 0, 1, 10 veya 20 değilse `TAX_RATE_INVALID`, üründe bilinmeyen kategori için `categoryId` alanında `CATEGORY_NOT_FOUND`, görsel sırası ürünün görsellerini tam olarak bir kez içermiyorsa `imageIds` alanında `IMAGE_ORDER_MISMATCH`; boş görsel dosyası için `file` alanında `NotEmpty`). İç içe alanlar yol olarak yazılır: `translations[tr].slug`, `variants[0].price`. Sorgu parametresinde bilinmeyen enum değeri (ör. `type=NECTAR`) `400 VALIDATION_FAILED` döner; arama metni (`q`) olmadan `sort=relevance` istenirse `sort` alanında `SORT_REQUIRES_QUERY` gelir.
+`errors` yalnızca validasyon hatalarında bulunur. `errors[].code` çoğunlukla kısıtın adıdır (`Email`, `Size`, `NotBlank`); bazı kurallar kendi kodunu verir (ör. şifre için `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `PASSWORD_TOO_COMMON`; ad ve soyad için `NAME_INVALID_CHARACTERS`; telefon için `Phone`; adreste bilinmeyen ilçe için `DISTRICT_NOT_FOUND`; adres başlığı, alıcı adı veya adres satırında kontrol ya da biçim karakteri için `ADDRESS_INVALID_CHARACTERS`; katalogda `translations` anahtarları tam olarak `tr` değilse `LOCALE_UNSUPPORTED`, eski fiyat fiyattan büyük değilse `compareAtPrice` alanında `COMPARE_AT_PRICE_NOT_GREATER`, varyantta ne ağırlık ne hacim varsa `weightGrams` alanında `VARIANT_SIZE_REQUIRED`, KDV oranı 0, 1, 10 veya 20 değilse `TAX_RATE_INVALID`, üründe bilinmeyen kategori için `categoryId` alanında `CATEGORY_NOT_FOUND`, görsel sırası ürünün görsellerini tam olarak bir kez içermiyorsa `imageIds` alanında `IMAGE_ORDER_MISMATCH`; sepet isteğinde aynı varyant iki kez varsa `items[1].variantId` gibi bir alanda `CART_DUPLICATE_VARIANT`; boş görsel dosyası için `file` alanında `NotEmpty`). İç içe alanlar yol olarak yazılır: `translations[tr].slug`, `variants[0].price`. Sorgu parametresinde bilinmeyen enum değeri (ör. `type=NECTAR`) `400 VALIDATION_FAILED` döner; arama metni (`q`) olmadan `sort=relevance` istenirse `sort` alanında `SORT_REQUIRES_QUERY` gelir.
 
 Para alanları (ADR-0006) yanıtta her zaman 2 ondalıklı string'dir (`"349.90"`); istekte string (`"349.9"`) ya da JSON sayısı kabul edilir. OpenAPI'de `type: string, format: decimal`.
 
@@ -73,7 +73,10 @@ Biçim: `ALAN_DURUM`. Yeni bir kod eklendiğinde bu tabloya ve `tr.json`'a yazı
 | `IMAGE_UNSUPPORTED_TYPE` | 415 | Görsel türü desteklenmiyor (JPEG, PNG, WebP; dosya içeriğine bakılır) |
 | `IMAGE_TOO_LARGE` | 413 | Görsel 5 MB'tan büyük |
 | `CONCURRENT_MODIFICATION` | 409 | Kayıt okunduktan sonra değişti (`version` uyuşmadı) |
+| `CART_ITEM_UNAVAILABLE` | 409 | Sepete eklenmek istenen varyant satışta değil |
 | `CART_ITEM_OUT_OF_STOCK` | 409 | Stok yetersiz |
+| `CART_LINE_LIMIT_REACHED` | 409 | Sepetteki farklı ürün sınırına (30) ulaşıldı |
+| `FAVORITE_LIMIT_REACHED` | 409 | Favori sınırına (200) ulaşıldı |
 | `ORDER_INVALID_TRANSITION` | 409 | Geçersiz durum geçişi |
 
-Sepet önizleme **uyarı** kodları (hata değildir): `PRICE_CHANGED`, `OUT_OF_STOCK`, `QUANTITY_REDUCED`, `UNAVAILABLE`.
+Sepet **bildirim** kodları (hata değildir, sepet yanıtının `notices` alanında döner): `QUANTITY_REDUCED`, `OUT_OF_STOCK`, `UNAVAILABLE`, `LINE_LIMIT`.
