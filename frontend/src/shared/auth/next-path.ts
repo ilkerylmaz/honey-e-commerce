@@ -16,7 +16,12 @@ export function safeNextPath(raw: string | null): string | null {
   return raw;
 }
 
-/** The login page address that returns to `path` afterwards. */
-export function loginPathFor(path: string): string {
-  return `/giris?${createSearchParams({ next: path }).toString()}`;
+/**
+ * The login page address that returns to `path` afterwards.
+ *
+ * @param favorite id of a product to add to the favorites after signing in
+ */
+export function loginPathFor(path: string, { favorite }: { favorite?: string } = {}): string {
+  const params = { next: path, ...(favorite !== undefined && { favorite }) };
+  return `/giris?${createSearchParams(params).toString()}`;
 }

@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -9,6 +10,7 @@ import { errorMessageKey } from '@/shared/api/error-message-key';
 import { applyFieldErrors } from '@/shared/api/field-errors';
 import { useLogin } from '@/shared/api/generated/endpoints/auth/auth';
 import { signIn } from '@/shared/auth/session';
+import { addFavoriteAfterSignIn, safeFavoriteId } from '@/shared/favorites/favorites';
 import { useRouteNotice } from '@/shared/lib/use-route-notice';
 import { useFieldErrorText } from '@/shared/forms/field-error';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
@@ -26,6 +28,7 @@ const NOTICES = [SIGNED_OUT_EVERYWHERE];
 export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const fieldErrorText = useFieldErrorText();
   // Sent by the account's security page after signing out on every device.
@@ -47,6 +50,11 @@ export function LoginPage() {
         throw new ApiError(500, undefined);
       }
       signIn(accessToken);
+      // Sent by the heart a guest pressed.
+      const favorite = safeFavoriteId(searchParams.get('favorite'));
+      if (favorite) {
+        await addFavoriteAfterSignIn(queryClient, favorite);
+      }
       await navigate(safeNextPath(searchParams.get('next')) ?? '/', { replace: true });
     } catch (error) {
       if (applyFieldErrors(error, ['email', 'password'], form.setError)) {

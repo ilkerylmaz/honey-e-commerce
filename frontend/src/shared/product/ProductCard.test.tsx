@@ -66,13 +66,13 @@ describe('ProductCard action', () => {
     const { router } = render({ hasMultipleVariants: true, singleVariantId: undefined });
 
     expect(screen.getByText(tr.product.card.seeOptions)).toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', addButton)).not.toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole('link', { name: 'Kestane Balı' }));
     expect(router.state.location.pathname).toBe('/urun/kestane-bali');
   });
 
   it('offers nothing to add for a sold-out product', () => {
     render({ stockStatus: 'OUT_OF_STOCK' });
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', addButton)).not.toBeInTheDocument();
   });
 });

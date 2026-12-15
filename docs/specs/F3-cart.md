@@ -178,7 +178,7 @@ Davranış:
 - **Misafir sepeti çok sekme:** localStorage `storage` olayıyla eşitlenir.
 - **Misafirin eklemesi** `POST /cart/preview` ile doğrulanır: satılamayan veya tükenen ürün hesaptakiyle aynı hatayla reddedilir, düzeltilmiş liste tarayıcıya yazılır. Boş misafir sepeti istek atmaz.
 - **Çıkışta** misafir sepeti de temizlenir.
-- **Favori kalbi:** kartta ve detayda. Giriş yapmışsa iyimser (optimistic) günceller, hata olursa geri alır. Misafirse `/giris?next=<şimdiki adres>&favorite=<productId>`; giriş sonrası ürün favoriye eklenir ve `next`'e dönülür.
+- **Favori kalbi:** kartta ve detayda. Giriş yapmışsa iyimser (optimistic) günceller, hata olursa geri alır. Misafirse `/giris?next=<şimdiki adres>&favorite=<productId>`; giriş sonrası ürün favoriye eklenir ve `next`'e dönülür. Ekleme başarısız olursa toast gösterilir, dönüş yine olur. Bilinen sınır: misafir giriş yerine yeni hesap açarsa favori isteği taşınmaz, çünkü kayıt oturum açmaz.
 - **Favoriler sayfası:** ürün kartları ızgarası, kartta kalp (çıkarınca listeden düşer), "Daha fazla yükle", boş durum.
 - Tüm metinler i18n anahtarıyla; bildirim ve hata kodlarının `tr.json` karşılıkları eklenir. Fiyatlar `₺349,90` biçiminde.
 

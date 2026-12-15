@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router';
 import type { ProductSummaryResponse } from '@/shared/api/generated/model';
+import { FavoriteButton } from '@/shared/favorites/FavoriteButton';
 import { mediaUrl } from '@/shared/lib/media-url';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { CardAction } from './CardAction';
@@ -10,7 +11,7 @@ import { StockBadge } from './StockBadge';
 
 /**
  * A product in a list (Figma "Ürün kartı"): cover, category, name, price and stock badge. The name
- * is the card's only link; it stretches over the whole card, below the button that adds to the cart.
+ * is the card's only link; it stretches over the whole card, below the heart and the cart button.
  */
 export function ProductCard({ product }: { product: ProductSummaryResponse }) {
   const cover = mediaUrl(product.coverImage?.url);
@@ -29,6 +30,7 @@ export function ProductCard({ product }: { product: ProductSummaryResponse }) {
           <ImagePlaceholder />
         )}
         <StockBadge status={product.stockStatus} className="absolute top-3 left-3" />
+        <FavoriteButton product={product} className="absolute top-2 right-2 z-[1]" />
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4 md:p-5">
         <p className="text-label font-semibold tracking-[0.12em] text-muted-foreground">

@@ -28,5 +28,10 @@ describe('loginPathFor', () => {
 
     expect(url.pathname).toBe('/giris');
     expect(url.searchParams.get('next')).toBe('/hesabim?a=1&b=2');
+    expect(url.searchParams.has('favorite')).toBe(false);
+  });
+
+  it('can carry a product to add to the favorites', () => {
+    expect(loginPathFor('/', { favorite: 'p1' })).toBe('/giris?next=%2F&favorite=p1');
   });
 });

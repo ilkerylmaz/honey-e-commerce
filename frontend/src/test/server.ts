@@ -27,10 +27,13 @@ const emptyCart: CartResponse = {
 /**
  * Handlers are added per test with `server.use()`, which take precedence over these defaults.
  * The store header lists the categories on every store page and the home page lists the featured
- * products; a signed-in customer's header also reads the cart. So tests that don't care about them get empty answers instead of unhandled requests.
+ * products; a signed-in customer's header also reads the cart, and the hearts the favorites. So
+ * tests that don't care about them get empty answers instead of unhandled requests.
  */
 export const server = setupServer(
   http.get(`${API}/categories`, () => HttpResponse.json([])),
   http.get(`${API}/products`, () => HttpResponse.json(emptyProductPage)),
   http.get(`${API}/cart`, () => HttpResponse.json(emptyCart)),
+  http.get(`${API}/me/favorites`, () => HttpResponse.json(emptyProductPage)),
+  http.get(`${API}/me/favorites/ids`, () => HttpResponse.json([])),
 );
