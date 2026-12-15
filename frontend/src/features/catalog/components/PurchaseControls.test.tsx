@@ -1,36 +1,68 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import tr from '@/i18n/locales/tr.json';
+import { useAuthStore } from '@/shared/auth/auth-store';
+import { useCartUiStore } from '@/shared/cart/cart-ui-store';
+import { useGuestCartStore } from '@/shared/cart/guest-cart-store';
+import { cartApi, chestnut, V1 } from '@/test/cart';
 import { renderWithProviders } from '@/test/render';
 import { PurchaseControls } from './PurchaseControls';
 
-const texts = tr.catalog.product;
-const addToCart = () => screen.getByRole('button', { name: texts.addToCart });
+const addToCart = () => screen.getByRole('button', { name: tr.cart.add });
+const increase = () => screen.getByRole('button', { name: tr.cart.quantity.increase });
+const decrease = () => screen.getByRole('button', { name: tr.cart.quantity.decrease });
+const quantity = () => screen.getByRole('group', { name: tr.cart.quantity.label }).textContent;
 
 describe('PurchaseControls', () => {
-  it('stays off until the cart exists, and says so', () => {
-    renderWithProviders(<PurchaseControls soldOut={false} cartEnabled={false} />);
+  beforeEach(() => useAuthStore.getState().clear());
 
-    expect(addToCart()).toBeDisabled();
-    expect(addToCart()).toHaveAccessibleDescription(texts.cartSoon);
+  // Spec F3 §10, criterion 1.
+  it('adds the chosen quantity and opens the drawer', async () => {
+    const api = cartApi({ [V1]: chestnut });
+    const user = userEvent.setup();
+    renderWithProviders(<PurchaseControls variantId={V1} soldOut={false} />);
+
+    await user.click(increase());
+    expect(quantity()).toBe('2');
+    await user.click(addToCart());
+
+    await waitFor(() => expect(useCartUiStore.getState().drawerOpen).toBe(true));
+    expect(api.calls).toEqual(['POST /cart/preview']);
+    expect(useGuestCartStore.getState().items).toEqual([{ variantId: V1, quantity: 2 }]);
+    expect(quantity()).toBe('1');
   });
 
-  it('never adds a sold-out variant, even with the cart enabled', () => {
-    renderWithProviders(<PurchaseControls soldOut cartEnabled />);
+  it('counts from 1 to 10', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<PurchaseControls variantId={V1} soldOut={false} />);
 
-    expect(addToCart()).toBeDisabled();
-    expect(addToCart()).toHaveAccessibleDescription(texts.soldOutNote);
-    expect(screen.getByRole('button', { name: texts.increase })).toBeDisabled();
+    await user.click(decrease());
+    expect(quantity()).toBe('1');
+    for (let i = 0; i < 12; i++) {
+      await user.click(increase());
+    }
+    expect(quantity()).toBe('10');
+    expect(increase()).toHaveAttribute('aria-disabled', 'true');
+    expect(increase()).toHaveFocus();
   });
 
-  it('adds a variant in stock once the cart is enabled', async () => {
-    const onAddToCart = vi.fn();
-    renderWithProviders(<PurchaseControls soldOut={false} cartEnabled onAddToCart={onAddToCart} />);
+  it('never adds a sold-out variant', () => {
+    renderWithProviders(<PurchaseControls variantId={V1} soldOut />);
 
-    expect(addToCart()).toBeEnabled();
-    expect(screen.queryByText(texts.cartSoon)).not.toBeInTheDocument();
+    expect(addToCart()).toBeDisabled();
+    expect(addToCart()).toHaveAccessibleDescription(tr.catalog.product.soldOutNote);
+    expect(increase()).toBeDisabled();
+  });
+
+  it('says why an addition was refused, and keeps the drawer closed', async () => {
+    cartApi({ [V1]: { ...chestnut, stock: 0 } });
+    renderWithProviders(<PurchaseControls variantId={V1} soldOut={false} />);
+
     await userEvent.setup().click(addToCart());
-    expect(onAddToCart).toHaveBeenCalledOnce();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(tr.errors.CART_ITEM_OUT_OF_STOCK);
+    expect(useCartUiStore.getState().drawerOpen).toBe(false);
+    expect(useGuestCartStore.getState().items).toEqual([]);
   });
 });

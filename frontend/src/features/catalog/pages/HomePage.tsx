@@ -9,7 +9,7 @@ import { useListCategories } from '@/shared/api/generated/endpoints/catalog/cata
 import type { CategoryResponse } from '@/shared/api/generated/model';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { FeaturedProducts } from '../components/FeaturedProducts';
-import { LoadError } from '../components/LoadError';
+import { LoadError } from '@/shared/ui/load-error';
 import { categoryImage } from '../lib/category-images';
 import { categoryPath } from '../use-category-links';
 

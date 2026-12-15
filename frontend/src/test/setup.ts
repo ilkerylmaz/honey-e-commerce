@@ -3,6 +3,8 @@ import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { useAuthStore } from '@/shared/auth/auth-store';
 import { resetSessionForTests } from '@/shared/auth/session';
+import { forgetCart } from '@/shared/cart/merge';
+import { useToastStore } from '@/shared/ui/toast-store';
 import { server } from './server';
 
 // jsdom has no scrolling; the router's ScrollRestoration calls this.
@@ -31,5 +33,7 @@ afterEach(() => {
   // Every test starts before the start-up refresh, like a fresh page load.
   useAuthStore.setState({ accessToken: null, status: 'unknown', signOutFailed: false });
   resetSessionForTests();
+  forgetCart();
+  useToastStore.setState({ toasts: [] });
 });
 afterAll(() => server.close());

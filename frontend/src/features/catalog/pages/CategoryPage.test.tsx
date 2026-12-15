@@ -258,13 +258,16 @@ describe('CategoryPage', () => {
     const soldOut = (await screen.findByRole('link', { name: 'Yayla çiçek balı' })).closest(
       'article',
     )!;
-    expect(within(soldOut).getByText(tr.product.stockStatus.OUT_OF_STOCK)).toBeInTheDocument();
+    expect(
+      within(soldOut).getByText(tr.product.stockStatus.OUT_OF_STOCK, { ignore: '[aria-hidden]' }),
+    ).toBeInTheDocument();
 
     const discounted = screen.getByRole('link', { name: 'Kestane balı' }).closest('article')!;
     expect(within(discounted).getByText('%20 indirim')).toBeInTheDocument();
     expect(within(discounted).getByText('₺500,00').tagName).toBe('S');
     expect(within(discounted).queryByText(tr.product.stockStatus.OUT_OF_STOCK)).toBeNull();
   });
+
   it('trusts the products API over a category list that does not know the slug yet', async () => {
     // e.g. a category added after the header cached the list.
     categoriesApi([]);

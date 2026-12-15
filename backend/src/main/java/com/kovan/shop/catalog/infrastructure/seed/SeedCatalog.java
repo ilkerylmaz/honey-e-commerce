@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * The sample catalog of the local seed (spec F2 §12): three categories whose slugs match the frontend's category
- * pictures, twelve products with two to four variants each. Chosen so that every storefront state and filter has
+ * pictures, thirteen products with one to four variants each. Chosen so that every storefront state and filter has
  * values: in stock, low ({@code 0 < stock <= threshold}), a variant and a whole product sold out, discounts, an inactive
  * product, a propolis drop sold by volume, every packaging, several regions and harvest years, featured products, and
  * names for the typo and accent searches ("kestne", "cicek"). All SKUs start with {@link #SKU_PREFIX}.
@@ -257,6 +257,30 @@ final class SeedCatalog {
                     List.of(
                             weight("SEED-NARENCIYE-250G-GLASS", 250, Packaging.GLASS, "199.90", null, 30),
                             weight("SEED-NARENCIYE-450G-GLASS", 450, Packaging.GLASS, "339.90", null, 30))),
+            // The only product with one variant: its card adds to the cart directly (spec F3 §3).
+            new SeedProduct(
+                    "bal",
+                    "ihlamur-bali",
+                    "Ihlamur Balı",
+                    ProductType.HONEY,
+                    "Bartın",
+                    2025,
+                    false,
+                    true,
+                    "Bartın'ın ıhlamur ormanlarından, ferah kokulu ve açık renkli bal.",
+                    """
+                    ## Yöresi
+
+                    Bartın'ın kıyıya yakın ormanlarında, haziran sonunda açan ıhlamur çiçeklerinden.
+
+                    ## Tadı
+
+                    Hafif naneli ve ferah. Bitki çaylarına yakışır.
+                    """,
+                    HONEY_STORAGE,
+                    HONEY_WARNING,
+                    List.of("Ihlamur balı, cam kavanoz"),
+                    List.of(weight("SEED-IHLAMUR-450G-GLASS", 450, Packaging.GLASS, "369.90", null, 25))),
             new SeedProduct(
                     "polen",
                     "taze-polen",

@@ -258,7 +258,7 @@ Rotalar (PLAN §10.5): `/` · `/kategori/:slug` · `/urun/:slug` · `/arama?q=` 
 
 ## 12. Seed (2.7)
 
-`local` profilinde gerçekçi bir katalog: 3 kategori (Bal, Polen, Propolis), yaklaşık 12 ürün, her birinde 2–4 varyant, çeşitli stok durumları (stokta, az, tükendi), en az bir indirimli varyant, bir pasif ürün, yer tutucu görseller. Seed yalnızca `local` profilinde çalışır, prod'a girmez.
+`local` profilinde gerçekçi bir katalog: 3 kategori (Bal, Polen, Propolis), yaklaşık 12 ürün, her birinde 1–4 varyant (en az biri tek varyantlı, karttan sepete ekleme için), çeşitli stok durumları (stokta, az, tükendi), en az bir indirimli varyant, bir pasif ürün, yer tutucu görseller. Seed yalnızca `local` profilinde çalışır, prod'a girmez.
 
 ## 13. Açık noktalar (uygulama planında kapatılır)
 

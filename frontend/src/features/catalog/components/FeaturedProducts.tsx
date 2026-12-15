@@ -6,8 +6,8 @@ import { useSearchProducts } from '@/shared/api/generated/endpoints/catalog/cata
 import type { CategoryResponse } from '@/shared/api/generated/model';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs';
 import { categoryPath } from '../use-category-links';
-import { LoadError } from './LoadError';
-import { ProductGrid, ProductGridSkeleton } from './ProductGrid';
+import { LoadError } from '@/shared/ui/load-error';
+import { ProductGrid, ProductGridSkeleton } from '@/shared/product/ProductGrid';
 
 /** How many featured products the home page shows (spec F2 §9 "Ana sayfa"). */
 export const FEATURED_SIZE = 8;

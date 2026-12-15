@@ -1,5 +1,6 @@
 import { Outlet, ScrollRestoration } from 'react-router';
 import { EmailVerificationBanner } from '@/features/auth/EmailVerificationBanner';
+import { CartDrawer } from '@/features/cart/components/CartDrawer';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 import { RouteNotice } from './RouteNotice';
@@ -19,6 +20,7 @@ export function StoreLayout() {
         <Outlet />
       </main>
       <SiteFooter />
+      <CartDrawer />
       <ScrollRestoration />
     </div>
   );

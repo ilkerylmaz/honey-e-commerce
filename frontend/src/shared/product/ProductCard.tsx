@@ -1,19 +1,18 @@
 import { ArrowUpRight } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { ProductSummaryResponse } from '@/shared/api/generated/model';
 import { mediaUrl } from '@/shared/lib/media-url';
 import { Skeleton } from '@/shared/ui/skeleton';
+import { CardAction } from './CardAction';
 import { ImagePlaceholder } from './ImagePlaceholder';
 import { PriceTag } from './PriceTag';
 import { StockBadge } from './StockBadge';
 
 /**
  * A product in a list (Figma "Ürün kartı"): cover, category, name, price and stock badge. The name
- * is the card's only link; it stretches over the whole card, so "İncele" is just its look.
+ * is the card's only link; it stretches over the whole card, below the button that adds to the cart.
  */
 export function ProductCard({ product }: { product: ProductSummaryResponse }) {
-  const { t } = useTranslation();
   const cover = mediaUrl(product.coverImage?.url);
 
   return (
@@ -44,18 +43,13 @@ export function ProductCard({ product }: { product: ProductSummaryResponse }) {
             <ArrowUpRight aria-hidden="true" className="ml-1.5 inline size-4 align-[-0.125em]" />
           </Link>
         </h3>
-        <div className="mt-auto flex items-end justify-between gap-3 pt-1">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-1">
           <PriceTag
             price={product.priceFrom}
             compareAtPrice={product.compareAtPriceFrom}
             from={product.hasMultipleVariants}
           />
-          <span
-            aria-hidden="true"
-            className="shrink-0 rounded-control bg-cream px-5 py-3 text-control font-semibold text-ink"
-          >
-            {t('catalog.card.view')}
-          </span>
+          <CardAction product={product} />
         </div>
       </div>
     </article>

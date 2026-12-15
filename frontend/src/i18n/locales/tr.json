@@ -5,7 +5,9 @@
     "homeLink": "Kovan ana sayfa"
   },
   "common": {
+    "close": "Kapat",
     "loading": "Yükleniyor…",
+    "notification": "Bildirim",
     "retry": "Tekrar dene",
     "retryIn": "Kısa sürede çok fazla istek gönderdin. {{count}} dakika sonra tekrar dene.",
     "skipToContent": "İçeriğe geç"
@@ -68,7 +70,7 @@
       "title": "Yönetim paneli"
     },
     "cart": {
-      "title": "Sepet"
+      "title": "Sepetim"
     },
     "privacyNotice": {
       "title": "KVKK aydınlatma metni"
@@ -115,6 +117,58 @@
       "grams": "{{value}} g",
       "kilograms": "{{value}} kg",
       "milliliters": "{{value}} ml"
+    },
+    "card": {
+      "addNamed": "Sepete ekle: {{name}}",
+      "seeOptions": "Seçenekleri gör"
+    }
+  },
+  "cart": {
+    "add": "Sepete ekle",
+    "eyebrow": "Alışveriş / 01",
+    "itemsHeading": "Sepetindeki ürünler ({{count}})",
+    "loadFailed": "Sepetin yüklenemedi.",
+    "mergeFailed": "Giriş yapmadan önce eklediğin ürünleri sepetine aktaramadık. Sayfayı yenilediğinde tekrar deneriz.",
+    "remove": "Kaldır",
+    "removeItem": "Kaldır: {{name}}",
+    "continueShopping": "Alışverişe devam et",
+    "signInToContinue": "Giriş yap ve devam et",
+    "checkout": "Ödemeye geç",
+    "checkoutSoon": "Ödeme yakında.",
+    "quantity": {
+      "label": "Adet",
+      "labelFor": "{{name}}: adet",
+      "decrease": "Azalt",
+      "increase": "Artır"
+    },
+    "summary": {
+      "title": "Sipariş özeti",
+      "subtotal": "Ara toplam",
+      "shipping": "Kargo",
+      "shippingFree": "Ücretsiz",
+      "total": "Toplam"
+    },
+    "freeShipping": {
+      "remaining": "Ücretsiz kargoya {{amount}} kaldı.",
+      "reached": "Kargo ücretsiz."
+    },
+    "empty": {
+      "title": "Sepetin boş",
+      "text": "Beğendiğin ürünleri eklediğinde burada görürsün.",
+      "action": "Alışverişe başla"
+    },
+    "drawer": {
+      "title": "Sepetim",
+      "close": "Sepeti kapat",
+      "goToCart": "Sepete git"
+    },
+    "notices": {
+      "title": "Sepetin güncellendi",
+      "unknownProduct": "Bir ürün",
+      "QUANTITY_REDUCED": "{{name}}: en fazla {{quantity}} adet alabilirsin, adedi buna göre düzelttik.",
+      "OUT_OF_STOCK": "{{name}} tükendi, toplama dahil değil.",
+      "UNAVAILABLE": "{{name}} artık satışta değil, sepetinden çıkarıldı.",
+      "LINE_LIMIT": "{{name}} eklenemedi: sepette en fazla 30 farklı ürün olabilir."
     }
   },
   "catalog": {
@@ -161,9 +215,6 @@
         "title": "Her kavanozun bir yöresi var.",
         "text": "Yayla çiçeği balının ferah, kestane balının yoğun tadı var. Kovan, bu farkı sofraya taşır; ürünün yetiştiği yöreyi her kavanozda belirtir."
       }
-    },
-    "card": {
-      "view": "İncele"
     },
     "price": {
       "from": "En düşük",
@@ -216,11 +267,6 @@
       "imageAlt": "{{name}}, görsel {{index}}",
       "variant": "Seçenek",
       "perSize": "/ {{size}}",
-      "quantity": "Adet",
-      "decrease": "Azalt",
-      "increase": "Artır",
-      "addToCart": "Sepete ekle",
-      "cartSoon": "Sepet yakında: şimdilik ürünleri inceleyebilirsin.",
       "freeShipping": "₺750 ve üzeri siparişlerde ücretsiz kargo.",
       "details": "Ürün bilgileri",
       "origin": "Menşe",

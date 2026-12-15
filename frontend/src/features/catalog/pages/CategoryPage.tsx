@@ -6,7 +6,7 @@ import { useListCategories } from '@/shared/api/generated/endpoints/catalog/cata
 import type { CategoryResponse, ProductSort } from '@/shared/api/generated/model';
 import { cn } from '@/shared/lib/utils';
 import { Skeleton } from '@/shared/ui/skeleton';
-import { Breadcrumb } from '../components/Breadcrumb';
+import { Breadcrumb } from '@/shared/ui/breadcrumb';
 import { CatalogNotFound } from '../components/CatalogNotFound';
 import { ProductListingView } from '../components/ProductListingView';
 import { categoryImage } from '../lib/category-images';
