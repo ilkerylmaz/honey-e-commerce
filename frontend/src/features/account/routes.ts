@@ -29,6 +29,10 @@ export const accountRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('./pages/SecurityPage')).SecurityPage }),
   },
   {
+    path: 'favoriler',
+    lazy: async () => ({ Component: (await import('./pages/FavoritesPage')).FavoritesPage }),
+  },
+  {
     path: 'siparisler',
     lazy: async () => ({ Component: (await import('./pages/OrdersPage')).OrdersPage }),
   },

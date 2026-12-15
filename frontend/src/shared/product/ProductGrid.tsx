@@ -25,10 +25,14 @@ export function ProductGrid({ products, wide = false, className }: ProductGridPr
 }
 
 /** Placeholder cards while the first page loads. */
-export function ProductGridSkeleton({ count, wide = false }: { count: number; wide?: boolean }) {
+export function ProductGridSkeleton({
+  count,
+  wide = false,
+  className,
+}: Omit<ProductGridProps, 'products'> & { count: number }) {
   const { t } = useTranslation();
   return (
-    <div aria-busy="true" className={cn(gridClass, wide && 'xl:grid-cols-4')}>
+    <div aria-busy="true" className={cn(gridClass, wide && 'xl:grid-cols-4', className)}>
       <span className="sr-only">{t('catalog.listing.loading')}</span>
       {Array.from({ length: count }, (_, index) => (
         <ProductCardSkeleton key={index} />

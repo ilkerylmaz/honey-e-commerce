@@ -1,4 +1,4 @@
-import { LockKeyhole, MapPin, Package, UserRound } from 'lucide-react';
+import { Heart, LockKeyhole, MapPin, Package, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { signOut } from '@/shared/auth/session';
@@ -21,6 +21,7 @@ export function AccountLayout() {
     { to: '/hesabim', end: true, icon: UserRound, label: t('account.menu.profile') },
     { to: '/hesabim/adresler', end: false, icon: MapPin, label: t('account.menu.addresses') },
     { to: '/hesabim/guvenlik', end: true, icon: LockKeyhole, label: t('account.menu.security') },
+    { to: '/hesabim/favoriler', end: true, icon: Heart, label: t('account.menu.favorites') },
     { to: '/hesabim/siparisler', end: true, icon: Package, label: t('account.menu.orders') },
   ];
 

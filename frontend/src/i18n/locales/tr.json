@@ -123,6 +123,10 @@
       "seeOptions": "Seçenekleri gör"
     }
   },
+  "favorites": {
+    "toggle": "Favori: {{name}}",
+    "failed": "Favorilerin güncellenemedi."
+  },
   "cart": {
     "add": "Sepete ekle",
     "eyebrow": "Alışveriş / 01",
@@ -382,6 +386,7 @@
       "profile": "Kişisel bilgiler",
       "addresses": "Adreslerim",
       "security": "Güvenlik",
+      "favorites": "Favorilerim",
       "orders": "Siparişlerim"
     },
     "profile": {
@@ -467,6 +472,14 @@
         "cancel": "Vazgeç",
         "confirm": "Adresi sil"
       }
+    },
+    "favorites": {
+      "title": "Favorilerim",
+      "lead": "Beğendiğin ürünleri burada bulursun.",
+      "loadFailed": "Favorilerin yüklenemedi.",
+      "emptyTitle": "Henüz favorin yok",
+      "emptyText": "Ürünlerdeki kalbe dokunduğunda burada listelenir.",
+      "browse": "Ürünlere göz at"
     },
     "orders": {
       "title": "Siparişlerim",

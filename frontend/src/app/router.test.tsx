@@ -105,6 +105,7 @@ describe('routes', () => {
     ['/hesabim', tr.account.menu.profile, tr.account.profile.title],
     ['/hesabim/adresler', tr.account.menu.addresses, tr.account.addresses.title],
     ['/hesabim/guvenlik', tr.account.menu.security, tr.account.security.title],
+    ['/hesabim/favoriler', tr.account.menu.favorites, tr.account.favorites.title],
     ['/hesabim/siparisler', tr.account.menu.orders, tr.account.orders.title],
   ])('opens %s with its menu item marked as current', async (path, item, section) => {
     server.use(...signedInHandlers(), ...accountDataHandlers());

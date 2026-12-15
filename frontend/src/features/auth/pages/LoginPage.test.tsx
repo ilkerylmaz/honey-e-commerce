@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import tr from '@/i18n/locales/tr.json';
 import { useAuthStore } from '@/shared/auth/auth-store';
+import { useToastStore } from '@/shared/ui/toast-store';
 import { API, problem } from '@/test/auth';
 import { renderRoutes } from '@/test/render';
 import { server } from '@/test/server';
@@ -68,6 +69,57 @@ describe('LoginPage', () => {
 
     await screen.findByText('elsewhere');
     expect(router.state.location.pathname).toBe('/');
+  });
+
+  describe('with a favorite', () => {
+    const ID = '10000000-0000-4000-8000-000000000001';
+    const added: unknown[] = [];
+    const api = (answer: () => Response) => {
+      added.length = 0;
+      server.use(
+        http.post(`${API}/auth/login`, () => HttpResponse.json({ accessToken: 't' })),
+        http.put(`${API}/me/favorites/:id`, ({ params, request }) => {
+          added.push([params.id, request.headers.get('Authorization')]);
+          return answer();
+        }),
+      );
+    };
+
+    // Spec F3 §10, criterion 18.
+    it('adds the product before going back', async () => {
+      api(() => new HttpResponse(null, { status: 204 }));
+      const { router } = renderLogin(`/giris?next=%2Fkategori%2Fbal&favorite=${ID}`);
+
+      await fillAndSubmit();
+
+      await screen.findByText('elsewhere');
+      expect(added).toEqual([[ID, 'Bearer t']]);
+      expect(router.state.location.pathname).toBe('/kategori/bal');
+      expect(router.state.location.search).toBe('');
+    });
+
+    it('goes back and tells in a toast when the product cannot be added', async () => {
+      api(() => problem(409, 'FAVORITE_LIMIT_REACHED'));
+      const { router } = renderLogin(`/giris?next=%2Fkategori%2Fbal&favorite=${ID}`);
+
+      await fillAndSubmit();
+
+      await screen.findByText('elsewhere');
+      expect(router.state.location.pathname).toBe('/kategori/bal');
+      expect(useToastStore.getState().toasts).toMatchObject([
+        { tone: 'error', lines: [tr.errors.FAVORITE_LIMIT_REACHED] },
+      ]);
+    });
+
+    it('ignores a value that is no product id', async () => {
+      api(() => new HttpResponse(null, { status: 204 }));
+      renderLogin('/giris?favorite=..%2F..%2Fcart');
+
+      await fillAndSubmit();
+
+      await screen.findByText('elsewhere');
+      expect(added).toEqual([]);
+    });
   });
 
   it('shows wrong credentials from the error code', async () => {

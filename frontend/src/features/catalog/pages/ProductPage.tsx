@@ -9,6 +9,7 @@ import type {
   ProductDetailResponse,
   VariantResponse,
 } from '@/shared/api/generated/model';
+import { FavoriteButton } from '@/shared/favorites/FavoriteButton';
 import { cn } from '@/shared/lib/utils';
 import { variantLabel } from '@/shared/lib/variant-label';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -110,9 +111,12 @@ function ProductView({ product }: { product: ProductDetailResponse }) {
           <p className="eyebrow">
             {[product.category.name, product.originRegion].filter(hasText).join(' / ')}
           </p>
-          <h1 className="text-[2.75rem] leading-[1.06] tracking-[-0.03em] text-ink md:text-page">
-            {product.name}
-          </h1>
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="min-w-0 text-[2.75rem] leading-[1.06] tracking-[-0.03em] break-words text-ink md:text-page">
+              {product.name}
+            </h1>
+            <FavoriteButton product={product} className="mt-1 size-12" />
+          </div>
           {hasText(product.shortDescription) && (
             <p className="text-body text-muted-foreground">{product.shortDescription}</p>
           )}
