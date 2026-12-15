@@ -1,13 +1,15 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
+import { StrictMode } from 'react';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import tr from '@/i18n/locales/tr.json';
 import { signOut } from '@/shared/auth/session';
 import { useCartUiStore } from '@/shared/cart/cart-ui-store';
 import { useGuestCartStore } from '@/shared/cart/guest-cart-store';
+import { useToastStore } from '@/shared/ui/toast-store';
 import { API, guestHandlers, problem, profile, signedInHandlers } from '@/test/auth';
 import { cartApi, chestnut, pine, V1, V2, V3 } from '@/test/cart';
 import { fakeJwt } from '@/test/jwt';
@@ -72,6 +74,10 @@ describe('cart', () => {
       import('@/features/auth/pages/LoginPage'),
     ]);
   }, 30_000);
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   // Criteria 1 and 9, and the phase's finish line (PLAN §15).
   it('merges what a guest added with the account’s cart after signing in', async () => {
@@ -145,6 +151,93 @@ describe('cart', () => {
       mergeId,
     });
     expect(useGuestCartStore.getState().items).toEqual([]);
+  });
+
+  // React runs the effects twice in StrictMode, and another tab may send its token meanwhile.
+  it('merges once, also when another tab brings the session', async () => {
+    useGuestCartStore.getState().replaceItems([{ variantId: V1, quantity: 2 }]);
+    const api = cartApi({ [V1]: chestnut });
+    server.use(
+      ...guestHandlers(),
+      http.get(`${API}/me`, () => HttpResponse.json(profile())),
+      http.post(`${API}/cart/merge`, async () => {
+        await delay(50);
+        return undefined;
+      }),
+    );
+    render(
+      <StrictMode>
+        <Providers>
+          <RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/sepet'] })} />
+        </Providers>
+      </StrictMode>,
+    );
+    expect(await cartButton(2)).toBeInTheDocument();
+    await screen.findByRole('link', { name: tr.cart.signInToContinue });
+
+    const otherTab = new BroadcastChannel('kovan-auth');
+    otherTab.postMessage({ type: 'token', accessToken: fakeJwt('user-a') });
+    otherTab.postMessage({ type: 'token', accessToken: fakeJwt('user-a', { n: 2 }) });
+
+    expect(await screen.findByRole('button', { name: tr.cart.checkout })).toBeInTheDocument();
+    expect(api.calls.filter((call) => call === 'POST /cart/merge')).toHaveLength(1);
+    expect(api.stored).toEqual([{ variantId: V1, quantity: 2 }]);
+    otherTab.close();
+  });
+
+  it('tells nobody about a merge that ends after signing out', async () => {
+    useGuestCartStore.getState().replaceItems([{ variantId: V1, quantity: 9 }]);
+    const api = cartApi({ [V1]: chestnut }, [{ variantId: V1, quantity: 9 }]);
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    server.use(
+      ...signedInHandlers(),
+      http.post(`${API}/auth/logout`, () => new HttpResponse(null, { status: 204 })),
+      http.post(`${API}/cart/merge`, async () => {
+        api.calls.push('merge held');
+        await held;
+        return undefined;
+      }),
+    );
+    renderAt('/sepet');
+    await waitFor(() => expect(api.calls).toContain('merge held'));
+
+    await act(() => signOut());
+    answer();
+    await waitFor(() => expect(api.stored).toEqual([{ variantId: V1, quantity: 10 }]));
+    // Time for the answer to arrive and be handled.
+    await act(() => delay(50));
+
+    expect(useToastStore.getState().toasts).toEqual([]);
+    expect(useCartUiStore.getState().notices).toEqual([]);
+    expect(await cartButton(0)).toBeInTheDocument();
+  });
+
+  // Criteria 3 and 6. Answers count as fresh for 30 seconds (app/query-client.ts).
+  it('shows the current price and stock when the cart is opened again', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const api = cartApi({ [V1]: chestnut, [V2]: { ...pine, stock: 0 } }, [
+      { variantId: V1, quantity: 1 },
+      { variantId: V2, quantity: 1 },
+    ]);
+    server.use(...signedInHandlers());
+    const router = renderAt('/sepet');
+    const summary = () => screen.getByRole('region', { name: tr.cart.summary.title });
+    expect(await cartButton(1)).toBeInTheDocument();
+    expect(within(summary()).getByText('₺300,00')).toBeInTheDocument();
+    expect(screen.getByText(tr.product.stockStatus.OUT_OF_STOCK)).toBeInTheDocument();
+
+    await act(() => router.navigate('/durum'));
+    api.variants = { [V1]: { ...chestnut, price: 350 }, [V2]: { ...pine, stock: 4 } };
+    vi.setSystemTime(Date.now() + 31_000);
+    await act(() => router.navigate('/sepet'));
+
+    expect(await cartButton(2)).toBeInTheDocument();
+    expect(within(summary()).getByText('₺550,00')).toBeInTheDocument();
+    expect(screen.queryByText(tr.product.stockStatus.OUT_OF_STOCK)).not.toBeInTheDocument();
+    expect(screen.queryByText(tr.cart.notices.title)).not.toBeInTheDocument();
   });
 
   it('leaves nothing in the browser after signing out', async () => {

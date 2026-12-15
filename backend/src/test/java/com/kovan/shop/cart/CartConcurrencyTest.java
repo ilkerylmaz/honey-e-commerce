@@ -56,6 +56,21 @@ class CartConcurrencyTest extends CartApiTest {
         }
     }
 
+    /** Spec F3 §5.2: a merge locks the cart, so an addition at the same moment is not lost. */
+    @Test
+    void mergeAndAdditionAtOnceBothCount() throws Exception {
+        for (int round = 0; round < ROUNDS; round++) {
+            userId = customer();
+            UUID honey = variant("10.00", 50);
+            UUID pollen = variant("10.00", 50);
+
+            assertThat(together(() -> merge(UUID.randomUUID(), item(honey, 2), item(pollen, 1)), () -> add(honey, 3)))
+                    .containsExactly(200, 200);
+
+            assertThat(lines(ok(getCart()))).containsExactlyInAnyOrder(line(honey, 5), line(pollen, 1));
+        }
+    }
+
     /** Spec F3 §3 "Favoriler": 200 is the limit, also for two requests at once. */
     @Test
     void concurrentFavoritesCannotPassTheLimit() throws Exception {

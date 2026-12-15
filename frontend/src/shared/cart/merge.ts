@@ -18,12 +18,12 @@ async function merge(queryClient: QueryClient): Promise<void> {
   }
   const cart = await mergeCart({ mergeId, items });
   // First the cache, then the guest cart: emptying it lets useCart read the account's cart.
-  await storeAccountCart(queryClient, cart, owner);
+  const stillSignedIn = await storeAccountCart(queryClient, cart, owner);
   if (useGuestCartStore.getState().mergeId === mergeId) {
     useGuestCartStore.getState().clear();
   }
   const notices = corrections(cart.notices);
-  if (notices.length > 0) {
+  if (stillSignedIn && notices.length > 0) {
     showToast({
       title: i18n.t('cart.notices.title'),
       lines: notices.map((notice) => cartNoticeText(notice, i18n.t)),

@@ -26,17 +26,22 @@ export function storeGuestCart(queryClient: QueryClient, cart: CartResponse): vo
 
 export const currentOwner = () => sessionOwner(useAuthStore.getState().accessToken);
 
-/** Caches the account's cart from a write's answer, unless the session has changed since. */
+/**
+ * Caches the account's cart from a write's answer, unless the session has changed since. Returns
+ * whether it did: if not, the answer is somebody else's and nothing of it may be shown.
+ */
 export async function storeAccountCart(
   queryClient: QueryClient,
   cart: CartResponse,
   owner: string | null,
-): Promise<void> {
+): Promise<boolean> {
   // A read that started before the write would overwrite the newer answer.
   await queryClient.cancelQueries({ queryKey: getGetCartQueryKey() });
-  if (owner !== null && owner === currentOwner()) {
-    queryClient.setQueryData(getGetCartQueryKey(), cart);
+  if (owner === null || owner !== currentOwner()) {
+    return false;
   }
+  queryClient.setQueryData(getGetCartQueryKey(), cart);
+  return true;
 }
 
 let last: Promise<unknown> = Promise.resolve();

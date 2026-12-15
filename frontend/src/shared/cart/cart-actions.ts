@@ -27,8 +27,9 @@ async function changeAccountCart(
 ): Promise<void> {
   const owner = currentOwner();
   const cart = await request();
-  await storeAccountCart(queryClient, cart, owner);
-  useCartUiStore.getState().addNotices(cart.notices);
+  if (await storeAccountCart(queryClient, cart, owner)) {
+    useCartUiStore.getState().addNotices(cart.notices);
+  }
 }
 
 /** @param check throws if the calculated cart must not be kept */

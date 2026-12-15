@@ -143,6 +143,21 @@ describe('cart actions and the session', () => {
     expect(queryClient.getQueryData(getGetCartQueryKey())).toBeUndefined();
   });
 
+  it('reports nothing of an answer that arrives after signing out', async () => {
+    cartApi({ [V1]: { ...chestnut, stock: 1 } });
+    useAuthStore.getState().setToken('token');
+    server.use(
+      http.post(`${API}/cart/items`, () => {
+        useAuthStore.getState().clear();
+        return undefined;
+      }),
+    );
+
+    await setup().add(V1, 5);
+
+    expect(useCartUiStore.getState().notices).toEqual([]);
+  });
+
   it('rejects a change of a line that is gone', async () => {
     cartApi({ [V1]: chestnut });
     useAuthStore.getState().setToken('token');

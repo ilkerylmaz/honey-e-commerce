@@ -1,7 +1,7 @@
 # F3: Sepet ve favoriler
 
 - **Faz:** 3 (`docs/PLAN.md` §6.3, §8.1, §15)
-- **Durum:** Onaylandı (3.0, 2026-12-14)
+- **Durum:** Onaylandı (3.0, 2026-12-14); Faz 3 uygulaması #31–#34 ile tamamlandı, 3.3'te incelendi (`F3-cart-test-matrix.md`)
 - **İlgili kararlar:** ADR-0006 (para), ADR-0010 (modül arayüzü)
 - **Dayanak:** PLAN §1.2, §6.3, §8.1, §10. Bu spec onlarla çelişirse spec geçerlidir (bkz. §3, "Plan'dan sapmalar").
 - **Tasarım:** Figma `D9FQKaR02T5Rt722jYAnj8`, "Sepetim" frame'i `5:60` (içerik `5:62`; tablet ve mobil sürümleri "Sepetim — Tablet 834", "Sepetim — Mobile 390"). Yan çekmece ve favoriler için tasarım yok: vitrin ve Hesabım tasarım dili kullanılır.
@@ -177,7 +177,8 @@ Davranış:
 - **Girişte birleştirme:** oturum her açıldığında (giriş sayfası ve oturum açan diğer akışlar), misafir sepeti boş değilse `merge` çağrılır; başarıdan sonra misafir sepeti temizlenir. Hata olursa misafir sepeti korunur, bir sonraki sayfa yüklemesinde tekrar denenir (aynı `mergeId`). Çift çağrıyı önlemek için tek uçuş (single-flight), oturum kodundaki kalıpla.
 - **Misafir sepeti çok sekme:** localStorage `storage` olayıyla eşitlenir.
 - **Misafirin eklemesi** `POST /cart/preview` ile doğrulanır: satılamayan veya tükenen ürün hesaptakiyle aynı hatayla reddedilir, düzeltilmiş liste tarayıcıya yazılır. Boş misafir sepeti istek atmaz.
-- **Çıkışta** misafir sepeti de temizlenir.
+- **Çıkışta** misafir sepeti de temizlenir. Çıkıştan sonra gelen bir sepet yanıtından hiçbir şey gösterilmez.
+- **Önbellek:** sepet yanıtı 30 saniye taze sayılır (uygulamanın genel ayarı). Bu sürede yeniden açılan sepet eski fiyatı gösterebilir. Ödeme tutarını Faz 4'te sunucu yeniden hesaplar.
 - **Favori kalbi:** kartta ve detayda. Giriş yapmışsa iyimser (optimistic) günceller, hata olursa geri alır. Misafirse `/giris?next=<şimdiki adres>&favorite=<productId>`; giriş sonrası ürün favoriye eklenir ve `next`'e dönülür. Ekleme başarısız olursa toast gösterilir, dönüş yine olur. Bilinen sınır: misafir giriş yerine yeni hesap açarsa favori isteği taşınmaz, çünkü kayıt oturum açmaz.
 - **Favoriler sayfası:** ürün kartları ızgarası, kartta kalp (çıkarınca listeden düşer), "Daha fazla yükle", boş durum.
 - Tüm metinler i18n anahtarıyla; bildirim ve hata kodlarının `tr.json` karşılıkları eklenir. Fiyatlar `₺349,90` biçiminde.
