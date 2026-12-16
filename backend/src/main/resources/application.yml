@@ -38,6 +38,25 @@ spring:
     scheduling:
       pool:
         size: 3
+  # Events with a @TransactionalEventListener are stored with the change they report and stay until the listener has
+  # succeeded (spec F4 §8, V12). EventPublicationMaintenance hands failed ones to their listener again every 5 minutes.
+  modulith:
+    events:
+      jdbc:
+        schema: shop
+        # Flyway creates the table.
+        schema-initialization:
+          enabled: false
+      resubmission:
+        # About 3 days. The row stays, as ABANDONED.
+        abandon-after-attempts: 864
+      # The application stopped before the listener was done: counts as failed after this time. Far longer than a listener
+      # takes, or it would run twice.
+      staleness:
+        published: 15m
+        processing: 15m
+        resubmitted: 15m
+        check-interval: 5m
   # The only upload is a product image of at most 5 MB (spec F2 §3); the request adds the alt text and the multipart
   # framing. Larger requests get 413 IMAGE_TOO_LARGE.
   servlet:
@@ -46,6 +65,11 @@ spring:
       max-request-size: 6MB
       # Parse a multipart body only when the image endpoint asks for its parts, never earlier (e.g. in a filter).
       resolve-lazily: true
+
+logging:
+  level:
+    # Reports at INFO, several lines every few minutes, that no publication is stale.
+    org.springframework.modulith.events.core.DefaultEventPublicationRegistry: warn
 
 server:
   shutdown: graceful

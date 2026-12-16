@@ -1,7 +1,9 @@
 package com.kovan.shop.notification.application;
 
+import com.kovan.shop.notification.MailNotSentException;
 import com.kovan.shop.notification.MailRecipient;
 import com.kovan.shop.notification.NotificationApi;
+import com.kovan.shop.notification.OrderConfirmation;
 import com.kovan.shop.notification.infrastructure.ComposedMail;
 import com.kovan.shop.notification.infrastructure.MailComposer;
 import com.kovan.shop.notification.infrastructure.MailSettings;
@@ -19,7 +21,8 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 /**
- * Sends the mails of {@link NotificationApi} over SMTP, each on Spring Boot's {@code applicationTaskExecutor}.
+ * Sends the mails of {@link NotificationApi} over SMTP, each on Spring Boot's {@code applicationTaskExecutor} except the
+ * order confirmation, which is sent on the caller's thread.
  *
  * <p>Logs carry the masked recipient and, on failure, only the exception types: SMTP error messages often quote the
  * address, and the mail body holds secret links.
@@ -75,21 +78,36 @@ class MailNotificationService implements NotificationApi {
                 Map.of("lockDuration", composer.describe(lockDuration), "resetLink", resetLink));
     }
 
+    @Override
+    public void sendOrderConfirmation(MailRecipient recipient, OrderConfirmation order) {
+        try {
+            deliver(
+                    MailTemplate.ORDER_CONFIRMATION,
+                    recipient,
+                    composer.composeOrderConfirmation(recipient.firstName(), order));
+        } catch (MessagingException | RuntimeException ex) {
+            throw new MailNotSentException("Mail " + MailTemplate.ORDER_CONFIRMATION + " not sent: " + causes(ex));
+        }
+    }
+
     /** Never throws: the caller's request has already succeeded; the user can ask again. */
     private void send(MailTemplate template, MailRecipient recipient, Map<String, Object> variables) {
         try {
-            ComposedMail mail = composer.compose(template, recipient.firstName(), variables);
-            MimeMessage message = sender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setFrom(settings.from());
-            helper.setTo(recipient.email());
-            helper.setSubject(mail.subject());
-            helper.setText(mail.text(), mail.html());
-            sender.send(message);
-            log.info("Mail {} sent to {}", template, recipient);
+            deliver(template, recipient, composer.compose(template, recipient.firstName(), variables));
         } catch (MessagingException | RuntimeException ex) {
             log.warn("Mail {} to {} could not be sent: {}", template, recipient, causes(ex));
         }
+    }
+
+    private void deliver(MailTemplate template, MailRecipient recipient, ComposedMail mail) throws MessagingException {
+        MimeMessage message = sender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+        helper.setFrom(settings.from());
+        helper.setTo(recipient.email());
+        helper.setSubject(mail.subject());
+        helper.setText(mail.text(), mail.html());
+        sender.send(message);
+        log.info("Mail {} sent to {}", template, recipient);
     }
 
     /** Exception types along the cause chain, without their messages. */

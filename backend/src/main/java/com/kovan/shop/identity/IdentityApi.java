@@ -17,6 +17,9 @@ public interface IdentityApi {
      */
     CustomerAccount lockCustomer(UUID userId);
 
+    /** The customer as stored now, a banned one too; empty if the account is deleted or unknown. Locks nothing. */
+    Optional<CustomerAccount> findCustomer(UUID userId);
+
     /** The address if it is one of this user's; empty for an unknown one and for another user's. */
     Optional<CustomerAddress> address(UUID userId, UUID addressId);
 }

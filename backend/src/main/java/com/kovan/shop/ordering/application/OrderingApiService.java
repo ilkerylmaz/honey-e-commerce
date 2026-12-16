@@ -5,6 +5,7 @@ import com.kovan.shop.common.domain.DomainException;
 import com.kovan.shop.common.domain.ErrorCodes;
 import com.kovan.shop.identity.CustomerAccount;
 import com.kovan.shop.identity.IdentityApi;
+import com.kovan.shop.ordering.OrderPaid;
 import com.kovan.shop.ordering.OrderingApi;
 import com.kovan.shop.ordering.PaidCard;
 import com.kovan.shop.ordering.PayableOrder;
@@ -19,6 +20,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -34,12 +36,15 @@ class OrderingApiService implements OrderingApi {
     private final OrderRepository orders;
     private final IdentityApi identity;
     private final CartApi cart;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    OrderingApiService(OrderRepository orders, IdentityApi identity, CartApi cart, Clock clock) {
+    OrderingApiService(
+            OrderRepository orders, IdentityApi identity, CartApi cart, ApplicationEventPublisher events, Clock clock) {
         this.orders = orders;
         this.identity = identity;
         this.cart = cart;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -80,6 +85,7 @@ class OrderingApiService implements OrderingApi {
         Order order = locked(orderId);
         order.markPaid(card, clock.instant());
         cart.removeOrdered(order.getUserId(), order.quantities());
+        events.publishEvent(new OrderPaid(orderId));
         log.info("Order {} paid", order.getNumber());
         return order.getItems().stream().map(OrderItem::getId).collect(Collectors.toUnmodifiableSet());
     }

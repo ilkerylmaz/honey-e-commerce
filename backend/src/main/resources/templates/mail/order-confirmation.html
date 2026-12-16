@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title th:text="#{mail.order-confirmation.subject(${orderNumber})}">Subject</title>
+</head>
+<body style="margin: 0; padding: 24px; font-family: Arial, Helvetica, sans-serif; color: #1f2937; line-height: 1.5;">
+  <p th:if="${firstName != null}" th:text="#{mail.greeting(${firstName})}">Greeting</p>
+  <p th:unless="${firstName != null}" th:text="#{mail.greeting.anonymous}">Greeting</p>
+  <p th:text="#{mail.order-confirmation.intro}">Intro</p>
+  <p style="font-weight: bold;" th:text="#{mail.order-confirmation.number(${orderNumber})}">Number</p>
+  <table role="presentation" cellpadding="0" cellspacing="0" style="width: 100%; max-width: 560px; border-collapse: collapse;">
+    <tr th:each="line : ${lines}">
+      <td style="padding: 10px 16px 10px 0; border-bottom: 1px solid #e5e7eb;">
+        <span th:text="${line['name']}">Product</span><br>
+        <span style="font-size: 13px; color: #6b7280;"
+              th:text="#{mail.order-confirmation.quantity(${line['quantity']}, ${line['unitPrice']})}">Quantity</span>
+      </td>
+      <td style="padding: 10px 0; border-bottom: 1px solid #e5e7eb; text-align: right; vertical-align: top; white-space: nowrap;"
+          th:text="${line['total']}">Total</td>
+    </tr>
+    <tr>
+      <td style="padding: 10px 16px 2px 0;" th:text="#{mail.order-confirmation.subtotal}">Subtotal</td>
+      <td style="padding: 10px 0 2px; text-align: right; white-space: nowrap;" th:text="${subtotal}">Subtotal</td>
+    </tr>
+    <tr>
+      <td style="padding: 2px 16px 2px 0;" th:text="#{mail.order-confirmation.shipping}">Shipping</td>
+      <td style="padding: 2px 0; text-align: right; white-space: nowrap;" th:text="${shippingFee}">Shipping</td>
+    </tr>
+    <tr style="font-weight: bold;">
+      <td style="padding: 2px 16px 2px 0;" th:text="#{mail.order-confirmation.total}">Total</td>
+      <td style="padding: 2px 0; text-align: right; white-space: nowrap;" th:text="${grandTotal}">Total</td>
+    </tr>
+    <tr style="font-size: 13px; color: #6b7280;">
+      <td style="padding: 2px 16px 2px 0;" th:text="#{mail.order-confirmation.tax}">Tax</td>
+      <td style="padding: 2px 0; text-align: right; white-space: nowrap;" th:text="${taxTotal}">Tax</td>
+    </tr>
+  </table>
+  <p style="margin-bottom: 0; font-weight: bold;" th:text="#{mail.order-confirmation.address}">Address</p>
+  <p style="margin-top: 4px;"><th:block th:each="part : ${address}"><span th:text="${part}">Address</span><br></th:block></p>
+  <p>
+    <a th:href="${link}" th:text="#{mail.order-confirmation.action}"
+       style="display: inline-block; padding: 12px 20px; background: #b45309; color: #ffffff; text-decoration: none; border-radius: 6px;">Action</a>
+  </p>
+  <p th:text="#{mail.link-fallback}">Fallback</p>
+  <p style="word-break: break-all; font-size: 13px;" th:text="${link}">Link</p>
+  <hr style="border: none; border-top: 1px solid #e5e7eb;">
+  <p style="font-size: 12px; color: #6b7280;" th:text="#{mail.footer}">Footer</p>
+</body>
+</html>

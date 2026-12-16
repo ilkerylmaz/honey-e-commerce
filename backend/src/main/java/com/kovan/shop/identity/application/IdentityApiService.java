@@ -4,7 +4,9 @@ import com.kovan.shop.identity.CustomerAccount;
 import com.kovan.shop.identity.CustomerAddress;
 import com.kovan.shop.identity.IdentityApi;
 import com.kovan.shop.identity.domain.User;
+import com.kovan.shop.identity.domain.UserStatus;
 import com.kovan.shop.identity.infrastructure.AddressRepository;
+import com.kovan.shop.identity.infrastructure.UserRepository;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -16,25 +18,38 @@ import org.springframework.transaction.annotation.Transactional;
 class IdentityApiService implements IdentityApi {
 
     private final AccountAccess accounts;
+    private final UserRepository users;
     private final AddressRepository addresses;
 
-    IdentityApiService(AccountAccess accounts, AddressRepository addresses) {
+    IdentityApiService(AccountAccess accounts, UserRepository users, AddressRepository addresses) {
         this.accounts = accounts;
+        this.users = users;
         this.addresses = addresses;
     }
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public CustomerAccount lockCustomer(UUID userId) {
-        User user = accounts.shareLive(userId);
-        return new CustomerAccount(
-                user.getId(), user.getFirstName(), user.getLastName(), user.getEmail(), user.isEmailVerified());
+        return customer(accounts.shareLive(userId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<CustomerAccount> findCustomer(UUID userId) {
+        return users.findById(userId)
+                .filter(user -> user.getStatus() != UserStatus.DELETED)
+                .map(IdentityApiService::customer);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<CustomerAddress> address(UUID userId, UUID addressId) {
         return addresses.findOfUser(addressId, userId).map(AddressView::of).map(IdentityApiService::address);
+    }
+
+    private static CustomerAccount customer(User user) {
+        return new CustomerAccount(
+                user.getId(), user.getFirstName(), user.getLastName(), user.getEmail(), user.isEmailVerified());
     }
 
     private static CustomerAddress address(AddressView address) {

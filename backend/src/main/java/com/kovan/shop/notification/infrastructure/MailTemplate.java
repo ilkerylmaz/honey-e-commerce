@@ -9,7 +9,8 @@ public enum MailTemplate {
     EXISTING_ACCOUNT("existing-account"),
     PASSWORD_RESET("password-reset"),
     PASSWORD_CHANGED("password-changed"),
-    ACCOUNT_LOCKED("account-locked");
+    ACCOUNT_LOCKED("account-locked"),
+    ORDER_CONFIRMATION("order-confirmation");
 
     private final String templateName;
 
