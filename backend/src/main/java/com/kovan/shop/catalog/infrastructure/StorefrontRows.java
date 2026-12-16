@@ -69,6 +69,8 @@ public final class StorefrontRows {
     public record VariantSnapshotRow(
             UUID variantId,
             UUID productId,
+            String sku,
+            ProductType productType,
             String productSlug,
             String productName,
             ImageRow cover,
@@ -77,6 +79,7 @@ public final class StorefrontRows {
             Packaging packaging,
             String originRegion,
             BigDecimal price,
+            int taxRate,
             int stockQuantity,
             int lowStockThreshold,
             boolean sellable) {}

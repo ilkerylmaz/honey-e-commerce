@@ -197,9 +197,9 @@ public class StorefrontQueries {
     /** These variants with their products, also inactive ones, in no particular order. At least one id. */
     public List<VariantSnapshotRow> findVariants(Collection<UUID> ids) {
         return jdbc.sql("""
-                        SELECT v.id, v.product_id, pt.slug, pt.name, v.weight_grams, v.volume_ml, v.packaging,
-                               p.origin_region, v.price, v.stock_quantity, v.low_stock_threshold,
-                               v.is_active AND p.is_active AND c.is_active AS sellable,
+                        SELECT v.id, v.product_id, v.sku, p.product_type, pt.slug, pt.name, v.weight_grams, v.volume_ml,
+                               v.packaging, p.origin_region, v.price, p.tax_rate, v.stock_quantity,
+                               v.low_stock_threshold, v.is_active AND p.is_active AND c.is_active AS sellable,
                         """
                         + COVER_COLUMNS
                         + VISIBLE_FROM
@@ -211,6 +211,8 @@ public class StorefrontQueries {
                 .query((rs, row) -> new VariantSnapshotRow(
                         rs.getObject("id", UUID.class),
                         rs.getObject("product_id", UUID.class),
+                        rs.getString("sku"),
+                        ProductType.valueOf(rs.getString("product_type")),
                         rs.getString("slug"),
                         rs.getString("name"),
                         cover(rs),
@@ -219,6 +221,7 @@ public class StorefrontQueries {
                         enumOrNull(Packaging.class, rs.getString("packaging")),
                         rs.getString("origin_region"),
                         rs.getBigDecimal("price"),
+                        rs.getInt("tax_rate"),
                         rs.getInt("stock_quantity"),
                         rs.getInt("low_stock_threshold"),
                         rs.getBoolean("sellable")))

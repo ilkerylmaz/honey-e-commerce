@@ -185,7 +185,7 @@ Validasyon alan kodları §6.2'dedir. Var olmayan kaynak, pasif ürün ve bilinm
 - Kod `com.kovan.shop.catalog.{api,application,domain,infrastructure}` altındadır; `storage` ayrı bir modüldür. Catalog, storage'ın **kök paketindeki** `FileStorage` arayüzünü kullanır (ADR-0010).
 - Catalog başka modülün repository veya entity'sine erişmez. Bu fazda catalog'u çağıran modül yoktur; `CatalogApi` F3'te eklenir.
 - Admin yazma işlemleri sonrası catalog kök paketinde `CatalogAdminAction` event'i yayınlar: `actorUserId`, `action` (`PRODUCT_CREATED`, `PRODUCT_UPDATED`, `PRODUCT_ACTIVATED`, `VARIANT_STOCK_CHANGED` …), `entityType`, `entityId`, `before`, `after`. Dinleyicisi Faz 5'te (audit) yazılır; bu fazda dinleyici yoktur, event'in yayınlandığı testle doğrulanır. Kart verisi gibi hassas alan zaten yoktur.
-- `StockLow` event'i Faz 4'te stok düşümüyle birlikte eklenir.
+- `StockLow` event'i, onu dinleyen bir modül olduğunda eklenir (admin bildirimi, PLAN §5.3). Faz 4'ün stok düşümü onu yayınlamaz: kök pakete yalnızca kullanılan tipler girer (ADR-0010).
 
 ## 9. Frontend
 

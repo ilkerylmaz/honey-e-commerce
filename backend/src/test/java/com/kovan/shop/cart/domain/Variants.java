@@ -1,5 +1,6 @@
 package com.kovan.shop.cart.domain;
 
+import com.kovan.shop.catalog.ProductType;
 import com.kovan.shop.catalog.StockStatus;
 import com.kovan.shop.catalog.VariantSnapshot;
 import java.math.BigDecimal;
@@ -26,6 +27,8 @@ final class Variants {
         return new VariantSnapshot(
                 UUID.randomUUID(),
                 UUID.randomUUID(),
+                "BAL-250",
+                ProductType.HONEY,
                 "bal",
                 "Bal",
                 null,
@@ -34,7 +37,9 @@ final class Variants {
                 null,
                 null,
                 new BigDecimal(price),
+                1,
                 stock,
+                5,
                 StockStatus.ofVariant(stock, 5),
                 sellable);
     }
