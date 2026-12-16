@@ -1,4 +1,4 @@
-package com.kovan.shop.ordering.api;
+package com.kovan.shop.common.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

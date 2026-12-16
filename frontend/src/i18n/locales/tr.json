@@ -744,7 +744,19 @@
     "IMAGE_ORDER_MISMATCH": "Görsel listesi değişmiş. Sayfayı yenileyip sıralamayı tekrar yap.",
     "ADDRESS_NOT_FOUND": "Seçtiğin adres bulunamadı. Listeden yeniden seç.",
     "NOTE_INVALID_CHARACTERS": "Satır sonu veya görünmeyen karakterler kullanma.",
+    "CARD_NUMBER_INVALID": "Kart numarasını kontrol et.",
+    "CARD_EXPIRED": "Son kullanma tarihini kontrol et.",
+    "CARD_CVC_INVALID": "Güvenlik kodunu kontrol et.",
+    "CARD_HOLDER_INVALID": "Kart üzerindeki ismi kontrol et.",
     "INVALID": "Bu alanı kontrol et."
+  },
+  "paymentFailure": {
+    "THREEDS_FAILED": "3D Secure doğrulaması tamamlanamadı. Tekrar dene.",
+    "INSUFFICIENT_FUNDS": "Kartının bakiyesi veya limiti yetersiz. Başka bir kart dene.",
+    "CARD_EXPIRED": "Kartının son kullanma tarihi geçmiş. Başka bir kart dene.",
+    "CVC_INVALID": "Güvenlik kodu hatalı. Kontrol edip tekrar dene.",
+    "CARD_NOT_PERMITTED": "Kartın bu işleme kapalı. Bankanla görüş veya başka bir kart dene.",
+    "CARD_DECLINED": "Bankan ödemeyi onaylamadı. Başka bir kart dene."
   },
   "health": {
     "title": "Sistem durumu",
@@ -791,7 +803,11 @@
     "CHECKOUT_TOTAL_CHANGED": "Sepetinin tutarı değişti. Yeni toplamı kontrol edip tekrar onayla.",
     "IDEMPOTENCY_KEY_REUSED": "Bu sipariş isteği daha önce farklı bilgilerle gönderilmiş. Sayfayı yenileyip tekrar dene.",
     "ORDER_INVALID_TRANSITION": "Sipariş bu duruma geçirilemez.",
+    "ORDER_NOT_PAYABLE": "Bu sipariş artık ödenemez. Süresi dolduysa sepetinden yeniden sipariş verebilirsin.",
     "PAYMENT_IN_PROGRESS": "Siparişinin ödeme sonucu bekleniyor. Birkaç dakika sonra tekrar dene.",
+    "PAYMENT_ALREADY_STARTED": "Bu ödeme zaten başlatılmış. Kart bilgilerini girip yeniden dene.",
+    "PAYMENT_CARD_REJECTED": "Kartın kabul edilmedi. Bilgilerini kontrol et veya başka bir kart dene.",
+    "PAYMENT_PROVIDER_UNAVAILABLE": "Ödeme sistemine ulaşılamadı, kartından para çekilmedi. Biraz sonra tekrar dene.",
     "UNKNOWN": "İşlem tamamlanamadı. Tekrar dene."
   }
 }

@@ -1,14 +1,14 @@
-package com.kovan.shop.ordering.api;
+package com.kovan.shop.common.api;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.InetAddress;
 
 /** Where a request came from: the direct peer address for now, as in identity (spec F1 §6.3). */
-final class ClientAddress {
+public final class ClientAddress {
 
     private ClientAddress() {}
 
-    static InetAddress of(HttpServletRequest request) {
+    public static InetAddress of(HttpServletRequest request) {
         return parse(request.getRemoteAddr());
     }
 

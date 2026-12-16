@@ -1,7 +1,7 @@
 package com.kovan.shop.ordering.api.dto;
 
+import com.kovan.shop.ordering.PaymentFailure;
 import com.kovan.shop.ordering.domain.Order;
-import com.kovan.shop.ordering.domain.PaymentFailure;
 import com.kovan.shop.ordering.domain.PaymentState;
 import io.swagger.v3.oas.annotations.media.Schema;
 

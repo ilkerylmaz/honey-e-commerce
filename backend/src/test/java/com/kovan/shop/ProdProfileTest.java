@@ -25,6 +25,7 @@ class ProdProfileTest extends IntegrationTest {
         registry.add("app.scheduling.enabled", () -> "false");
         // prod has no defaults for these either (see ProdSettingsRequiredTest).
         registry.add("app.frontend.url", () -> "https://shop.example");
+        registry.add("app.backend.url", () -> "https://api.shop.example");
         registry.add("spring.mail.host", () -> "smtp.example");
         registry.add("app.mail.from", () -> "Kovan <no-reply@shop.example>");
         registry.add("app.storage.supabase.url", () -> "https://project.supabase.example");
@@ -38,6 +39,14 @@ class ProdProfileTest extends IntegrationTest {
     @ValueSource(strings = {"/v3/api-docs", "/swagger-ui/index.html"})
     void apiDocumentationIsDisabled(String path) {
         assertThat(mvc.get().uri(path)).hasStatus(404);
+    }
+
+    /** The simulated bank (spec F4 §8.1). */
+    @Test
+    void paymentsAreNotSimulated() {
+        assertThat(mvc.get().uri("/api/v1/payments/mock/3ds?paymentId=1")).hasStatus(404);
+        assertThat(mvc.post().uri("/api/v1/payments/mock/3ds").param("paymentId", "1"))
+                .hasStatus(404);
     }
 
     @Test

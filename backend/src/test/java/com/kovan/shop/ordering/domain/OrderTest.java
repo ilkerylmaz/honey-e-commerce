@@ -2,9 +2,12 @@ package com.kovan.shop.ordering.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 import com.kovan.shop.cart.PurchasableLine;
 import com.kovan.shop.common.domain.DomainException;
+import com.kovan.shop.ordering.PaidCard;
+import com.kovan.shop.ordering.PaymentFailure;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
@@ -19,6 +22,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 class OrderTest {
 
     private static final Instant NOW = Instant.parse("2026-12-16T10:00:00Z");
+
+    private static final Instant LATE = NOW.plus(Duration.ofHours(1));
 
     private final UUID userId = UUID.randomUUID();
 
@@ -67,6 +72,73 @@ class OrderTest {
         ReflectionTestUtils.setField(order, "paidAt", NOW);
 
         assertThat(order.paymentState()).isEqualTo(PaymentState.PAID);
+    }
+
+    @Test
+    void payingAnOrder() {
+        Order order = order();
+        order.beginPayment(NOW);
+        assertThat(order.startCapture(NOW)).isTrue();
+        assertThat(order.paymentState()).isEqualTo(PaymentState.PROCESSING);
+
+        // The bank may take its time.
+        order.markPaid(new PaidCard("0008", "VISA"), LATE);
+
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.PAID);
+        assertThat(order.paymentState()).isEqualTo(PaymentState.PAID);
+        assertThat(order.getPaidAt()).isEqualTo(LATE);
+        assertThat(order.getPaidCardLast4()).isEqualTo("0008");
+    }
+
+    @Test
+    void aFailedPaymentLeavesTheOrderAsItWas() {
+        Order order = order();
+        order.startCapture(NOW);
+
+        order.paymentFailed(PaymentFailure.CARD_DECLINED);
+
+        assertThat(order.paymentState()).isEqualTo(PaymentState.AWAITING);
+        assertThat(order.getLastPaymentFailure()).isEqualTo(PaymentFailure.CARD_DECLINED);
+        order.beginPayment(NOW);
+        assertThat(order.getLastPaymentFailure()).isNull();
+        order.expire(LATE);
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.EXPIRED);
+    }
+
+    /** The last moment counts; the expiry job takes the order right after it. */
+    @Test
+    void theTimeToPayIsLimited() {
+        Instant last = NOW.plus(Duration.ofMinutes(15));
+        assertThat(order().startCapture(last)).isTrue();
+        assertThat(order().startCapture(last.plusNanos(1))).isFalse();
+        assertRefused("ORDER_NOT_PAYABLE", () -> order().beginPayment(last.plusNanos(1)));
+    }
+
+    @Test
+    void onlyOnePaymentAtATime() {
+        Order order = order();
+        order.startCapture(NOW);
+
+        assertThat(order.startCapture(NOW)).isFalse();
+        assertRefused("PAYMENT_IN_PROGRESS", () -> order.beginPayment(NOW));
+        assertRefused("PAYMENT_IN_PROGRESS", () -> order.beginPayment(LATE));
+    }
+
+    @ParameterizedTest
+    @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = "PENDING_PAYMENT")
+    void anyOtherOrderIsNotPayable(OrderStatus status) {
+        Order order = order();
+        ReflectionTestUtils.setField(order, "status", status);
+
+        assertRefused("ORDER_NOT_PAYABLE", () -> order.beginPayment(NOW));
+        assertThat(order.startCapture(NOW)).isFalse();
+        order.paymentFailed(PaymentFailure.THREEDS_FAILED);
+        assertThat(order.getLastPaymentFailure()).isNull();
+    }
+
+    @Test
+    void anOrderNobodyIsPayingCannotBecomePaid() {
+        assertThatIllegalStateException().isThrownBy(() -> order().markPaid(new PaidCard("0008", null), NOW));
     }
 
     private static void assertRefused(String code, Runnable action) {

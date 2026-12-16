@@ -55,6 +55,20 @@ final class SecurityPaths {
      */
     static final RequestMatcher MEDIA = pathPattern(HttpMethod.GET, "/media/**");
 
+    /**
+     * Where a bank's page sends the customer's browser back to (spec F4 §5.4, §8.2). Public: the callback proves itself by
+     * its signature. Like LOCATIONS it ignores any Authorization header.
+     */
+    static final String PAYMENT_CALLBACK_PATH = "/api/v1/payments/iyzico/callback";
+
+    /** The simulated bank (spec F4 §8.1). Unless payments are simulated, nothing is served here and it answers 404. */
+    static final String MOCK_BANK_PATH = "/api/v1/payments/mock/3ds";
+
+    static final RequestMatcher PAYMENT_PAGES = new OrRequestMatcher(
+            pathPattern(HttpMethod.POST, PAYMENT_CALLBACK_PATH),
+            pathPattern(HttpMethod.GET, MOCK_BANK_PATH),
+            pathPattern(HttpMethod.POST, MOCK_BANK_PATH));
+
     static final RequestMatcher API_DOCS = new OrRequestMatcher(
             pathPattern(HttpMethod.GET, "/v3/api-docs"),
             pathPattern(HttpMethod.GET, "/v3/api-docs/**"),

@@ -82,6 +82,8 @@ export * from './profileResponse';
 export * from './registerRequest';
 export * from './resetPasswordRequest';
 export * from './searchProductsParams';
+export * from './startPaymentRequest';
+export * from './startPaymentResponse';
 export * from './stockStatus';
 export * from './stockUpdateRequest';
 export * from './updateProfileRequest';

@@ -44,7 +44,11 @@ public final class ErrorCodes {
     public static final String CHECKOUT_TOTAL_CHANGED = "CHECKOUT_TOTAL_CHANGED";
     public static final String IDEMPOTENCY_KEY_REUSED = "IDEMPOTENCY_KEY_REUSED";
     public static final String ORDER_INVALID_TRANSITION = "ORDER_INVALID_TRANSITION";
+    public static final String ORDER_NOT_PAYABLE = "ORDER_NOT_PAYABLE";
     public static final String PAYMENT_IN_PROGRESS = "PAYMENT_IN_PROGRESS";
+    public static final String PAYMENT_ALREADY_STARTED = "PAYMENT_ALREADY_STARTED";
+    public static final String PAYMENT_CARD_REJECTED = "PAYMENT_CARD_REJECTED";
+    public static final String PAYMENT_PROVIDER_UNAVAILABLE = "PAYMENT_PROVIDER_UNAVAILABLE";
 
     private ErrorCodes() {}
 }

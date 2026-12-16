@@ -79,7 +79,7 @@ Tüm tablolar `shop` şemasında, RLS açık, policy yok. Para `numeric(12,2)`, 
 | `payment_transactions` | `id` PK · `payment_id` FK · `order_item_id` NULL FK → `order_items` (kargo kaleminde boş) · `provider_transaction_id` · `paid_price` |
 
 - Kısmi unique indeks: `payments(order_id) WHERE status IN ('AUTHORIZING', 'SUCCEEDED')`. Bir sipariş için iki kez para çekilmesini veritabanı da engeller.
-- Aynı migration'da Spring Modulith event kayıt tablosu oluşur. Şeması kullanılan sürümün dokümanından alınır; Modulith'in kendi tablo oluşturması kapalıdır.
+- Spring Modulith event kayıt tablosu bu migration'da değil, onu kullanan 4.4 paketinin `V12`'sindedir: şeması seçilecek kütüphaneye (JDBC ya da JPA) bağlıdır ve ancak onunla birlikte denenebilir. Modulith'in kendi tablo oluşturması kapalıdır.
 
 **Hiçbir tabloda kart numarası, CVC, son kullanma tarihi, bunların özeti (hash) ya da 3DS HTML'i bulunmaz.** Kart numarasının özeti de saklanmaz: olası numara sayısı az olduğu için özetten geri bulunabilir.
 
@@ -139,15 +139,15 @@ INITIATED ──► THREEDS_PENDING ──► AUTHORIZING ──► SUCCEEDED
 ### 5.4 Başlatma ve callback
 
 **Başlatma** (`POST /orders/{number}/payments`):
-1. Sipariş kilitlenir: `PENDING_PAYMENT` değilse ya da süresi dolduysa `409 ORDER_NOT_PAYABLE`; `capture_started_at` doluysa `409 PAYMENT_IN_PROGRESS`.
-2. Anahtar bu siparişte kullanıldıysa `409 PAYMENT_ALREADY_STARTED`.
+1. Müşteri (paylaşımlı) ve sipariş kilitlenir. Bekleyen siparişte `capture_started_at` doluysa, süresi dolmuş olsa da `409 PAYMENT_IN_PROGRESS`; sipariş `PENDING_PAYMENT` değilse ya da süresi dolduysa `409 ORDER_NOT_PAYABLE`.
+2. Anahtar bu siparişte kullanıldıysa `409 PAYMENT_ALREADY_STARTED`. Siparişteki `lastFailure` silinir: artık yeni denemeyi anlatır.
 3. Siparişin `INITIATED` ve `THREEDS_PENDING` denemeleri `FAILED` (`SUPERSEDED`) olur; yeni deneme `INITIATED` açılır. Commit.
-4. Transaction dışında `initialize` çağrılır. Başarılıysa `provider_payment_id` yazılır, `THREEDS_PENDING`. Kart reddedildiyse `FAILED` ve `422 PAYMENT_CARD_REJECTED`; iyzico'ya ulaşılamadıysa `FAILED` ve `502 PAYMENT_PROVIDER_UNAVAILABLE`. Yanıtın imzası doğrulanır.
+4. Transaction dışında `initialize` çağrılır. Başarılıysa `provider_payment_id` yazılır, `THREEDS_PENDING`. Kart reddedildiyse `FAILED` ve `422 PAYMENT_CARD_REJECTED`; iyzico'ya ulaşılamadıysa `FAILED` (`PROVIDER_UNAVAILABLE`) ve `502 PAYMENT_PROVIDER_UNAVAILABLE`. Yanıtın imzası doğrulanır. Yanıt beklenirken yeni bir deneme açıldıysa bu denemeye dokunulmaz; başarılı yanıtta `409 PAYMENT_ALREADY_STARTED` döner.
 
 **Callback:**
 1. Ödeme `conversationId` ile bulunur; imza sabit zamanlı karşılaştırmayla doğrulanır; `paymentId` geldiyse kayıtlı `provider_payment_id` ile aynı olmalıdır (iyzico onu yalnızca başarılı 3DS'te gönderir, o durumda zorunludur). Biri tutmazsa hiçbir şey değişmez, WARN loglanır, `303`.
 2. Ödeme `THREEDS_PENDING` değilse hiçbir şey yapılmaz (ikinci callback, yerine yenisi açılmış deneme).
-3. `mdStatus` 1 değilse ya da `status` `success` değilse `FAILED` (`THREEDS_FAILED`). Sipariş değişmez.
+3. `mdStatus` 1 değilse ya da `status` `success` değilse `FAILED` (`THREEDS_FAILED`). Siparişin durumu değişmez, yalnızca `lastFailure` yazılır.
 4. Sipariş kilitlenir. `PENDING_PAYMENT` değilse ya da süresi dolduysa ödeme `FAILED` (`ORDER_EXPIRED`) ve **`auth` çağrılmaz, para çekilmez**. Değilse `AUTHORIZING` ve `capture_started_at`. Commit.
 5. Transaction dışında `auth` (v2) çağrılır. Sonuç §5.5'teki kurallarla tek transaction'da işlenir.
 
@@ -161,7 +161,7 @@ INITIATED ──► THREEDS_PENDING ──► AUTHORIZING ──► SUCCEEDED
 | `fraudStatus = 0` (inceleme) | `AUTHORIZING` kalır |
 | Başarılı ama imza ya da tutar tutmuyor | `AUTHORIZING` kalır, ERROR loglanır, elle bakılır |
 
-**Mutabakat işi** dakikada bir, 1 dakikadan eski `AUTHORIZING` ödemeleri `/payment/detail` ile sorar ve aynı tabloyla işler. iyzico ödemeyi hâlâ 3DS aşamasında gösteriyorsa (`INIT_THREEDS`, `CALLBACK_THREEDS`) `auth` oraya ulaşmamıştır; 10 dakika sonra `FAILED` sayılır. 1 saati geçen her ödeme için ERROR loglanır, tahminle kapatılmaz. `auth` asla kendiliğinden ikinci kez çağrılmaz.
+**Mutabakat işi** dakikada bir, 1 dakikadan eski `AUTHORIZING` ödemeleri `/payment/detail` ile sorar ve aynı tabloyla işler. iyzico ödemeyi hâlâ 3DS aşamasında gösteriyorsa (`INIT_THREEDS`, `CALLBACK_THREEDS`) `auth` oraya ulaşmamıştır; 10 dakika sonra `FAILED` (`PROVIDER_UNAVAILABLE`) sayılır. İş yalnızca seçili sağlayıcının ödemelerini sorar. 1 saati geçen her ödeme için ERROR loglanır, tahminle kapatılmaz. `auth` asla kendiliğinden ikinci kez çağrılmaz.
 
 Uygulama `auth` sırasında kapanırsa ödeme `AUTHORIZING` kalır ve aynı iş çözer.
 
@@ -181,6 +181,7 @@ Her akış kilitleri bu sırayla alır, gerekmeyeni atlar: **kullanıcı → sep
 | adres id'leri | kullanıcının kendi adresi | `ADDRESS_NOT_FOUND` (alan kodu) |
 | iki onay | `true` | `AssertTrue` |
 | `customerNote` | en çok 500 karakter, tek satır: kontrol ve görünmez biçim karakteri yok (adres alanlarındaki kural) | `Size`, `NOTE_INVALID_CHARACTERS` |
+| kart alanları | JSON'da string; sayı gelirse (baştaki sıfır kaybolurdu) | `400 VALIDATION_FAILED` |
 | `cardNumber` | boşluklar atılır, 13–19 rakam, Luhn | `CARD_NUMBER_INVALID` |
 | `expireMonth`, `expireYear` | 1–12, dört haneli yıl, geçmemiş | `CARD_EXPIRED` |
 | `cvc` | 3 rakam, Amex'te 4 | `CARD_CVC_INVALID` |
@@ -234,7 +235,7 @@ Geçişler `OrderStatus.canTransitionTo` ile tanımlıdır; tamamı bu fazda yaz
 | `CARD_NOT_PERMITTED` | 10057, 10058 |
 | `CARD_DECLINED` | 10005, 10012, 10034, 10041, 10043 ve bilinmeyen diğerleri. Kayıp, çalıntı ve sahtecilik ayrıntısı müşteriye söylenmez |
 
-`SUPERSEDED` ve `ORDER_EXPIRED` yalnızca `payments.failure_code`'da durur. Kodlar `docs/api-conventions.md` ve `tr.json`'a girdikleri PR'da eklenir.
+`SUPERSEDED`, `ORDER_EXPIRED` ve `PROVIDER_UNAVAILABLE` yalnızca `payments.failure_code`'da durur; müşteriye `lastFailure` olarak gösterilmez. Kodlar `docs/api-conventions.md` ve `tr.json`'a girdikleri PR'da eklenir.
 
 ## 8. Modüller
 
@@ -246,7 +247,7 @@ Bağımlılık yönü: `payment → ordering → cart → catalog`; `ordering` a
 | `catalog.CatalogApi` (ek) | `VariantSnapshot`'a `sku`, `taxRate`, `productType`, `lowStockThreshold` (sepet stok etiketini yeniden hesaplar); stok değişimi: varyant başına net adet, id sırasıyla, yetersizse hata |
 | `cart.CartApi` (yeni) | Sepeti kilitle; alınabilir satırları ver; sipariş edilen adetleri düş. Alınabilir satırlar, bekleyen sipariş iptal edilmeden **önce** istenir (§5.1 adım 4–5, kriter 9) ve sepette hiçbir düzeltmeyi kaydetmez: müşteri bildirimi bir sonraki sepet isteğinde görür |
 | `cart.ReservedStock` (yeni) | Kullanıcının bekleyen siparişindeki adetler. **Arayüzü `cart` tanımlar, `ordering` uygular**: `cart` `ordering`'e bağımlı olmaz |
-| `ordering.OrderingApi` (yeni) | Ödenebilir siparişi ver, çekimi başlat, ödendi, çekim başarısız |
+| `ordering.OrderingApi` (yeni) | Yeni deneme için siparişi kilitle ve ver (alıcı ve adreslerle), sepeti ve siparişi kilitle, çekimi başlat, ödendi, ödeme başarısız |
 
 - `UserDeleted` dinleyicisi (aynı transaction): bekleyen sipariş iptal olur, stok döner. Kilit sırası (§5.7) için sepetin dinleyicisinden sonra çalışır. Ödeme kesinleşiyorsa hesap silme `409 PAYMENT_IN_PROGRESS` ile reddedilir. Geçmiş siparişler ve adres kopyaları kalır.
 - **Onay e-postası** `PAID` olunca gider: sipariş no, satırlar, toplamlar, teslimat adresi, sipariş linki. Spring Modulith event kayıt defteri kullanılır: event siparişle aynı transaction'da yazılır, gönderim commit'ten sonradır, başarısız olan periyodik olarak yeniden denenir. Bu yüzden `NotificationApi`'ye hatayı çağırana bildiren senkron bir metot eklenir; dinleyici `ordering`'dedir. Aynı e-postanın nadiren iki kez gitmesi kabul edilir.
@@ -270,11 +271,11 @@ Bağımlılık yönü: `payment → ordering → cart → catalog`; `ordering` a
 | Alıcı | Ad, soyad, e-posta hesaptan; telefon ve adres teslimat adresinden; IP istekten |
 | Idempotency | iyzico anahtar desteklemiyor, aynı `conversationId`'yi reddetmiyor. Tekrar koruması bizdedir |
 
-**Mock:** aynı form alanları ve imzayla callback üretir, böylece callback kodu ikisinde aynıdır. 3DS sayfasını backend sunar (kod `283126` başarı, diğerleri hata). iyzico'nun sandbox kart numaralarını tanır: `5528790000000008` başarı, `4111111111111129` yetersiz bakiye, `4129111111111111` ret, `4131111111111117` `mdStatus` 0. Mock uçları `iyzico` seçiliyken yoktur.
+**Mock:** aynı form alanları ve imzayla callback üretir, böylece callback kodu ikisinde aynıdır. 3DS sayfasını backend sunar (kod `283126` başarı, diğerleri hata). iyzico'nun sandbox kart numaralarını tanır: `5528790000000008` başarı, `4111111111111129` yetersiz bakiye, `4129111111111111` ret, `4131111111111117` `mdStatus` 0. Ayrıca `374427000000003` Amex başarı, `4125111111111115` süresi dolmuş, `4124111111111116` hatalı CVC, `4123111111111117` izin verilmeyen işlem. Başka her numara `initialize`'da reddedilir. Mock uçları `iyzico` seçiliyken yoktur ve API dokümanına girmez (callback de). `provider` ayarının kodda varsayılanı yoktur: unutulursa uygulama açılmaz.
 
 ### 8.2 Güvenlik
 
-- Kart DTO'su ve komutları `toString`'de hiçbir alan göstermez. HTTP gövde loglaması açılmaz. iyzico'dan gelen hata metni loglanmaz, yalnızca kodu loglanır.
+- Kart DTO'su ve komutları `toString`'de hiçbir alan göstermez. HTTP gövde loglaması açılmaz. iyzico'dan gelen hata metni loglanmaz, yalnızca kodu loglanır. Kart alanları, yazdırılınca `***` görünen bir tiptir (`SensitiveText`); böylece kütüphane logları da numarayı göremez. Okunamayan JSON gövdesinin Jackson mesajı gövdeden parça içerdiği için, tüm uçlarda içeriksiz bir mesajla değiştirilir.
 - **Callback'in CORS'u:** tarayıcı, iyzico ya da banka sayfasından gelen form POST'una `Origin` başlığı ekler; `/api/v1/**` kuralı bunu `403` ile keserdi. Callback yolu (ve mock sayfası) için, kimlik bilgisi taşımayan ayrı bir CORS kuralı, genel kuraldan **önce** kaydedilir.
 - Callback `Authorization` başlığını yok sayar (`CART_PREVIEW` kalıbı). Yönlendirme adresi ayardaki frontend'dir, istekten hiçbir değer alınmaz; sipariş numarası veritabanından gelir.
 
