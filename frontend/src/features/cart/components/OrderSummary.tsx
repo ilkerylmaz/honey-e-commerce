@@ -14,7 +14,6 @@ export function OrderSummary({ summary }: { summary: CartSummaryResponse }) {
   const { t } = useTranslation();
   const signedIn = useAuthStore((state) => state.status === 'authenticated');
   const headingId = useId();
-  const noteId = useId();
   const free = isZero(summary.shippingFee) && isZero(summary.freeShippingRemaining);
   const rows = [
     { label: t('cart.summary.subtotal'), value: formatPrice(summary.subtotal) },
@@ -46,15 +45,19 @@ export function OrderSummary({ summary }: { summary: CartSummaryResponse }) {
       </dl>
       <FreeShippingProgress summary={summary} />
       {signedIn ? (
-        <>
-          {/* Checkout arrives in phase 4 (spec F3 §3 "Ödemeye geç"). */}
-          <Button size="lg" disabled aria-describedby={noteId}>
+        // Only sold-out lines: there is nothing to order.
+        summary.itemCount === 0 ? (
+          <Button size="lg" disabled>
             {t('cart.checkout')}
           </Button>
-          <p id={noteId} className="text-sm text-muted-foreground">
-            {t('cart.checkoutSoon')}
-          </p>
-        </>
+        ) : (
+          <Button asChild size="lg">
+            <Link to="/odeme/adres">
+              {t('cart.checkout')}
+              <ArrowRight aria-hidden="true" data-icon="inline-end" />
+            </Link>
+          </Button>
+        )
       ) : (
         <Button asChild size="lg">
           <Link to={loginPathFor('/sepet')}>

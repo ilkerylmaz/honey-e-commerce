@@ -179,7 +179,7 @@ describe('cart', () => {
     otherTab.postMessage({ type: 'token', accessToken: fakeJwt('user-a') });
     otherTab.postMessage({ type: 'token', accessToken: fakeJwt('user-a', { n: 2 }) });
 
-    expect(await screen.findByRole('button', { name: tr.cart.checkout })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: tr.cart.checkout })).toBeInTheDocument();
     expect(api.calls.filter((call) => call === 'POST /cart/merge')).toHaveLength(1);
     expect(api.stored).toEqual([{ variantId: V1, quantity: 2 }]);
     otherTab.close();

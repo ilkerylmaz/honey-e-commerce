@@ -13,7 +13,7 @@ import { Button } from '@/shared/ui/button';
 import { FormField } from '@/shared/ui/form-field';
 import { PasswordInput } from '@/shared/ui/password-input';
 import { AccountSection } from '../components/AccountSection';
-import { ErrorNotice, SuccessNotice } from '../components/Notice';
+import { ErrorNotice, SuccessNotice } from '@/shared/ui/notice';
 import { useFailureMessage } from '@/shared/api/use-failure-message';
 import { accountDeletionSchema, changePasswordSchema } from '../schemas';
 

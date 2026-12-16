@@ -14,7 +14,7 @@ import { LoadingScreen } from '@/shared/ui/loading-screen';
 import { ADDRESSES_PATH, noticeState } from '../addresses';
 import { AccountSection } from '../components/AccountSection';
 import { AddressNotFound } from '../components/AddressNotFound';
-import { ErrorNotice } from '../components/Notice';
+import { ErrorNotice } from '@/shared/ui/notice';
 import { useFailureMessage } from '@/shared/api/use-failure-message';
 
 /** /hesabim/adresler/:addressId/sil: the confirmation step (Figma "Adres silme onayı"). */

@@ -138,7 +138,6 @@
     "continueShopping": "Alışverişe devam et",
     "signInToContinue": "Giriş yap ve devam et",
     "checkout": "Ödemeye geç",
-    "checkoutSoon": "Ödeme yakında.",
     "quantity": {
       "label": "Adet",
       "labelFor": "{{name}}: adet",
@@ -174,6 +173,237 @@
       "UNAVAILABLE": "{{name}} artık satışta değil, sepetinden çıkarıldı.",
       "LINE_LIMIT": "{{name}} eklenemedi: sepette en fazla 30 farklı ürün olabilir."
     }
+  },
+  "checkout": {
+    "steps": {
+      "label": "Ödeme adımları",
+      "address": "Adres",
+      "summary": "Özet",
+      "payment": "Ödeme",
+      "done": "tamamlandı"
+    },
+    "eyebrow": "Ödeme / 0{{step}}",
+    "backToCart": "Sepete dön",
+    "ordersLink": "Siparişlerime git",
+    "summary": {
+      "title": "Sipariş özeti",
+      "taxIncluded": "KDV dahil",
+      "quantity": "{{count}} adet",
+      "orderNumber": "Sipariş no: {{number}}",
+      "deliveryTo": "Teslimat: {{place}}"
+    },
+    "address": {
+      "title": "Teslimat bilgileri",
+      "heading": "Teslimat adresi",
+      "lead": "Siparişin gönderileceği kayıtlı adresini seç.",
+      "empty": "Kayıtlı adresin yok. Devam etmek için aşağıdan bir adres ekle.",
+      "loadFailed": "Adreslerin yüklenemedi.",
+      "person": "{{name}} · {{phone}}",
+      "full": "{{line}}, {{district}} / {{city}}",
+      "place": "{{title}} · {{district}} / {{city}}",
+      "billingSame": "Fatura adresim teslimat adresiyle aynı",
+      "billingNote": "Faturan “{{title}}” adresine, {{name}} adına bireysel olarak düzenlenecek.",
+      "billingHeading": "Fatura adresi",
+      "billingLead": "Faturanın düzenleneceği kayıtlı adresini seç.",
+      "new": "Yeni adres ekle",
+      "newLead": "Kayıtlı olmayan bir adrese gönder. Adres hesabına da kaydedilir.",
+      "editTitle": "Adresi düzenle",
+      "editLead": "Değişiklik kayıtlı adresine de işlenir.",
+      "open": "Adres ekle",
+      "save": "Adresi kaydet ve kullan",
+      "continue": "Özete devam et",
+      "chooseFirst": "Devam etmek için bir teslimat adresi seç."
+    },
+    "unverified": {
+      "title": "E-posta adresin henüz doğrulanmadı",
+      "text": "Siparişini tamamlayabilmen için {{email}} adresini doğrulaman gerekiyor. Gelen kutundaki bağlantıya tıkla; sipariş onayını bu adrese göndereceğiz.",
+      "resend": "Doğrulama e-postası gönder"
+    },
+    "review": {
+      "title": "Siparişini kontrol et",
+      "addresses": "Teslimat ve fatura",
+      "shipping": "Teslimat adresi",
+      "billing": "Fatura adresi",
+      "billingSame": "Teslimat adresiyle aynı",
+      "billingPerson": "Bireysel fatura · {{name}}",
+      "change": "Değiştir",
+      "changeShipping": "Değiştir: teslimat adresi",
+      "changeBilling": "Değiştir: fatura adresi",
+      "items": "Ürünler ({{count}})",
+      "editCart": "Sepeti düzenle",
+      "note": "Sipariş notu",
+      "noteLead": "İsteğe bağlı · Kurye ve paketleme ekibimiz görecek.",
+      "notePlaceholder": "Örn. Zil çalışmıyor, gelince lütfen arayın.",
+      "noteCount": "{{count}} / {{max}}",
+      "agreements": "Sözleşme onayları",
+      "acceptPreInformation": "<doc>Ön bilgilendirme formunu</doc> <accept>okudum ve onaylıyorum.</accept>",
+      "acceptDistanceSales": "<doc>Mesafeli satış sözleşmesini</doc> <accept>okudum ve onaylıyorum.</accept>",
+      "confirm": "Siparişi onayla",
+      "confirming": "Siparişin oluşturuluyor…",
+      "secureNote": "Onayladıktan sonra kart bilgilerini gireceğin güvenli ödeme adımına geçeceksin.",
+      "backToAddress": "Adrese dön"
+    },
+    "card": {
+      "title": "Kartla öde",
+      "loadFailed": "Siparişin yüklenemedi.",
+      "notFound": "Bu sipariş bulunamadı.",
+      "timerTitle": "Ödeme için kalan süre",
+      "timerText": "Süre dolarsa ödeme alınmaz, kartından para çekilmez.",
+      "timerUnit": "dakika",
+      "timerSoon": "Ödeme için son bir dakika.",
+      "heading": "Kart bilgileri",
+      "lead": "Banka veya kredi kartınla tek çekim öde.",
+      "secure": "3D Secure",
+      "holder": "Kart üzerindeki ad soyad",
+      "number": "Kart numarası",
+      "numberPlaceholder": "0000 0000 0000 0000",
+      "expiry": "Son kullanma",
+      "expiryPlaceholder": "AA / YY",
+      "cvc": "CVC",
+      "cvcHint": "Kartın arkasındaki 3 haneli kod",
+      "cvcHintAmex": "Kartın önündeki 4 haneli kod",
+      "accepted": "Kabul edilen kartlar:",
+      "pay": "Öde · {{amount}}",
+      "paying": "Bankana bağlanılıyor…",
+      "cancel": "Vazgeç",
+      "redirectNote": "Öde’ye bastığında 3D Secure doğrulaması için bankanın sayfasına yönlendirileceksin. Kart bilgilerin Kovan’da saklanmaz.",
+      "failedTitle": "Ödeme alınamadı, kartından para çekilmedi",
+      "backToSummary": "Özete dön",
+      "cancelTitle": "Siparişten vazgeçilsin mi?",
+      "cancelText": "Siparişin iptal edilir, ayırdığımız ürünler stoğa döner. Sepetin olduğu gibi kalır.",
+      "cancelKeep": "Ödemeye devam et",
+      "cancelConfirm": "Siparişten vazgeç"
+    },
+    "result": {
+      "title": "Ödeme sonucu",
+      "eyebrow": "Sipariş {{number}}",
+      "missingTitle": "Sipariş bilgisi bulunamadı",
+      "missingText": "Siparişinin durumunu Siparişlerim sayfasından görebilirsin.",
+      "paidTitle": "Ödemen alındı, siparişin hazırlanıyor",
+      "paidText": "Teşekkürler! Sipariş onayını {{email}} adresine gönderiyoruz.",
+      "paidTextNamed": "Teşekkürler {{name}}! Sipariş onayını {{email}} adresine gönderiyoruz.",
+      "number": "Sipariş no",
+      "amount": "Ödenen tutar",
+      "card": "Kart",
+      "shippingAddress": "Teslimat adresi",
+      "continueShopping": "Alışverişe devam et",
+      "processingTitle": "Ödemen kontrol ediliyor",
+      "processingText": "Bankandan kesin yanıt bekliyoruz. Bu genellikle birkaç dakika sürer.",
+      "processingPaused": "Kontrol beklediğimizden uzun sürdü. Sayfayı kapatabilirsin: ödemen onaylanınca sana e-posta göndereceğiz.",
+      "processingSteps": "İşlem adımları",
+      "stepSent": "Ödeme bankaya iletildi",
+      "stepWaiting": "Banka onayı bekleniyor",
+      "stepWaitingText": "Genellikle birkaç dakika",
+      "stepConfirmed": "Sipariş onaylanacak",
+      "stepConfirmedText": "Onay gelince e-posta alacaksın",
+      "doNotPayAgain": "Lütfen tekrar ödeme yapma. Kontrol bitene kadar beklersen kartından iki kez çekim yapılmaz.",
+      "refresh": "Durumu yenile",
+      "failedTitle": "Ödeme alınamadı, tekrar dene",
+      "failedText": "Kartından para çekilmedi. Süre dolana kadar aynı siparişi yeniden ödeyebilirsin.",
+      "reason": "Hata nedeni",
+      "noReason": "Ödeme adımı tamamlanmadı.",
+      "notCharged": "Kartından para çekilmedi",
+      "orderAmount": "Tutar: {{amount}}",
+      "retry": "Tekrar dene",
+      "expiredTitle": "Süre doldu, para çekilmedi",
+      "expiredText": "Siparişin için ayırdığımız süre doldu. Ödeme alınmadı ve kartından herhangi bir tutar çekilmedi.",
+      "cancelledTitle": "Sipariş iptal edildi, para çekilmedi",
+      "cancelledText": "Bu sipariş ödenmeden iptal edildi. Kartından herhangi bir tutar çekilmedi.",
+      "cartKept": "Sepetin ve adreslerin kayıtlı",
+      "cartKeptText": "Yeniden başlattığında ürünlerini tekrar seçmen gerekmez.",
+      "recheck": "Fiyat ve stoklar yeniden kontrol edilecek",
+      "recheckText": "Değişiklik olursa ödeme öncesinde göstereceğiz.",
+      "restart": "Ödemeyi yeniden başlat"
+    }
+  },
+  "order": {
+    "cardBrand": {
+      "VISA": "Visa",
+      "MASTERCARD": "Mastercard",
+      "TROY": "Troy",
+      "AMEX": "American Express"
+    }
+  },
+  "legal": {
+    "draft": "Bu metin taslaktır. Hukuki incelemeden geçmemiştir ve gerçek satıştan önce değişecektir.",
+    "preInformation": {
+      "title": "Ön bilgilendirme formu",
+      "seller": {
+        "title": "Satıcı",
+        "text": "Satıcı: Kovan. Satıcının unvanı, adresi, telefonu ve sicil bilgileri gerçek satış başlamadan önce bu bölüme yazılacaktır."
+      },
+      "buyer": {
+        "title": "Alıcı",
+        "text": "Alıcının adı, iletişim bilgileri, teslimat ve fatura adresi sipariş sırasında bu bölümde gösterilir."
+      },
+      "products": {
+        "title": "Ürünler ve fiyat",
+        "text": "Sözleşme konusu ürünlerin adı, ağırlığı veya hacmi, adedi ve KDV dahil fiyatı sipariş sırasında bu bölümde gösterilir."
+      },
+      "payment": {
+        "title": "Ödeme",
+        "text": "Bedel, banka veya kredi kartıyla, 3D Secure doğrulamasıyla ve tek çekim olarak ödenir. Kart bilgileri Kovan’da saklanmaz. Sipariş ödeme alındığında kesinleşir."
+      },
+      "delivery": {
+        "title": "Teslimat",
+        "text": "Ürünler, siparişin kesinleşmesinden sonra en geç 30 gün içinde alıcının seçtiği teslimat adresine kargoyla gönderilir. Kargo ücreti sipariş özetinde ayrıca gösterilir."
+      },
+      "withdrawal": {
+        "title": "Cayma hakkı",
+        "text": "Ürünü teslim aldığın günden itibaren 14 gün içinde, gerekçe göstermeden ve cezai şart ödemeden cayma hakkını kullanabilirsin. Çabuk bozulabilen veya son kullanma tarihi geçebilecek ürünler ile ambalajı teslimden sonra açılmış olup iadesi sağlık ve hijyen açısından uygun olmayan ürünlerde cayma hakkı yoktur."
+      },
+      "disputes": {
+        "title": "Şikâyet ve itiraz",
+        "text": "Şikâyet ve itirazlar için, parasal sınırlara göre alıcının yerleşim yerindeki veya ürünü satın aldığı yerdeki tüketici hakem heyetine ya da tüketici mahkemesine başvurulabilir."
+      }
+    },
+    "distanceSales": {
+      "title": "Mesafeli satış sözleşmesi",
+      "seller": {
+        "title": "Satıcı",
+        "text": "Satıcı: Kovan. Satıcının unvanı, adresi, telefonu ve sicil bilgileri gerçek satış başlamadan önce bu bölüme yazılacaktır."
+      },
+      "buyer": {
+        "title": "Alıcı",
+        "text": "Alıcının adı, iletişim bilgileri, teslimat ve fatura adresi sipariş sırasında bu bölümde gösterilir."
+      },
+      "subject": {
+        "title": "Sözleşmenin konusu",
+        "text": "Bu sözleşme, alıcının Kovan internet sitesinden elektronik ortamda sipariş verdiği ürünlerin satışı ve teslimine ilişkin tarafların hak ve yükümlülüklerini düzenler."
+      },
+      "products": {
+        "title": "Ürünler ve bedel",
+        "text": "Sözleşme konusu ürünlerin adı, ağırlığı veya hacmi, adedi ve KDV dahil fiyatı sipariş sırasında bu bölümde gösterilir."
+      },
+      "payment": {
+        "title": "Ödeme",
+        "text": "Bedel, banka veya kredi kartıyla, 3D Secure doğrulamasıyla ve tek çekim olarak ödenir. Kart bilgileri Kovan’da saklanmaz. Sipariş ödeme alındığında kesinleşir."
+      },
+      "delivery": {
+        "title": "Teslimat",
+        "text": "Ürünler, siparişin kesinleşmesinden sonra en geç 30 gün içinde alıcının seçtiği teslimat adresine kargoyla gönderilir. Kargo ücreti sipariş özetinde ayrıca gösterilir. Ürünün teslimi sırasında hasarlı olduğu görülürse kargo görevlisine tutanak tutturulması önerilir."
+      },
+      "withdrawal": {
+        "title": "Cayma hakkı",
+        "text": "Ürünü teslim aldığın günden itibaren 14 gün içinde, gerekçe göstermeden ve cezai şart ödemeden cayma hakkını kullanabilirsin. Çabuk bozulabilen veya son kullanma tarihi geçebilecek ürünler ile ambalajı teslimden sonra açılmış olup iadesi sağlık ve hijyen açısından uygun olmayan ürünlerde cayma hakkı yoktur. Cayma bildiriminin satıcıya ulaşmasından itibaren 14 gün içinde ödenen bedel, ödemede kullanılan karta iade edilir."
+      },
+      "disputes": {
+        "title": "Uyuşmazlıkların çözümü",
+        "text": "Şikâyet ve itirazlar için, parasal sınırlara göre alıcının yerleşim yerindeki veya ürünü satın aldığı yerdeki tüketici hakem heyetine ya da tüketici mahkemesine başvurulabilir."
+      },
+      "effect": {
+        "title": "Yürürlük",
+        "text": "Alıcı siparişi onaylayarak ön bilgilendirme formunu ve bu sözleşmeyi okuduğunu ve kabul ettiğini beyan eder. Sözleşme, ödemenin alınmasıyla yürürlüğe girer."
+      }
+    },
+    "fields": {
+      "name": "Ad soyad",
+      "email": "E-posta",
+      "phone": "Telefon",
+      "shippingAddress": "Teslimat adresi",
+      "billingAddress": "Fatura adresi"
+    },
+    "line": "{{name}} ({{details}}) × {{count}}"
   },
   "catalog": {
     "notFound": "Aradığın ürün ya da kategori yok veya artık satışta değil.",

@@ -7,37 +7,12 @@ import { toE164Phone } from '@/shared/lib/phone';
  * shown through fieldErrorKey. Phones are typed as 05XX... and leave the form as +90XXXXXXXXXX.
  */
 
-/** Address text: no control (`\p{Cc}`, e.g. line breaks) or format (`\p{Cf}`) characters. */
-const SAFE_TEXT = /^[^\p{Cc}\p{Cf}]*$/u;
-
-const addressText = (min: number, max: number) =>
-  z
-    .string()
-    .trim()
-    .min(1, 'NotBlank')
-    .regex(SAFE_TEXT, 'ADDRESS_INVALID_CHARACTERS')
-    .min(min, 'Size')
-    .max(max, 'Size');
-
-const requiredPhone = z
-  .string()
-  .trim()
-  .min(1, 'NotBlank')
-  .refine((value) => toE164Phone(value) !== null, 'Phone')
-  .transform((value) => toE164Phone(value) ?? value);
-
 /** Optional on the profile: an empty field sends "", which clears the stored number. */
 const optionalPhone = z
   .string()
   .trim()
   .refine((value) => value === '' || toE164Phone(value) !== null, 'Phone')
   .transform((value) => (value === '' ? '' : (toE164Phone(value) ?? value)));
-
-/** A select's value: the id as a string, '' while nothing is chosen. */
-const requiredId = z
-  .string()
-  .min(1, 'NotNull')
-  .transform((value) => Number(value));
 
 export const profileSchema = z.object({
   // PATCH /me would accept them missing, but a profile without a name is not offered here.
@@ -59,12 +34,3 @@ export const changePasswordSchema = z
   });
 
 export const accountDeletionSchema = z.object({ password: currentPassword });
-
-export const addressSchema = z.object({
-  title: addressText(1, 30),
-  fullName: addressText(1, 100),
-  cityId: requiredId,
-  districtId: requiredId,
-  phone: requiredPhone,
-  addressLine: addressText(10, 250),
-});
