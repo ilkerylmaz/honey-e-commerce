@@ -3,6 +3,7 @@ package com.kovan.shop.payment.application;
 import com.kovan.shop.ordering.PayableOrder;
 import com.kovan.shop.payment.domain.CardDetails;
 import com.kovan.shop.payment.domain.PaymentProvider;
+import java.math.BigDecimal;
 
 /**
  * The payment provider (ADR-0004, spec F4 §8.1). A payment takes three steps: {@link #initialize} prepares the 3D Secure
@@ -29,7 +30,7 @@ public interface PaymentGateway {
     boolean verifyCallback(ThreeDsCallback callback);
 
     /** Charges the card. Called at most once for a payment. */
-    CaptureResult authorize(ThreeDsCallback callback);
+    CaptureResult authorize(AuthorizeCommand command);
 
     /** Asks for the result of a payment that {@link #authorize} left open. Charges nothing. */
     CaptureResult retrieve(String conversationId, String providerPaymentId);
@@ -40,4 +41,17 @@ public interface PaymentGateway {
      * @param clientIp of the customer
      */
     record InitializeCommand(String conversationId, PayableOrder order, CardDetails card, String clientIp) {}
+
+    /**
+     * What to charge comes from our payment, never from the callback.
+     *
+     * @param conversationData of the callback, handed back to the provider as it is; may be null
+     */
+    record AuthorizeCommand(
+            String conversationId,
+            String providerPaymentId,
+            String conversationData,
+            String orderNumber,
+            BigDecimal amount,
+            String currency) {}
 }

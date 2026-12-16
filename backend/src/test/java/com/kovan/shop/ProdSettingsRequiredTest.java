@@ -13,8 +13,8 @@ import org.springframework.core.io.ClassPathResource;
 
 /**
  * prod refuses to start without the settings e-mail needs: the frontend URL (https), the SMTP host and the sender;
- * without its own URL (https) or with simulated payments; and
- * without the Supabase Storage URL (https) and service key for product images. Each test starts the whole application in prod with one setting missing or spoiled.
+ * without its own URL (https), with simulated payments, without the iyzico keys or with another iyzico than the sandbox;
+ * and without the Supabase Storage URL (https) and service key for product images. Each test starts the whole application in prod with one setting missing or spoiled.
  */
 class ProdSettingsRequiredTest {
 
@@ -55,6 +55,21 @@ class ProdSettingsRequiredTest {
     @Test
     void prodRefusesSimulatedPayments() {
         assertFailsWith("APP_PAYMENT_PROVIDER", "mock", "app.payment.provider (APP_PAYMENT_PROVIDER) must be iyzico");
+    }
+
+    @Test
+    void iyzicoKeysAreRequired() {
+        assertFailsWith("app.payment.iyzico.api-key", "", "app.payment.iyzico");
+        assertFailsWith("app.payment.iyzico.secret-key", "", "app.payment.iyzico");
+    }
+
+    /** Not even prod takes real money (ADR-0004). */
+    @Test
+    void prodRefusesIyzicosLiveAddress() {
+        assertFailsWith(
+                "IYZICO_BASE_URL",
+                "https://api.iyzipay.com",
+                "app.payment.iyzico.base-url (IYZICO_BASE_URL) must be https://sandbox-api.iyzipay.com");
     }
 
     @Test

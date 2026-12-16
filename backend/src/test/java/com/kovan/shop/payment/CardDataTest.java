@@ -2,33 +2,19 @@ package com.kovan.shop.payment;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.Logger;
-import ch.qos.logback.classic.LoggerContext;
-import ch.qos.logback.classic.spi.ILoggingEvent;
-import ch.qos.logback.classic.spi.ThrowableProxyUtil;
-import ch.qos.logback.core.Appender;
-import ch.qos.logback.core.AppenderBase;
 import com.kovan.shop.payment.application.PaymentReconciliation;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Queue;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Acceptance criterion 20: no card number, CVC or expiry date in the logs of any level or in any table, whatever happens
- * to the payment. Every logger is set to TRACE while a test runs, those of the libraries included; the output goes to a
- * list instead of the console.
+ * to the payment. See {@link LogRecorder}.
  */
 class CardDataTest extends PaymentApiTest {
 
@@ -43,43 +29,16 @@ class CardDataTest extends PaymentApiTest {
     @Autowired
     private PaymentReconciliation reconciliation;
 
-    private final Queue<String> lines = new ConcurrentLinkedQueue<>();
-    private final Map<Logger, Level> levels = new LinkedHashMap<>();
-    private final List<Appender<ILoggingEvent>> silenced = new ArrayList<>();
-    private Logger root;
-    private Appender<ILoggingEvent> recorder;
+    private LogRecorder log;
 
     @BeforeEach
     void recordEverything() {
-        LoggerContext context = (LoggerContext) LoggerFactory.getILoggerFactory();
-        root = context.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
-        for (Logger logger : context.getLoggerList()) {
-            if (logger.getLevel() != null) {
-                levels.put(logger, logger.getLevel());
-                logger.setLevel(logger == root ? Level.TRACE : null);
-            }
-        }
-        root.iteratorForAppenders().forEachRemaining(silenced::add);
-        silenced.forEach(root::detachAppender);
-        recorder = new AppenderBase<>() {
-            @Override
-            protected void append(ILoggingEvent event) {
-                lines.add(event.getLoggerName() + " " + event.getFormattedMessage()
-                        + (event.getThrowableProxy() == null
-                                ? ""
-                                : ThrowableProxyUtil.asString(event.getThrowableProxy())));
-            }
-        };
-        recorder.setContext(context);
-        recorder.start();
-        root.addAppender(recorder);
+        log = new LogRecorder();
     }
 
     @AfterEach
     void restoreLogging() {
-        root.detachAppender(recorder);
-        silenced.forEach(root::addAppender);
-        levels.forEach(Logger::setLevel);
+        log.close();
     }
 
     private void attempt(String number, String body) {
@@ -123,13 +82,15 @@ class CardDataTest extends PaymentApiTest {
         assertThat(ok(getOrder(number)).path("payment").path("cardLast4").asString())
                 .isEqualTo("0003");
 
-        assertThat(lines)
+        assertThat(log.lines())
                 .as("TRACE was on")
                 .anyMatch(line -> line.startsWith("org.hibernate.orm.jdbc.bind"))
                 .anyMatch(line -> line.startsWith("org.springframework.web"))
                 .anyMatch(line -> line.startsWith("com.kovan.shop.payment"));
         for (String secret : List.of(AMEX, unknownCard, wrongNumber, YEAR, CVC)) {
-            assertThat(lines.stream().filter(line -> contains(line, secret)).map(line -> line.split(" ")[0]))
+            assertThat(log.lines().stream()
+                            .filter(line -> contains(line, secret))
+                            .map(line -> line.split(" ")[0]))
                     .as("loggers that wrote card data")
                     .isEmpty();
             assertThat(tablesWith(secret)).as("tables").isEmpty();

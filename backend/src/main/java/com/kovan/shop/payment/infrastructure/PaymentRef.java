@@ -2,6 +2,7 @@ package com.kovan.shop.payment.infrastructure;
 
 import com.kovan.shop.payment.domain.Payment;
 import com.kovan.shop.payment.domain.PaymentProvider;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -17,6 +18,8 @@ public record PaymentRef(
         PaymentProvider provider,
         String conversationId,
         String providerPaymentId,
+        BigDecimal amount,
+        String currency,
         Instant authorizingAt) {
 
     public String orderNumber() {

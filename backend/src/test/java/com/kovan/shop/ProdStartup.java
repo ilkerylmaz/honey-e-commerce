@@ -23,6 +23,8 @@ final class ProdStartup {
         settings.put("app.jwt.public-key", keys.publicPem());
         settings.put("app.frontend.url", "https://shop.example");
         settings.put("app.backend.url", "https://api.shop.example");
+        settings.put("app.payment.iyzico.api-key", "test-api-key");
+        settings.put("app.payment.iyzico.secret-key", "test-secret-key");
         settings.put("spring.mail.host", "smtp.example");
         settings.put("app.mail.from", "Kovan <no-reply@shop.example>");
         // Product images go to Supabase Storage in prod; nothing is uploaded at startup.

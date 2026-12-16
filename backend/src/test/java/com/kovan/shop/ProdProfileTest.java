@@ -26,6 +26,8 @@ class ProdProfileTest extends IntegrationTest {
         // prod has no defaults for these either (see ProdSettingsRequiredTest).
         registry.add("app.frontend.url", () -> "https://shop.example");
         registry.add("app.backend.url", () -> "https://api.shop.example");
+        registry.add("app.payment.iyzico.api-key", () -> "test-api-key");
+        registry.add("app.payment.iyzico.secret-key", () -> "test-secret-key");
         registry.add("spring.mail.host", () -> "smtp.example");
         registry.add("app.mail.from", () -> "Kovan <no-reply@shop.example>");
         registry.add("app.storage.supabase.url", () -> "https://project.supabase.example");

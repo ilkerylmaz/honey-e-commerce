@@ -20,6 +20,7 @@ iyzico iki yol sunuyor:
 - **Sonucu belirsiz `auth` tahminle kapatılmaz ve tekrarlanmaz.** Mutabakat işi `/payment/detail` ile sonucu sorar. iyzico idempotency anahtarı sunmadığı için tekrar koruması bizdedir: sipariş başına tek `AUTHORIZING`/`SUCCEEDED` ödeme (kısmi unique indeks).
 - **SDK kullanılmaz.** Üç uç için `RestClient` ile kendi adapter'ımız yazılır; kart verisinin dolaştığı kod tamamen görünür olur.
 - Alıcının kimlik numarası müşteriden istenmez, sandbox için ayardan sabit değer gönderilir.
+- **Ödeme her zaman sandbox'ta kalır, proje bittiğinde ve `prod` profilinde de** (kullanıcı kararı, 2026-12-16). Kural koddadır: `IYZICO_BASE_URL` iyzico'nun sandbox adresinden farklıysa uygulama açılmaz. Canlıya geçmek bir ayar değişikliği değil, bu kararı değiştiren yeni bir ADR ve kod değişikliğidir.
 
 ## Sonuçlar
 Bu bilinçli bir takastır: portföy ve sandbox için kabul edilebilir PCI yükü karşılığında tam kontrol. **Gerçek satışa geçmeden önce** Checkout Form adapter'ına geçiş yeniden değerlendirilmelidir; port bunu mümkün kılar. Kimlik numarası politikası da o zaman belirlenir.

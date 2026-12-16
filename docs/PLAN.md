@@ -431,7 +431,7 @@ public interface PaymentGateway {
 }
 ```
 Implementasyonlar:
-- `IyzicoPaymentGateway` (profil: `dev`, `prod`): iyzico sandbox veya canlı ortam
+- `IyzicoPaymentGateway` (profil: `dev`, `prod`): **yalnızca iyzico sandbox, proje bittiğinde de** (kullanıcı kararı, ADR-0004). Başka bir iyzico adresiyle uygulama açılmaz
 - `MockPaymentGateway` (profil: `local`, `test`, `e2e`): İnternet bağlantısı gerektirmez, iyzico'nun davranışını taklit eder. Belirli kart numaraları başarı, ret ve 3DS hatası senaryolarını tetikler. Kendi sahte 3DS sayfasını sunar.
 
 ### 9.3 Akış
