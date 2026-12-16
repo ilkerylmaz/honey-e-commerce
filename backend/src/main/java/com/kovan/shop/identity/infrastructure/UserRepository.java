@@ -37,6 +37,16 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Query(value = "SELECT id FROM shop.users WHERE id = :id FOR NO KEY UPDATE", nativeQuery = true)
     Optional<UUID> lockById(@Param("id") UUID id);
 
+    /**
+     * Keeps the user row as it is until the end of the transaction: {@link #lockById} and every update of the row wait,
+     * other shared locks do not. Same lock order. A transaction that holds it must not take {@link #lockById} afterwards:
+     * two that do so wait for each other.
+     *
+     * @return the id if the user exists
+     */
+    @Query(value = "SELECT id FROM shop.users WHERE id = :id FOR SHARE", nativeQuery = true)
+    Optional<UUID> shareById(@Param("id") UUID id);
+
     /** Whether an account that is not deleted holds the ADMIN role (banned ones count). */
     @Query(value = """
                     SELECT EXISTS (

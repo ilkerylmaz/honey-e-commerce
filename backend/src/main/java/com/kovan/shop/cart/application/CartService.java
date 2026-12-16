@@ -10,7 +10,6 @@ import com.kovan.shop.cart.domain.PricedLine;
 import com.kovan.shop.cart.infrastructure.CartRepository;
 import com.kovan.shop.cart.infrastructure.CartRepository.CartRow;
 import com.kovan.shop.cart.infrastructure.CartRepository.ItemRow;
-import com.kovan.shop.catalog.CatalogApi;
 import com.kovan.shop.catalog.VariantSnapshot;
 import com.kovan.shop.common.domain.DomainException;
 import com.kovan.shop.common.domain.ErrorCodes;
@@ -35,21 +34,22 @@ import org.springframework.transaction.annotation.Transactional;
  * and so loses no notice.
  *
  * <p>Every request on a stored cart locks the cart row first: concurrent requests of one user run one after the other.
- * Reading costs four statements (cart, items, variants, shipping settings) whatever the number of lines.
+ * Reading costs the same few statements (cart, items, own reservation, variants, shipping settings) whatever the number
+ * of lines.
  */
 @Service
 public class CartService {
 
     private final CartRepository carts;
-    private final CatalogApi catalog;
+    private final CartVariants variants;
     private final ShippingApi shipping;
     private final CartProperties properties;
     private final Clock clock;
 
     CartService(
-            CartRepository carts, CatalogApi catalog, ShippingApi shipping, CartProperties properties, Clock clock) {
+            CartRepository carts, CartVariants variants, ShippingApi shipping, CartProperties properties, Clock clock) {
         this.carts = carts;
-        this.catalog = catalog;
+        this.variants = variants;
         this.shipping = shipping;
         this.properties = properties;
         this.clock = clock;
@@ -58,13 +58,13 @@ public class CartService {
     /** Calculates a guest cart. Stores nothing. */
     @Transactional(readOnly = true)
     public CartView preview(List<CartLine> lines) {
-        return view(CartCalculator.calculate(lines, variants(lines), properties.limits()));
+        return view(CartCalculator.calculate(lines, variants.ofGuest(lines), properties.limits()));
     }
 
     /** The user's cart; an empty one, without creating it, if there is none. */
     @Transactional
     public CartView get(UUID userId) {
-        return stored(userId).map(this::settle).orElseGet(this::empty);
+        return stored(userId).map(cart -> settle(userId, cart)).orElseGet(this::empty);
     }
 
     /**
@@ -76,8 +76,8 @@ public class CartService {
     public CartView add(UUID userId, CartLine added) {
         StoredCart cart = storedOrCreated(userId);
         List<CartLine> lines = new ArrayList<>(cart.lines());
-        Map<UUID, VariantSnapshot> variants = variants(concat(lines, List.of(added)));
-        VariantSnapshot variant = variants.get(added.variantId());
+        Map<UUID, VariantSnapshot> known = variants.ofUser(userId, concat(lines, List.of(added)));
+        VariantSnapshot variant = known.get(added.variantId());
         if (!CartCalculator.isSellable(variant)) {
             throw conflict(ErrorCodes.CART_ITEM_UNAVAILABLE);
         }
@@ -87,12 +87,12 @@ public class CartService {
         int index = cart.indexOf(added.variantId());
         if (index >= 0) {
             lines.set(index, new CartLine(added.variantId(), lines.get(index).quantity() + added.quantity()));
-        } else if (CartMerge.countSellable(lines, variants) >= properties.maxLines()) {
+        } else if (CartMerge.countSellable(lines, known) >= properties.maxLines()) {
             throw conflict(ErrorCodes.CART_LINE_LIMIT_REACHED);
         } else {
             lines.add(added);
         }
-        return settle(cart, lines, variants, List.of());
+        return settle(cart, lines, known, List.of());
     }
 
     /**
@@ -109,7 +109,7 @@ public class CartService {
         }
         List<CartLine> lines = new ArrayList<>(cart.lines());
         lines.set(index, changed);
-        return settle(cart, lines, variants(lines), List.of());
+        return settle(cart, lines, variants.ofUser(userId, lines), List.of());
     }
 
     /** Removes a line; fine if there is none. */
@@ -122,7 +122,7 @@ public class CartService {
         List<CartLine> lines = cart.get().lines().stream()
                 .filter(line -> !line.variantId().equals(variantId))
                 .toList();
-        return settle(cart.get(), lines, variants(lines), List.of());
+        return settle(cart.get(), lines, variants.ofUser(userId, lines), List.of());
     }
 
     /**
@@ -133,18 +133,18 @@ public class CartService {
     public CartView merge(UUID userId, UUID mergeId, List<CartLine> guest) {
         StoredCart cart = storedOrCreated(userId);
         if (mergeId.equals(cart.row().lastMergeId())) {
-            return settle(cart);
+            return settle(userId, cart);
         }
         List<CartLine> lines = cart.lines();
-        Map<UUID, VariantSnapshot> variants = variants(concat(lines, guest));
-        CartMerge merge = CartMerge.of(lines, guest, variants, properties.limits());
+        Map<UUID, VariantSnapshot> known = variants.ofUser(userId, concat(lines, guest));
+        CartMerge merge = CartMerge.of(lines, guest, known, properties.limits());
         carts.recordMerge(cart.row().id(), mergeId);
-        return settle(cart, merge.lines(), variants, merge.notices());
+        return settle(cart, merge.lines(), known, merge.notices());
     }
 
-    private CartView settle(StoredCart cart) {
+    private CartView settle(UUID userId, StoredCart cart) {
         List<CartLine> lines = cart.lines();
-        return settle(cart, lines, variants(lines), List.of());
+        return settle(cart, lines, variants.ofUser(userId, lines), List.of());
     }
 
     /**
@@ -153,8 +153,8 @@ public class CartService {
      * @param notices reported before those of the calculation
      */
     private CartView settle(
-            StoredCart cart, List<CartLine> lines, Map<UUID, VariantSnapshot> variants, List<CartNotice> notices) {
-        CartContents calculated = CartCalculator.calculate(lines, variants, properties.limits());
+            StoredCart cart, List<CartLine> lines, Map<UUID, VariantSnapshot> known, List<CartNotice> notices) {
+        CartContents calculated = CartCalculator.calculate(lines, known, properties.limits());
         store(cart, calculated.lines());
         return view(new CartContents(calculated.lines(), concat(notices, calculated.notices())));
     }
@@ -214,11 +214,6 @@ public class CartService {
         int indexOf(UUID variantId) {
             return items.stream().map(ItemRow::variantId).toList().indexOf(variantId);
         }
-    }
-
-    private Map<UUID, VariantSnapshot> variants(List<CartLine> lines) {
-        return catalog.variants(lines.stream().map(CartLine::variantId).toList()).stream()
-                .collect(Collectors.toMap(VariantSnapshot::variantId, Function.identity()));
     }
 
     private CartView empty() {

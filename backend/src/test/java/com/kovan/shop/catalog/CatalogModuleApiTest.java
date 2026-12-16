@@ -1,30 +1,45 @@
 package com.kovan.shop.catalog;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.kovan.shop.catalog.CatalogFixtures.CategoryRow;
 import com.kovan.shop.catalog.CatalogFixtures.ProductRow;
 import com.kovan.shop.catalog.CatalogFixtures.Variant;
+import com.kovan.shop.common.domain.DomainException;
 import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.transaction.IllegalTransactionStateException;
+import org.springframework.transaction.UnexpectedRollbackException;
+import org.springframework.transaction.support.TransactionTemplate;
 
-/** {@link CatalogApi}, what the catalog offers to the cart and to ordering (spec F3 §8). */
+/** {@link CatalogApi}, what the catalog offers to the cart and to ordering (spec F3 §8, F4 §8). */
 @Import(StatementCounter.Config.class)
 class CatalogModuleApiTest extends CatalogApiTest {
 
     @Autowired
     private CatalogApi catalog;
 
+    @Autowired
+    private TransactionTemplate transaction;
+
     @Test
     void variantSnapshotHasTheProductAndTheStock() {
         CategoryRow category = fixtures.category();
         ProductRow product = fixtures.product(category.id())
                 .name("Kestane Balı")
+                .type("PROPOLIS")
                 .origin("Karadeniz")
                 .images(2)
                 .variant(new Variant(460, null, "GLASS", "349.90", "399.90", 3, 5, true, 0))
@@ -34,6 +49,9 @@ class CatalogModuleApiTest extends CatalogApiTest {
         VariantSnapshot jar = snapshot(product.variantIds().get(0));
         assertThat(jar.variantId()).isEqualTo(product.variantIds().get(0));
         assertThat(jar.productId()).isEqualTo(product.id());
+        assertThat(jar.sku()).isEqualTo(column(jar.variantId(), "sku", String.class));
+        assertThat(jar.productType()).isEqualTo(ProductType.PROPOLIS);
+        assertThat(jar.taxRate()).isEqualTo(1);
         assertThat(jar.productSlug()).isEqualTo(product.slug());
         assertThat(jar.productName()).isEqualTo("Kestane Balı");
         assertThat(jar.coverImage().altText()).isEqualTo("Görsel 0");
@@ -44,6 +62,7 @@ class CatalogModuleApiTest extends CatalogApiTest {
         assertThat(jar.originRegion()).isEqualTo("Karadeniz");
         assertThat(jar.price()).isEqualTo(new BigDecimal("349.90"));
         assertThat(jar.stockQuantity()).isEqualTo(3);
+        assertThat(jar.lowStockThreshold()).isEqualTo(5);
         assertThat(jar.stockStatus()).isEqualTo(StockStatus.LOW_STOCK);
         assertThat(jar.sellable()).isTrue();
 
@@ -165,6 +184,127 @@ class CatalogModuleApiTest extends CatalogApiTest {
                     assertThat(catalog.productCards(List.of())).isEmpty();
                 }))
                 .isZero();
+    }
+
+    @Test
+    void plusStockChangesTheStockAndItsStatusOnly() {
+        VariantSnapshot soldOut = snapshot(variant(0));
+
+        VariantSnapshot few = soldOut.plusStock(5);
+        assertThat(few.stockQuantity()).isEqualTo(5);
+        assertThat(few.stockStatus()).isEqualTo(StockStatus.LOW_STOCK);
+        assertThat(few)
+                .usingRecursiveComparison()
+                .ignoringFields("stockQuantity", "stockStatus")
+                .isEqualTo(soldOut);
+        assertThat(few.plusStock(1).stockStatus()).isEqualTo(StockStatus.IN_STOCK);
+        assertThat(soldOut.plusStock(0)).isEqualTo(soldOut);
+        assertThatIllegalArgumentException().isThrownBy(() -> soldOut.plusStock(-1));
+    }
+
+    // --- stock changes (spec F4 §5.1 step 7) ---
+
+    @Test
+    void changeStockTakesAndGivesBack() {
+        UUID taken = variant(5);
+        UUID givenBack = variant(0);
+        UUID untouched = variant(7);
+        clock.freeze();
+        clock.advance(Duration.ofMinutes(5));
+
+        changeStock(Map.of(taken, -5, givenBack, 3, untouched, 0));
+
+        assertThat(stock(taken)).isZero();
+        assertThat(stock(givenBack)).isEqualTo(3);
+        assertThat(stock(untouched)).isEqualTo(7);
+        assertThat(column(taken, "version", Long.class)).isEqualTo(1);
+        assertThat(column(givenBack, "version", Long.class)).isEqualTo(1);
+        assertThat(column(untouched, "version", Long.class)).isZero();
+        assertThat(column(taken, "updated_at", OffsetDateTime.class).toInstant())
+                .isEqualTo(clock.instant().truncatedTo(ChronoUnit.MICROS));
+    }
+
+    /** Whichever of the variants fails, the changes before it are undone too. */
+    @Test
+    void changeStockDoesAllOrNothing() {
+        for (int round = 0; round < 4; round++) {
+            UUID plenty = variant(10);
+            UUID few = variant(2);
+
+            assertOutOfStock(() -> changeStock(Map.of(plenty, -3, few, -3)));
+
+            assertThat(stock(plenty)).isEqualTo(10);
+            assertThat(stock(few)).isEqualTo(2);
+        }
+        assertOutOfStock(() -> changeStock(Map.of(UUID.randomUUID(), -1)));
+    }
+
+    /** A caller that swallows the error must not commit half of the changes. */
+    @Test
+    void failedChangeStockMarksTheTransactionForRollback() {
+        UUID few = variant(2);
+
+        assertThatThrownBy(() -> transaction.executeWithoutResult(status -> {
+                    catalog.changeStock(Map.of(few, -1));
+                    assertOutOfStock(() -> catalog.changeStock(Map.of(few, -2)));
+                }))
+                .isInstanceOf(UnexpectedRollbackException.class);
+
+        assertThat(stock(few)).isEqualTo(2);
+    }
+
+    @Test
+    void changeStockNeedsTheTransactionOfTheCaller() {
+        UUID variant = variant(5);
+
+        assertThatThrownBy(() -> catalog.changeStock(Map.of(variant, -1)))
+                .isInstanceOf(IllegalTransactionStateException.class);
+
+        assertThat(stock(variant)).isEqualTo(5);
+    }
+
+    /** An admin who saw the stock before the order must not overwrite what the order took. */
+    @Test
+    void adminEditFromBeforeAnOrderIsRefused() {
+        UUID variant = variant(5);
+        changeStock(Map.of(variant, -2));
+
+        assertProblem(adminPut("/variants/" + variant + "/stock", """
+                        {"quantity":5,"version":0}"""), 409, "CONCURRENT_MODIFICATION");
+
+        assertThat(stock(variant)).isEqualTo(3);
+        assertThat(adminPut("/variants/" + variant + "/stock", """
+                        {"quantity":9,"version":1}""")).hasStatusOk();
+    }
+
+    private void changeStock(Map<UUID, Integer> changes) {
+        transaction.executeWithoutResult(status -> catalog.changeStock(changes));
+    }
+
+    private static void assertOutOfStock(ThrowingCallable call) {
+        assertThatThrownBy(call).isInstanceOfSatisfying(DomainException.class, ex -> {
+            assertThat(ex.code()).isEqualTo("CART_ITEM_OUT_OF_STOCK");
+            assertThat(ex.status().value()).isEqualTo(409);
+        });
+    }
+
+    private UUID variant(int stock) {
+        return fixtures.product(fixtures.category().id())
+                .variant(new Variant(250, null, null, "10.00", null, stock, 5, true, 0))
+                .create()
+                .variantIds()
+                .getFirst();
+    }
+
+    private int stock(UUID variantId) {
+        return column(variantId, "stock_quantity", Integer.class);
+    }
+
+    private <T> T column(UUID variantId, String name, Class<T> type) {
+        return jdbc.sql("SELECT " + name + " FROM shop.product_variants WHERE id = :id")
+                .param("id", variantId)
+                .query((rs, row) -> rs.getObject(1, type))
+                .single();
     }
 
     private VariantSnapshot snapshot(UUID variantId) {

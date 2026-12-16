@@ -45,6 +45,17 @@ class AccountAccess {
         return live(userId);
     }
 
+    /**
+     * Like {@link #lockLive}, but with a shared lock ({@link UserRepository#shareById}): for a caller that only needs the
+     * account to stay as it is.
+     */
+    User shareLive(UUID userId) {
+        if (users.shareById(userId).isEmpty()) {
+            throw unauthenticated();
+        }
+        return live(userId);
+    }
+
     private static DomainException unauthenticated() {
         return new DomainException(ErrorCodes.AUTH_UNAUTHENTICATED, HttpStatus.UNAUTHORIZED);
     }

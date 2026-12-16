@@ -120,7 +120,7 @@ Herhangi bir hata her şeyi geri alır: eski bekleyen sipariş ve sepet olduğu 
 ### 5.2 Fiyat, KDV, sepet
 
 - Satır KDV'si fiyatın içindedir: `taxAmount = lineTotal × oran / (100 + oran)`, 2 ondalık, `HALF_UP`. `taxTotal` = satırların ve kargonun KDV'si. Kargo oranı ayardır (`app.ordering.shipping-tax-rate`, varsayılan 20) ve siparişe kopyalanır.
-- **Sepet, müşterinin kendi rezervasyonunu tükenmiş saymaz.** Stok sipariş anında düştüğü için, önlem alınmazsa `GET /cart` müşterinin ayırdığı ürünü "Tükendi" gösterir ya da adedini kalıcı olarak azaltır. Giriş yapmış kullanıcının sepet hesabında stok = `stockQuantity` + kullanıcının bekleyen siparişindeki adet. Bu toplam yalnızca adet kurallarında kullanılır; vitrin gerçek stoğu gösterir.
+- **Sepet, müşterinin kendi rezervasyonunu tükenmiş saymaz.** Stok sipariş anında düştüğü için, önlem alınmazsa `GET /cart` müşterinin ayırdığı ürünü "Tükendi" gösterir ya da adedini kalıcı olarak azaltır. Giriş yapmış kullanıcının sepet hesabında stok = `stockQuantity` + kullanıcının bekleyen siparişindeki adet. Bu toplam yalnızca sepette kullanılır: adet kuralları ve sepet satırının stok etiketi. Vitrin ve misafir önizlemesi gerçek stoğu gösterir. Önce rezervasyon, sonra stok okunur: arada siparişin süresi dolarsa adet en kötü ihtimalle iki kez sayılır (checkout'taki koşullu `UPDATE` yakalar), ters sırada ise hiç sayılmaz ve sepet kalıcı olarak azalırdı.
 - Ödeme başarılı olunca her satırdan sipariş edilen adet düşülür; kalan 0 ya da altıysa satır silinir. Müşterinin sonradan eklediği ürünler kalır.
 
 ### 5.3 Ödeme denemesinin durumları
@@ -241,13 +241,13 @@ Bağımlılık yönü: `payment → ordering → cart → catalog`; `ordering` a
 
 | Kök arayüz | İçerik |
 |---|---|
-| `identity.IdentityApi` (yeni) | Müşteri (ad, soyad, e-posta, doğrulandı mı; paylaşımlı kilitle), kullanıcının tek bir adresi |
-| `catalog.CatalogApi` (ek) | `VariantSnapshot`'a `sku`, `taxRate`, `productType`; stok değişimi: varyant başına net adet, id sırasıyla, yetersizse hata |
-| `cart.CartApi` (yeni) | Sepeti kilitle ve alınabilir satırları ver; sipariş edilen adetleri düş |
+| `identity.IdentityApi` (yeni) | Müşteri (ad, soyad, e-posta, doğrulandı mı; paylaşımlı kilitle; silinmiş hesap `401`, banlı hesap `403`), kullanıcının tek bir adresi |
+| `catalog.CatalogApi` (ek) | `VariantSnapshot`'a `sku`, `taxRate`, `productType`, `lowStockThreshold` (sepet stok etiketini yeniden hesaplar); stok değişimi: varyant başına net adet, id sırasıyla, yetersizse hata |
+| `cart.CartApi` (yeni) | Sepeti kilitle; alınabilir satırları ver; sipariş edilen adetleri düş. Alınabilir satırlar, bekleyen sipariş iptal edilmeden **önce** istenir (§5.1 adım 4–5, kriter 9) ve sepette hiçbir düzeltmeyi kaydetmez: müşteri bildirimi bir sonraki sepet isteğinde görür |
 | `cart.ReservedStock` (yeni) | Kullanıcının bekleyen siparişindeki adetler. **Arayüzü `cart` tanımlar, `ordering` uygular**: `cart` `ordering`'e bağımlı olmaz |
 | `ordering.OrderingApi` (yeni) | Ödenebilir siparişi ver, çekimi başlat, ödendi, çekim başarısız |
 
-- `UserDeleted` dinleyicisi (aynı transaction): bekleyen sipariş iptal olur, stok döner. Ödeme kesinleşiyorsa hesap silme `409 PAYMENT_IN_PROGRESS` ile reddedilir. Geçmiş siparişler ve adres kopyaları kalır.
+- `UserDeleted` dinleyicisi (aynı transaction): bekleyen sipariş iptal olur, stok döner. Kilit sırası (§5.7) için sepetin dinleyicisinden sonra çalışır. Ödeme kesinleşiyorsa hesap silme `409 PAYMENT_IN_PROGRESS` ile reddedilir. Geçmiş siparişler ve adres kopyaları kalır.
 - **Onay e-postası** `PAID` olunca gider: sipariş no, satırlar, toplamlar, teslimat adresi, sipariş linki. Spring Modulith event kayıt defteri kullanılır: event siparişle aynı transaction'da yazılır, gönderim commit'ten sonradır, başarısız olan periyodik olarak yeniden denenir. Bu yüzden `NotificationApi`'ye hatayı çağırana bildiren senkron bir metot eklenir; dinleyici `ordering`'dedir. Aynı e-postanın nadiren iki kez gitmesi kabul edilir.
 
 ### 8.1 `PaymentGateway`

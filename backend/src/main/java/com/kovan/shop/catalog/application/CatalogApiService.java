@@ -6,28 +6,47 @@ import com.kovan.shop.catalog.ProductCard;
 import com.kovan.shop.catalog.StockStatus;
 import com.kovan.shop.catalog.VariantSnapshot;
 import com.kovan.shop.catalog.application.StorefrontViews.ProductSummaryView;
+import com.kovan.shop.catalog.infrastructure.StockRepository;
 import com.kovan.shop.catalog.infrastructure.StorefrontQueries;
 import com.kovan.shop.catalog.infrastructure.StorefrontRows.ImageRow;
 import com.kovan.shop.catalog.infrastructure.StorefrontRows.VariantSnapshotRow;
+import com.kovan.shop.common.domain.ErrorCodes;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** {@link CatalogApi} on top of the storefront queries, so that other modules see exactly what the storefront shows. */
+/**
+ * {@link CatalogApi}. The reads are on top of the storefront queries, so that other modules see exactly what the
+ * storefront shows.
+ */
 @Service
 class CatalogApiService implements CatalogApi {
 
     private final StorefrontQueries queries;
     private final CatalogReadService catalog;
     private final ImageUrls imageUrls;
+    private final StockRepository stock;
+    private final Clock clock;
 
-    CatalogApiService(StorefrontQueries queries, CatalogReadService catalog, ImageUrls imageUrls) {
+    CatalogApiService(
+            StorefrontQueries queries,
+            CatalogReadService catalog,
+            ImageUrls imageUrls,
+            StockRepository stock,
+            Clock clock) {
         this.queries = queries;
         this.catalog = catalog;
         this.imageUrls = imageUrls;
+        this.stock = stock;
+        this.clock = clock;
     }
 
     @Override
@@ -59,10 +78,27 @@ class CatalogApiService implements CatalogApi {
         return queries.existsSellableProduct(productId);
     }
 
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void changeStock(Map<UUID, Integer> changes) {
+        Instant now = AdminWrites.now(clock);
+        // By text, because that is how Postgres orders uuids; UUID.compareTo is signed and orders them differently.
+        changes.entrySet().stream()
+                .filter(change -> change.getValue() != 0)
+                .sorted(Comparator.comparing(change -> change.getKey().toString()))
+                .forEachOrdered(change -> {
+                    if (!stock.change(change.getKey(), change.getValue(), now)) {
+                        throw AdminWrites.conflict(ErrorCodes.CART_ITEM_OUT_OF_STOCK);
+                    }
+                });
+    }
+
     private VariantSnapshot snapshot(VariantSnapshotRow row) {
         return new VariantSnapshot(
                 row.variantId(),
                 row.productId(),
+                row.sku(),
+                row.productType(),
                 row.productSlug(),
                 row.productName(),
                 image(row.cover()),
@@ -71,7 +107,9 @@ class CatalogApiService implements CatalogApi {
                 row.packaging(),
                 row.originRegion(),
                 row.price(),
+                row.taxRate(),
                 row.stockQuantity(),
+                row.lowStockThreshold(),
                 StockStatus.ofVariant(row.stockQuantity(), row.lowStockThreshold()),
                 row.sellable());
     }
