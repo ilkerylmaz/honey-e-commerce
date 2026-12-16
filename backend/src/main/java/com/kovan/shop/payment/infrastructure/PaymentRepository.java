@@ -37,7 +37,8 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
     /** What never changes about a payment, plus the provider's number of it; locks nothing. */
     @Query("""
             SELECT new com.kovan.shop.payment.infrastructure.PaymentRef(
-                p.id, p.orderId, p.provider, p.conversationId, p.providerPaymentId, p.authorizingAt)
+                p.id, p.orderId, p.provider, p.conversationId, p.providerPaymentId, p.amount, p.currency,
+                p.authorizingAt)
             FROM Payment p WHERE p.conversationId = :conversationId
             """)
     Optional<PaymentRef> findRef(@Param("conversationId") String conversationId);
@@ -45,7 +46,8 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
     /** Payments with an open result since before {@code before}, by id, the first ones after {@code after}. */
     @Query("""
             SELECT new com.kovan.shop.payment.infrastructure.PaymentRef(
-                p.id, p.orderId, p.provider, p.conversationId, p.providerPaymentId, p.authorizingAt)
+                p.id, p.orderId, p.provider, p.conversationId, p.providerPaymentId, p.amount, p.currency,
+                p.authorizingAt)
             FROM Payment p
             WHERE p.status = AUTHORIZING AND p.provider = :provider AND p.authorizingAt < :before AND p.id > :after
             ORDER BY p.id

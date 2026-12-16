@@ -101,6 +101,16 @@ app:
   # dev and the only one prod starts with.
   payment:
     provider: ${APP_PAYMENT_PROVIDER:mock}
+    iyzico:
+      # The sandbox and nothing else: any other address, the live one included, stops the application (ADR-0004).
+      base-url: ${IYZICO_BASE_URL:https://sandbox-api.iyzipay.com}
+      # Secrets. Never logged.
+      api-key: ${IYZICO_API_KEY:}
+      secret-key: ${IYZICO_SECRET_KEY:}
+      # Nobody's: the one of iyzico's examples. Customers are not asked for theirs.
+      identity-number: "74300864791"
+      connect-timeout: 5s
+      read-timeout: 30s
   # Product images (spec F2 §6.1). local: files on disk, served by the backend under /media/**. supabase: Supabase
   # Storage (prod). Only the selected provider's settings are checked at startup.
   storage:

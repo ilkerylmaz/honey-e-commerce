@@ -145,7 +145,7 @@ INITIATED ──► THREEDS_PENDING ──► AUTHORIZING ──► SUCCEEDED
 4. Transaction dışında `initialize` çağrılır. Başarılıysa `provider_payment_id` yazılır, `THREEDS_PENDING`. Kart reddedildiyse `FAILED` ve `422 PAYMENT_CARD_REJECTED`; iyzico'ya ulaşılamadıysa `FAILED` (`PROVIDER_UNAVAILABLE`) ve `502 PAYMENT_PROVIDER_UNAVAILABLE`. Yanıtın imzası doğrulanır. Yanıt beklenirken yeni bir deneme açıldıysa bu denemeye dokunulmaz; başarılı yanıtta `409 PAYMENT_ALREADY_STARTED` döner.
 
 **Callback:**
-1. Ödeme `conversationId` ile bulunur; imza sabit zamanlı karşılaştırmayla doğrulanır; `paymentId` geldiyse kayıtlı `provider_payment_id` ile aynı olmalıdır (iyzico onu yalnızca başarılı 3DS'te gönderir, o durumda zorunludur). Biri tutmazsa hiçbir şey değişmez, WARN loglanır, `303`.
+1. Ödeme `conversationId` ile bulunur; imza sabit zamanlı karşılaştırmayla doğrulanır; `paymentId` geldiyse kayıtlı `provider_payment_id` ile aynı olmalıdır (iyzico onu yalnızca başarılı 3DS'te doldurur, o durumda zorunludur; başarısızlıkta alan boş gelir). Biri tutmazsa hiçbir şey değişmez, WARN loglanır, `303`.
 2. Ödeme `THREEDS_PENDING` değilse hiçbir şey yapılmaz (ikinci callback, yerine yenisi açılmış deneme).
 3. `mdStatus` 1 değilse ya da `status` `success` değilse `FAILED` (`THREEDS_FAILED`). Siparişin durumu değişmez, yalnızca `lastFailure` yazılır.
 4. Sipariş kilitlenir. `PENDING_PAYMENT` değilse ya da süresi dolduysa ödeme `FAILED` (`ORDER_EXPIRED`) ve **`auth` çağrılmaz, para çekilmez**. Değilse `AUTHORIZING` ve `capture_started_at`. Commit.
@@ -158,6 +158,7 @@ INITIATED ──► THREEDS_PENDING ──► AUTHORIZING ──► SUCCEEDED
 | Başarılı, `fraudStatus = 1`, imza, tutar, para birimi ve `basketId` doğru | `SUCCEEDED`; sipariş `PAID`; sepet düşülür; `payment_transactions` yazılır; onay e-postası için event |
 | Banka reddi ya da `fraudStatus = -1` | `FAILED`; `capture_started_at` boşalır; sipariş yeniden ödenebilir |
 | Zaman aşımı, bağlantı hatası, `5xx`, okunamayan yanıt | `AUTHORIZING` kalır |
+| Bankanın net yanıt vermediğini söyleyen kodlar (10202, 10204, 10214, 10219, 10240–10242) ve banka reddi olmayan her hata kodu | `AUTHORIZING` kalır; para çekilmiş olabilir |
 | `fraudStatus = 0` (inceleme) | `AUTHORIZING` kalır |
 | Başarılı ama imza ya da tutar tutmuyor | `AUTHORIZING` kalır, ERROR loglanır, elle bakılır |
 
@@ -228,12 +229,12 @@ Geçişler `OrderStatus.canTransitionTo` ile tanımlıdır; tamamı bu fazda yaz
 
 | Kod | iyzico |
 |---|---|
-| `THREEDS_FAILED` | `mdStatus` ≠ 1 |
-| `INSUFFICIENT_FUNDS` | 10051 |
-| `CARD_EXPIRED` | 10054 |
-| `CVC_INVALID` | 10084 |
-| `CARD_NOT_PERMITTED` | 10057, 10058 |
-| `CARD_DECLINED` | 10005, 10012, 10034, 10041, 10043 ve bilinmeyen diğerleri. Kayıp, çalıntı ve sahtecilik ayrıntısı müşteriye söylenmez |
+| `THREEDS_FAILED` | `mdStatus` ≠ 1; banka 3DS'i hiç başlatmadı: 5099 |
+| `INSUFFICIENT_FUNDS` | 10051; kart limiti aşıldı: 10224, 10248 |
+| `CARD_EXPIRED` | 10054, 10229; iyzico'nun kendi denetimi: 13, 14 |
+| `CVC_INVALID` | 10084, 15 |
+| `CARD_NOT_PERMITTED` | 10057, 10058, 10093, 10201, 10221, 10225 |
+| `CARD_DECLINED` | 10005, 10012, 10034, 10041, 10043, 12, 6001 ve bankanın (10xxx) diğer net retleri. Kayıp, çalıntı ve sahtecilik ayrıntısı müşteriye söylenmez |
 
 `SUPERSEDED`, `ORDER_EXPIRED` ve `PROVIDER_UNAVAILABLE` yalnızca `payments.failure_code`'da durur; müşteriye `lastFailure` olarak gösterilmez. Kodlar `docs/api-conventions.md` ve `tr.json`'a girdikleri PR'da eklenir.
 
@@ -257,6 +258,7 @@ Bağımlılık yönü: `payment → ordering → cart → catalog`; `ordering` a
 - `initialize`, `authorize`, `retrieve`, `verifyCallback`. İptal ve iade Faz 5.1'de eklenir.
 - Seçim: `app.payment.provider` = `mock` (varsayılan: `local`, `test`) ya da `iyzico` (`dev`, `prod`). `prod` başka bir değerle açılmaz (depolamadaki `required-provider` kalıbı). `local` profili `.env` anahtarlarıyla iyzico sandbox'a bağlanabilir (4.7).
 - Ayarlar: `IYZICO_BASE_URL`, `IYZICO_API_KEY`, `IYZICO_SECRET_KEY`, kimlik numarası (`app.payment.iyzico.identity-number`), callback için backend'in dış adresi (`APP_BACKEND_URL`, local `http://localhost:8080`, prod'da zorunlu ve https).
+- **Yalnızca sandbox** (ADR-0004): `IYZICO_BASE_URL` `https://sandbox-api.iyzipay.com` değilse uygulama hiçbir profilde açılmaz. iyzico seçiliyken anahtarların eksik olması da açılışı durdurur.
 - Bağlantı zaman aşımı 5 sn, okuma 30 sn (iyzico öneri vermiyor; deneme sonrası ayarlanır).
 
 **iyzico ayrıntıları** (resmi doküman, 2026-12-15):
@@ -268,8 +270,15 @@ Bağımlılık yönü: `payment → ordering → cart → catalog`; `ordering` a
 | Yanıt imzası | HMAC-SHA256 hex, alanlar `:` ile birleşir, tutarların sondaki sıfırları atılır (`50.00` → `50`, `10.50` → `10.5`) |
 | İmza alanları | initialize: `paymentId, conversationId` · callback: `conversationData, conversationId, mdStatus, paymentId, status` · auth ve detail: `paymentId, currency, basketId, conversationId, paidPrice, price` |
 | Sepet | `basketItems` toplamı `price`'a eşit olmalı. Her sipariş satırı bir kalem (`lineTotal`), kargo > 0 ise ayrı kalem. `price = paidPrice = grandTotal`, `basketId = orderNumber` |
-| Alıcı | Ad, soyad, e-posta hesaptan; telefon ve adres teslimat adresinden; IP istekten |
+| `auth` v2 | `paymentId` yanında `paidPrice`, `basketId`, `currency` ister; hepsi bizim ödeme kaydımızdan gelir. Callback'teki `conversationData` varsa aynen geri gönderilir |
+| Alıcı | Ad, soyad, e-posta hesaptan (hesapta ad yoksa teslimat adresindeki isim); telefon ve adres teslimat adresinden; IP istekten |
 | Idempotency | iyzico anahtar desteklemiyor, aynı `conversationId`'yi reddetmiyor. Tekrar koruması bizdedir |
+
+**Sandbox'ta görülenler** (4.3b, 2026-12-16):
+- Callback bir form POST'udur ve `http://localhost:8080` kabul edilir; lokalde tünel gerekmez.
+- `Accept-Encoding` iki ayrı başlık olarak gelirse iyzico `200` ve boş gövde döner. Spring'in JDK istemcisi böyle gönderdiği için sıkıştırma kapalıdır.
+- `/payment/detail`: yanıtı kaybolan çekimde `SUCCESS`, reddedilende `FAILURE` ve aynı hata kodu, bankaya hiç gidilmemişse `INIT_THREEDS`, SMS girilmiş ama `auth` çağrılmamışsa `CALLBACK_THREEDS`.
+- "General error" kartı (`4130111111111118`) `10202` döner: sonuç önce belirsiz kalır, mutabakat işi `FAILURE` görüp kapatır.
 
 **Mock:** aynı form alanları ve imzayla callback üretir, böylece callback kodu ikisinde aynıdır. 3DS sayfasını backend sunar (kod `283126` başarı, diğerleri hata). iyzico'nun sandbox kart numaralarını tanır: `5528790000000008` başarı, `4111111111111129` yetersiz bakiye, `4129111111111111` ret, `4131111111111117` `mdStatus` 0. Ayrıca `374427000000003` Amex başarı, `4125111111111115` süresi dolmuş, `4124111111111116` hatalı CVC, `4123111111111117` izin verilmeyen işlem. Başka her numara `initialize`'da reddedilir. Mock uçları `iyzico` seçiliyken yoktur ve API dokümanına girmez (callback de). `provider` ayarının kodda varsayılanı yoktur: unutulursa uygulama açılmaz.
 
@@ -343,9 +352,7 @@ Rotalar (giriş zorunlu, vitrin layout'u): `/odeme/adres`, `/odeme/ozet`, `/odem
 
 | Konu | Ne zaman |
 |---|---|
-| Callback'in içerik tipi (form olduğu varsayıldı) ve `http://localhost` callback'inin kabul edilip edilmediği | 4.3b, sandbox. Kabul edilmezse tünel (PLAN §9.4) |
-| `/payment/detail`'in yalnızca `paymentConversationId` ile çalışması. Gerek kalmamalı: `provider_payment_id` `initialize`'da saklanır | 4.3b |
-| iyzico'nun aynı ödeme için ikinci `auth`'a yanıtı (dokümanda yok; biz çağırmıyoruz) | 4.3b, bilgi için |
+| iyzico'nun aynı ödeme için ikinci `auth`'a yanıtı (dokümanda yok; biz çağırmıyoruz) | Denenmedi; bilgi için |
 | Ürünlerin ve kargonun gerçek KDV oranı | Gerçek satıştan önce, mali müşavir |
 | Yasal metinler, sözleşmenin müşteriye kalıcı kopyası | Gerçek satıştan önce, hukukçu |
 | Kimlik numarası politikası | Gerçek satıştan önce |

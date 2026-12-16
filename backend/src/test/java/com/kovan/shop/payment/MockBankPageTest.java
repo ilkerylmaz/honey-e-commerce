@@ -44,7 +44,7 @@ class MockBankPageTest extends PaymentApiTest {
         // Like iyzico, which does not name the payment then.
         Map<String, String> refused = bankAnswer(paymentId, "1");
         assertThat(refused).containsEntry("status", "failure").containsEntry("mdStatus", "0");
-        assertThat(refused).doesNotContainKey("paymentId");
+        assertThat(refused).containsEntry("paymentId", "");
     }
 
     @Test

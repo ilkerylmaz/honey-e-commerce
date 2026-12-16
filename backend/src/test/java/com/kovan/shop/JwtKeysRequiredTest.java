@@ -46,6 +46,8 @@ class JwtKeysRequiredTest {
                         "--server.port=0",
                         "--app.frontend.url=https://shop.example",
                         "--app.backend.url=https://api.shop.example",
+                        "--app.payment.iyzico.api-key=test-api-key",
+                        "--app.payment.iyzico.secret-key=test-secret-key",
                         "--spring.mail.host=smtp.example",
                         "--app.mail.from=Kovan <no-reply@shop.example>",
                         "--app.storage.supabase.url=https://project.supabase.example",

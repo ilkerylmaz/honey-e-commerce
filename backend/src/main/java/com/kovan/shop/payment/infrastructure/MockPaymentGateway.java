@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -101,12 +102,12 @@ public final class MockPaymentGateway implements PaymentGateway, ThreeDsSimulato
     }
 
     @Override
-    public CaptureResult authorize(ThreeDsCallback callback) {
-        MockPayment payment = payments.getIfPresent(callback.providerPaymentId());
+    public CaptureResult authorize(AuthorizeCommand command) {
+        MockPayment payment = payments.getIfPresent(command.providerPaymentId());
         if (payment != null) {
             payment.charged = true;
         }
-        return retrieve(callback.conversationId(), callback.providerPaymentId());
+        return retrieve(command.conversationId(), command.providerPaymentId());
     }
 
     @Override
@@ -171,9 +172,8 @@ public final class MockPaymentGateway implements PaymentGateway, ThreeDsSimulato
     public static Map<String, String> signed(ThreeDsCallback callback) {
         Map<String, String> fields = new LinkedHashMap<>();
         fields.put("status", callback.status());
-        if (callback.providerPaymentId() != null) {
-            fields.put("paymentId", callback.providerPaymentId());
-        }
+        // iyzico sends the field in any case.
+        fields.put("paymentId", Objects.requireNonNullElse(callback.providerPaymentId(), ""));
         fields.put("conversationData", callback.conversationData());
         fields.put("conversationId", callback.conversationId());
         fields.put("mdStatus", callback.mdStatus());

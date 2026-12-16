@@ -78,11 +78,11 @@ public final class ScriptedPaymentGateway implements PaymentGateway {
     }
 
     @Override
-    public CaptureResult authorize(ThreeDsCallback callback) {
-        authorized.add(callback.conversationId());
-        Supplier<CaptureResult> answer = authorizeAnswers.get(callback.conversationId());
-        CaptureResult result = answer == null ? mock.getObject().authorize(callback) : answer.get();
-        return lostAnswers.contains(callback.conversationId()) ? new CaptureResult.Open("timeout") : result;
+    public CaptureResult authorize(AuthorizeCommand command) {
+        authorized.add(command.conversationId());
+        Supplier<CaptureResult> answer = authorizeAnswers.get(command.conversationId());
+        CaptureResult result = answer == null ? mock.getObject().authorize(command) : answer.get();
+        return lostAnswers.contains(command.conversationId()) ? new CaptureResult.Open("timeout") : result;
     }
 
     @Override

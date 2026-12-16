@@ -118,7 +118,13 @@ public class PaymentCallback {
 
     private CaptureResult authorize(PaymentRef payment, ThreeDsCallback callback) {
         try {
-            return gateway.authorize(callback);
+            return gateway.authorize(new PaymentGateway.AuthorizeCommand(
+                    payment.conversationId(),
+                    payment.providerPaymentId(),
+                    callback.conversationData(),
+                    payment.orderNumber(),
+                    payment.amount(),
+                    payment.currency()));
         } catch (RuntimeException ex) {
             // The card may have been charged.
             log.error("Payment {}: charging failed unexpectedly", payment.conversationId(), ex);
