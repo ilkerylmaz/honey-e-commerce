@@ -79,9 +79,12 @@ Tüm tablolar `shop` şemasında, RLS açık, policy yok. Para `numeric(12,2)`, 
 | `payment_transactions` | `id` PK · `payment_id` FK · `order_item_id` NULL FK → `order_items` (kargo kaleminde boş) · `provider_transaction_id` · `paid_price` |
 
 - Kısmi unique indeks: `payments(order_id) WHERE status IN ('AUTHORIZING', 'SUCCEEDED')`. Bir sipariş için iki kez para çekilmesini veritabanı da engeller.
-- Spring Modulith event kayıt tablosu bu migration'da değil, onu kullanan 4.4 paketinin `V12`'sindedir: şeması seçilecek kütüphaneye (JDBC ya da JPA) bağlıdır ve ancak onunla birlikte denenebilir. Modulith'in kendi tablo oluşturması kapalıdır.
 
 **Hiçbir tabloda kart numarası, CVC, son kullanma tarihi, bunların özeti (hash) ya da 3DS HTML'i bulunmaz.** Kart numarasının özeti de saklanmaz: olası numara sayısı az olduğu için özetten geri bulunabilir.
+
+### 4.3 `V12__event_publication.sql`
+
+`event_publication`: Spring Modulith'in event kayıt defteri (§8). Kolonları ve indeksleri Modulith 2.2'nin kendi PostgreSQL şemasıdır; tabloyu Flyway oluşturur, Modulith'in tablo oluşturması kapalıdır. Event'ler yalnızca id taşır, kişisel veri içermez.
 
 ## 5. Uç noktalar ve kurallar
 
@@ -244,7 +247,7 @@ Bağımlılık yönü: `payment → ordering → cart → catalog`; `ordering` a
 
 | Kök arayüz | İçerik |
 |---|---|
-| `identity.IdentityApi` (yeni) | Müşteri (ad, soyad, e-posta, doğrulandı mı; paylaşımlı kilitle; silinmiş hesap `401`, banlı hesap `403`), kullanıcının tek bir adresi |
+| `identity.IdentityApi` (yeni) | Müşteri (ad, soyad, e-posta, doğrulandı mı; paylaşımlı kilitle; silinmiş hesap `401`, banlı hesap `403`), kilitsiz müşteri okuma (silinmiş hesapta boş), kullanıcının tek bir adresi |
 | `catalog.CatalogApi` (ek) | `VariantSnapshot`'a `sku`, `taxRate`, `productType`, `lowStockThreshold` (sepet stok etiketini yeniden hesaplar); stok değişimi: varyant başına net adet, id sırasıyla, yetersizse hata |
 | `cart.CartApi` (yeni) | Sepeti kilitle; alınabilir satırları ver; sipariş edilen adetleri düş. Alınabilir satırlar, bekleyen sipariş iptal edilmeden **önce** istenir (§5.1 adım 4–5, kriter 9) ve sepette hiçbir düzeltmeyi kaydetmez: müşteri bildirimi bir sonraki sepet isteğinde görür |
 | `cart.ReservedStock` (yeni) | Kullanıcının bekleyen siparişindeki adetler. **Arayüzü `cart` tanımlar, `ordering` uygular**: `cart` `ordering`'e bağımlı olmaz |
@@ -252,6 +255,12 @@ Bağımlılık yönü: `payment → ordering → cart → catalog`; `ordering` a
 
 - `UserDeleted` dinleyicisi (aynı transaction): bekleyen sipariş iptal olur, stok döner. Kilit sırası (§5.7) için sepetin dinleyicisinden sonra çalışır. Ödeme kesinleşiyorsa hesap silme `409 PAYMENT_IN_PROGRESS` ile reddedilir. Geçmiş siparişler ve adres kopyaları kalır.
 - **Onay e-postası** `PAID` olunca gider: sipariş no, satırlar, toplamlar, teslimat adresi, sipariş linki. Spring Modulith event kayıt defteri kullanılır: event siparişle aynı transaction'da yazılır, gönderim commit'ten sonradır, başarısız olan periyodik olarak yeniden denenir. Bu yüzden `NotificationApi`'ye hatayı çağırana bildiren senkron bir metot eklenir; dinleyici `ordering`'dedir. Aynı e-postanın nadiren iki kez gitmesi kabul edilir.
+  - Kütüphane: `spring-modulith-events-jdbc` (JPA ile aynı transaction'a katılır). Event `ordering.OrderPaid`'dir ve yalnızca sipariş id'sini taşır; sipariş ve alıcı gönderim anında okunur. Dinleyici transaction'sızdır: SMTP beklenirken veritabanı bağlantısı tutulmaz.
+  - Başarısız olanlar 5 dakikada bir yeniden denenir. 864 denemeden (yaklaşık 3 gün) sonra vazgeçilir; kayıt `ABANDONED` olarak tabloda kalır.
+  - Uygulama gönderim bitmeden kapanırsa kayıt 15 dakika sonra başarısız sayılır ve yeniden denenir.
+  - Tamamlanan kayıtlar 7 gün sonra silinir.
+  - Hesap bu arada silindiyse e-posta gitmez. Banlı hesabın ödenmiş siparişinin e-postası gider.
+  - SMTP hatasının mesajı loglanmaz (müşterinin adresini içerebilir), yalnızca hata tipleri loglanır.
 
 ### 8.1 `PaymentGateway`
 

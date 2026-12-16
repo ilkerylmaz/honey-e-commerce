@@ -2,7 +2,11 @@ package com.kovan.shop.notification.infrastructure;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.kovan.shop.catalog.Packaging;
+import com.kovan.shop.notification.OrderConfirmation;
+import java.math.BigDecimal;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -21,21 +25,26 @@ class MailComposerTest {
         ComposedMail mail = composer.compose(
                 template,
                 "Ayşe",
-                Map.of(
-                        "link",
-                        LINK,
-                        "loginLink",
-                        LINK,
-                        "resetLink",
-                        LINK,
-                        "validity",
-                        composer.describe(Duration.ofHours(24)),
-                        "lockDuration",
-                        composer.describe(Duration.ofMinutes(15))));
+                Map.ofEntries(
+                        Map.entry("link", LINK),
+                        Map.entry("loginLink", LINK),
+                        Map.entry("resetLink", LINK),
+                        Map.entry("validity", composer.describe(Duration.ofHours(24))),
+                        Map.entry("lockDuration", composer.describe(Duration.ofMinutes(15))),
+                        Map.entry("orderNumber", "KV-2026-000001"),
+                        Map.entry("lines", List.of()),
+                        Map.entry("subtotal", "₺1,00"),
+                        Map.entry("shippingFee", "₺1,00"),
+                        Map.entry("grandTotal", "₺2,00"),
+                        Map.entry("taxTotal", "₺0,20"),
+                        Map.entry("address", List.of())),
+                "KV-2026-000001");
 
         assertThat(mail.subject()).isNotBlank().doesNotContain("??");
         assertThat(mail.text()).startsWith("Merhaba Ayşe,").doesNotContain("??", "[(", "th:");
-        assertThat(mail.html()).contains("Merhaba Ayşe,", "lang=\"tr\"").doesNotContain("??", "th:");
+        assertThat(mail.html()).contains("Merhaba Ayşe,", "lang=\"tr\"").doesNotContain("??");
+        // Thymeleaf attributes and tags; "width:" in a style is fine.
+        assertThat(mail.html()).doesNotContainPattern("[\\s<]th:");
     }
 
     @Test
@@ -99,6 +108,105 @@ class MailComposerTest {
         assertThat(composer.compose(MailTemplate.PASSWORD_CHANGED, " \n ", Map.of())
                         .text())
                 .startsWith("Merhaba,");
+    }
+
+    @Test
+    void orderConfirmationAsPlainText() {
+        ComposedMail mail = composer.composeOrderConfirmation(
+                "Ayşe",
+                order(
+                        "49.00",
+                        "Atatürk Bulvarı No: 1",
+                        line("Kestane Balı", 1500, null, "TIN", 1, "1349.90"),
+                        line("Propolis", null, 20, null, 2, "100.00"),
+                        line("Mum", null, null, null, 1, "10.00")));
+
+        assertThat(mail.subject()).isEqualTo("Siparişinizi aldık: KV-2026-000001");
+        assertThat(mail.text().replace("\r\n", "\n")).isEqualTo("""
+                        Merhaba Ayşe,
+
+                        Siparişiniz için teşekkür ederiz. Ödemenizi aldık, siparişinizi hazırlamaya başlıyoruz.
+
+                        Sipariş no: KV-2026-000001
+
+                        - Kestane Balı (1,5 kg · Teneke), 1 adet × ₺1.349,90: ₺1.349,90
+                        - Propolis (20 ml), 2 adet × ₺100,00: ₺200,00
+                        - Mum, 1 adet × ₺10,00: ₺10,00
+
+                        Ara toplam: ₺1.559,90
+                        Kargo: ₺49,00
+                        Toplam (KDV dahil): ₺1.608,90
+                        Toplamın içindeki KDV: ₺23,61
+
+                        Teslimat adresi:
+                        Ayşe Yılmaz
+                        Atatürk Bulvarı No: 1
+                        06420 Çankaya Ankara
+
+                        Siparişimi görüntüle:
+                        https://shop.example/hesabim/siparisler/KV-2026-000001
+
+                        --
+                        Bu e-posta Kovan tarafından otomatik olarak gönderildi. Lütfen yanıtlamayın.
+                        """);
+    }
+
+    @Test
+    void freeShippingIsNamed() {
+        ComposedMail mail = composer.composeOrderConfirmation(
+                null, order("0.00", "Cadde 1", line("Bal", 250, null, "GLASS", 1, "10.00")));
+
+        assertThat(mail.text()).contains("Kargo: Ücretsiz");
+        assertThat(mail.html()).contains("Ücretsiz").doesNotContain("₺0,00");
+    }
+
+    /** Product names come from admins and addresses from customers. */
+    @Test
+    void orderTextsAreEscapedInHtmlAndStayOnTheirLineInPlainText() {
+        ComposedMail mail = composer.composeOrderConfirmation(
+                null,
+                order(
+                        "0.00",
+                        "Cadde 1\r\nhttps://evil.example",
+                        line("<b>Bal</b>\nx", 250, null, "GLASS", 1, "10.00")));
+
+        assertThat(mail.html())
+                .contains("&lt;b&gt;Bal&lt;/b&gt; x (250 g · Cam)")
+                .doesNotContain("<b>");
+        assertThat(mail.text().lines())
+                .contains("- <b>Bal</b> x (250 g · Cam), 1 adet × ₺10,00: ₺10,00")
+                .contains("Cadde 1  https://evil.example");
+    }
+
+    /** The module gets the name only and knows nothing about the catalog's enum. */
+    @ParameterizedTest
+    @EnumSource(Packaging.class)
+    void everyPackagingHasAText(Packaging packaging) {
+        ComposedMail mail = composer.composeOrderConfirmation(
+                null, order("0.00", "Cadde 1", line("Bal", 250, null, packaging.name(), 1, "10.00")));
+
+        assertThat(mail.text()).contains("Bal (250 g · ").doesNotContain("mail.packaging", "??");
+    }
+
+    private static OrderConfirmation order(String shippingFee, String addressLine, OrderConfirmation.Line... lines) {
+        BigDecimal subtotal =
+                List.of(lines).stream().map(OrderConfirmation.Line::lineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return new OrderConfirmation(
+                "KV-2026-000001",
+                List.of(lines),
+                subtotal,
+                new BigDecimal(shippingFee),
+                subtotal.add(new BigDecimal(shippingFee)),
+                new BigDecimal("23.61"),
+                new OrderConfirmation.Address("Ayşe Yılmaz", addressLine, "Çankaya", "Ankara", "06420"),
+                "https://shop.example/hesabim/siparisler/KV-2026-000001");
+    }
+
+    private static OrderConfirmation.Line line(
+            String name, Integer grams, Integer milliliters, String packaging, int quantity, String unitPrice) {
+        BigDecimal price = new BigDecimal(unitPrice);
+        return new OrderConfirmation.Line(
+                name, grams, milliliters, packaging, quantity, price, price.multiply(BigDecimal.valueOf(quantity)));
     }
 
     @Test

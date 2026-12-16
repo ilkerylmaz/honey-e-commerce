@@ -1,0 +1,21 @@
+[# th:if="${firstName != null}"][(#{mail.greeting(${firstName})})][/][# th:unless="${firstName != null}"][(#{mail.greeting.anonymous})][/]
+
+[(#{mail.order-confirmation.intro})]
+
+[(#{mail.order-confirmation.number(${orderNumber})})]
+
+[# th:each="line : ${lines}"]- [(${line['name']})], [(#{mail.order-confirmation.quantity(${line['quantity']}, ${line['unitPrice']})})]: [(${line['total']})]
+[/]
+[(#{mail.order-confirmation.subtotal})]: [(${subtotal})]
+[(#{mail.order-confirmation.shipping})]: [(${shippingFee})]
+[(#{mail.order-confirmation.total})]: [(${grandTotal})]
+[(#{mail.order-confirmation.tax})]: [(${taxTotal})]
+
+[(#{mail.order-confirmation.address})]:
+[# th:each="part : ${address}"][(${part})]
+[/]
+[(#{mail.order-confirmation.action})]:
+[(${link})]
+
+--
+[(#{mail.footer})]

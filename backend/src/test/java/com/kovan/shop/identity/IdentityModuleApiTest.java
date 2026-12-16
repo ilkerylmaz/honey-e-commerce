@@ -58,6 +58,21 @@ class IdentityModuleApiTest extends AuthApiTest {
     }
 
     @Test
+    void customerIsFoundUnlessTheAccountIsDeleted() {
+        String email = uniqueEmail();
+        UUID userId = registeredUser(email);
+        assertThat(identity.findCustomer(userId)).contains(new CustomerAccount(userId, "Ayşe", "Yılmaz", email, false));
+
+        setStatus(userId, "BANNED");
+        assertThat(identity.findCustomer(userId)).isPresent();
+
+        UUID deleted = registeredUser(uniqueEmail());
+        markDeleted(deleted);
+        assertThat(identity.findCustomer(deleted)).isEmpty();
+        assertThat(identity.findCustomer(UUID.randomUUID())).isEmpty();
+    }
+
+    @Test
     void lockNeedsTheTransactionOfTheCaller() {
         UUID userId = registeredUser(uniqueEmail());
 
