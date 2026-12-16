@@ -6,6 +6,9 @@ management:
         allowed-origins: http://localhost:5173
 
 app:
+  # Jobs would run in the background of other tests; tests call them directly.
+  scheduling:
+    enabled: false
   cors:
     allowed-origins: http://localhost:5173
   jwt:

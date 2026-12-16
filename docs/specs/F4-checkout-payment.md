@@ -61,7 +61,7 @@ Tüm tablolar `shop` şemasında, RLS açık, policy yok. Para `numeric(12,2)`, 
 
 | Tablo | Kolonlar ve kısıtlar |
 |---|---|
-| `orders` | `id` uuid PK · `order_number` varchar(20) **unique** · `user_id` FK → `users` · `status` (CHECK, §6) · `currency` char(3) CHECK `'TRY'` · `subtotal`, `shipping_fee`, `tax_total`, `grand_total` (CHECK `grand_total = subtotal + shipping_fee`, `grand_total > 0`) · `shipping_tax_rate` smallint · `shipping_address`, `billing_address` jsonb · `customer_note` varchar(500) NULL · `checkout_key` uuid, `checkout_request_hash` (**unique** `(user_id, checkout_key)`) · `placed_at`, `reserved_until` · `capture_started_at` NULL · `paid_at`, `cancelled_at` NULL · `last_payment_failure` varchar(40) NULL · `paid_card_last4`, `paid_card_association` NULL · `version` |
+| `orders` | `id` uuid PK · `order_number` varchar(20) **unique** · `user_id` FK → `users` · `status` (CHECK, §6) · `currency` varchar(3) CHECK `'TRY'` · `subtotal`, `shipping_fee`, `tax_total`, `grand_total` (CHECK `grand_total = subtotal + shipping_fee`, `grand_total > 0`) · `shipping_tax_rate` smallint · `shipping_address`, `billing_address` jsonb · `customer_note` varchar(500) NULL · `checkout_key` uuid, `checkout_request_hash` (**unique** `(user_id, checkout_key)`) · `placed_at`, `reserved_until` · `capture_started_at` NULL · `paid_at`, `cancelled_at` NULL · `last_payment_failure` varchar(40) NULL · `paid_card_last4`, `paid_card_association` NULL · `version` |
 | `order_items` | `id` PK · `order_id` FK · `variant_id` FK · `line_no` · `sku`, `product_name`, `product_slug`, `weight_grams`, `volume_ml`, `packaging`, `origin_region` · `unit_price`, `tax_rate`, `quantity` (> 0), `line_total`, `tax_amount`. **Unique** `(order_id, variant_id)` |
 | `order_status_history` | `id` PK · `order_id` FK · `from_status` NULL, `to_status` · `changed_by` NULL FK → `users` (sistem geçişinde boş) · `reason` varchar(40) · `created_at` |
 | `legal_acceptances` | `id` PK · `order_id` FK · `document_type` (`PRE_INFO_FORM` / `DISTANCE_SALES`) · `document_version` varchar(20) · `accepted_at` · `ip` inet. **Unique** `(order_id, document_type)` |
@@ -102,13 +102,13 @@ Hepsi `/api/v1` altında. Para alanları string. Giriş gerektirenler yalnızca 
 
 ### 5.1 Checkout
 
-Gövde: `shippingAddressId`, `billingAddressId` (boşsa teslimat adresi), `customerNote` (en çok 500 karakter, kontrol karakteri yok), `preInformationAccepted`, `distanceSalesAccepted` (ikisi de `true` olmalı), `expectedTotal`.
+Gövde: `shippingAddressId`, `billingAddressId` (boşsa teslimat adresi), `customerNote` (§5.8), `preInformationAccepted`, `distanceSalesAccepted` (ikisi de `true` olmalı), `expectedTotal`.
 
 Tek transaction:
 
 1. Müşteri okunur ve paylaşımlı kilitlenir; e-posta doğrulanmamışsa `409 CHECKOUT_EMAIL_NOT_VERIFIED`.
 2. Sepet kilitlenir. Aynı kullanıcının checkout'ları böylece sıraya girer.
-3. `Idempotency-Key` bu kullanıcıda varsa: gövde özeti aynıysa o siparişin güncel hâli döner; farklıysa `422 IDEMPOTENCY_KEY_REUSED`.
+3. `Idempotency-Key` bu kullanıcıda varsa: gövde özeti aynıysa o siparişin güncel hâli döner (yine `201`); farklıysa `422 IDEMPOTENCY_KEY_REUSED`.
 4. Kullanıcının bekleyen siparişi varsa: ödemesi işleniyorsa `409 PAYMENT_IN_PROGRESS`; değilse `CANCELLED` olur (`reason = REPLACED`).
 5. Sepet F3 §5.1 kurallarıyla hesaplanır. Alınabilir satır yoksa `409 CHECKOUT_CART_EMPTY`.
 6. KDV, kargo (`ShippingApi`) ve toplam hesaplanır; `expectedTotal` ile aynı değilse `409 CHECKOUT_TOTAL_CHANGED`.
@@ -167,7 +167,7 @@ Uygulama `auth` sırasında kapanırsa ödeme `AUTHORIZING` kalır ve aynı iş 
 
 ### 5.6 Süre aşımı
 
-Dakikada bir: `PENDING_PAYMENT`, `reserved_until < now` ve `capture_started_at IS NULL` olan siparişler `FOR UPDATE SKIP LOCKED` ile alınır (en çok 100'lük gruplar), her biri kendi transaction'ında `EXPIRED` olur ve stoğu geri verilir. Bir siparişteki hata diğerlerini durdurmaz. Süresi dolmuş ama iş henüz çalışmamış sipariş de ödenemez (§5.4).
+Dakikada bir: `PENDING_PAYMENT`, `reserved_until < now` ve `capture_started_at IS NULL` olan siparişler `FOR UPDATE SKIP LOCKED` ile alınır (en çok 100'lük gruplar), her biri kendi transaction'ında `EXPIRED` olur ve stoğu geri verilir. Bir siparişteki hata diğerlerini durdurmaz. Süresi dolmuş ama iş henüz çalışmamış sipariş de ödenemez (§5.4). Çalıştırma, hata veren siparişte takılmadan sıradakilerle devam eder; hata veren bir sonraki dakikada yeniden denenir. Zamanlanmış işler `app.scheduling.enabled=false` ile kapatılabilir (testlerde kapalıdır, işler doğrudan çağrılır).
 
 ### 5.7 Kilit sırası
 
@@ -180,6 +180,7 @@ Her akış kilitleri bu sırayla alır, gerekmeyeni atlar: **kullanıcı → sep
 | `Idempotency-Key` | dolu uuid | `400 VALIDATION_FAILED` |
 | adres id'leri | kullanıcının kendi adresi | `ADDRESS_NOT_FOUND` (alan kodu) |
 | iki onay | `true` | `AssertTrue` |
+| `customerNote` | en çok 500 karakter, tek satır: kontrol ve görünmez biçim karakteri yok (adres alanlarındaki kural) | `Size`, `NOTE_INVALID_CHARACTERS` |
 | `cardNumber` | boşluklar atılır, 13–19 rakam, Luhn | `CARD_NUMBER_INVALID` |
 | `expireMonth`, `expireYear` | 1–12, dört haneli yıl, geçmemiş | `CARD_EXPIRED` |
 | `cvc` | 3 rakam, Amex'te 4 | `CARD_CVC_INVALID` |

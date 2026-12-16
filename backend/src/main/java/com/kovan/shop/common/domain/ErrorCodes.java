@@ -39,5 +39,12 @@ public final class ErrorCodes {
     public static final String CART_LINE_LIMIT_REACHED = "CART_LINE_LIMIT_REACHED";
     public static final String FAVORITE_LIMIT_REACHED = "FAVORITE_LIMIT_REACHED";
 
+    public static final String CHECKOUT_EMAIL_NOT_VERIFIED = "CHECKOUT_EMAIL_NOT_VERIFIED";
+    public static final String CHECKOUT_CART_EMPTY = "CHECKOUT_CART_EMPTY";
+    public static final String CHECKOUT_TOTAL_CHANGED = "CHECKOUT_TOTAL_CHANGED";
+    public static final String IDEMPOTENCY_KEY_REUSED = "IDEMPOTENCY_KEY_REUSED";
+    public static final String ORDER_INVALID_TRANSITION = "ORDER_INVALID_TRANSITION";
+    public static final String PAYMENT_IN_PROGRESS = "PAYMENT_IN_PROGRESS";
+
     private ErrorCodes() {}
 }

@@ -24,12 +24,12 @@ class CartQueryCountTest extends CartApiTest {
         assertThat(StatementCounter.count(() -> ok(preview(items[0])))).isEqualTo(2);
         assertThat(StatementCounter.count(() -> ok(preview(items)))).isEqualTo(2);
 
-        // cart, items, variants, shipping settings
+        // cart, items, own unpaid order, variants, shipping settings
         ok(add(variants[0], 1));
-        assertThat(StatementCounter.count(() -> ok(getCart()))).isEqualTo(4);
+        assertThat(StatementCounter.count(() -> ok(getCart()))).isEqualTo(5);
         ok(merge(UUID.randomUUID(), Arrays.copyOfRange(items, 1, items.length)));
         assertThat(ok(getCart()).path("lines")).hasSize(30);
-        assertThat(StatementCounter.count(() -> ok(getCart()))).isEqualTo(4);
+        assertThat(StatementCounter.count(() -> ok(getCart()))).isEqualTo(5);
     }
 
     @Test
