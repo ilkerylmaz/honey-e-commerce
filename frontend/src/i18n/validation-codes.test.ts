@@ -39,6 +39,9 @@ const F2_FIELD_CODES = [
   'IMAGE_ORDER_MISMATCH',
 ];
 
+// errors[].code values the F4 checkout endpoint adds (spec F4-checkout-payment §5.8).
+const F4_FIELD_CODES = ['ADDRESS_NOT_FOUND', 'NOTE_INVALID_CHARACTERS'];
+
 describe('field error messages', () => {
   it('has a message for every F1 field code', () => {
     expect(Object.keys(tr.validation)).toEqual(expect.arrayContaining(F1_FIELD_CODES));
@@ -50,6 +53,12 @@ describe('field error messages', () => {
   it('has a message for every F2 field code', () => {
     expect(Object.keys(tr.validation)).toEqual(expect.arrayContaining(F2_FIELD_CODES));
     for (const code of F2_FIELD_CODES) {
+      expect(fieldErrorKey(code)).toBe(`validation.${code}`);
+    }
+  });
+
+  it('has a message for every F4 field code', () => {
+    for (const code of F4_FIELD_CODES) {
       expect(fieldErrorKey(code)).toBe(`validation.${code}`);
     }
   });

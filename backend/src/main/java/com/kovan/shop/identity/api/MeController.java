@@ -109,7 +109,7 @@ class MeController {
     @ApiResponse(responseCode = "400", description = "AUTH_CURRENT_PASSWORD_INCORRECT, VALIDATION_FAILED")
     @ApiResponse(responseCode = "401", description = "AUTH_UNAUTHENTICATED")
     @ApiResponse(responseCode = "403", description = "AUTH_ACCOUNT_DISABLED")
-    @ApiResponse(responseCode = "409", description = "ACCOUNT_LAST_ADMIN")
+    @ApiResponse(responseCode = "409", description = "ACCOUNT_LAST_ADMIN, PAYMENT_IN_PROGRESS (an order is being paid)")
     @ApiResponse(responseCode = "429", description = "RATE_LIMITED, with Retry-After")
     @PostMapping(path = "/deletion", consumes = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Void> deleteAccount(

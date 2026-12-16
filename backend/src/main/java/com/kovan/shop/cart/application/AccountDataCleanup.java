@@ -6,6 +6,7 @@ import com.kovan.shop.identity.UserDeleted;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +20,9 @@ class AccountDataCleanup {
 
     private static final Logger log = LoggerFactory.getLogger(AccountDataCleanup.class);
 
+    /** Before the listener of ordering: the cart is locked before the order (spec F4 §5.7). */
+    private static final int CART_FIRST = 0;
+
     private final CartRepository carts;
     private final FavoriteRepository favorites;
 
@@ -28,6 +32,7 @@ class AccountDataCleanup {
     }
 
     @EventListener
+    @Order(CART_FIRST)
     @Transactional(propagation = Propagation.MANDATORY)
     public void on(UserDeleted event) {
         int deletedCarts = carts.deleteOfUser(event.userId());

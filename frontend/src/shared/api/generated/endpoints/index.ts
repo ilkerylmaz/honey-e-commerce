@@ -6,3 +6,4 @@ export * from './catalog/catalog';
 export * from './favorites/favorites';
 export * from './locations/locations';
 export * from './me/me';
+export * from './orders/orders';
