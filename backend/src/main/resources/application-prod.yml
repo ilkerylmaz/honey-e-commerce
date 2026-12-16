@@ -33,6 +33,15 @@ app:
   frontend:
     url: ${APP_FRONTEND_URL:}
     require-https: true
+  # Required: the bank sends customers back to this address. Empty or plain http stops the application at startup.
+  backend:
+    url: ${APP_BACKEND_URL:}
+    require-https: true
+  # Any other provider (e.g. APP_PAYMENT_PROVIDER=mock copied from .env.example), which would give goods away, stops the
+  # application at startup.
+  payment:
+    provider: ${APP_PAYMENT_PROVIDER:iyzico}
+    required-provider: iyzico
   mail:
     from: ${MAIL_FROM:}
   # Required: SUPABASE_URL (https) and SUPABASE_SERVICE_ROLE_KEY; SUPABASE_STORAGE_BUCKET defaults to product-images.

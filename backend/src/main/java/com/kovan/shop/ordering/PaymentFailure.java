@@ -1,4 +1,4 @@
-package com.kovan.shop.ordering.domain;
+package com.kovan.shop.ordering;
 
 /** Why a payment attempt failed, as far as the customer may know it (spec F4 §7.2). Stored by name. */
 public enum PaymentFailure {

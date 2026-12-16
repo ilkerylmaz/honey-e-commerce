@@ -1,5 +1,6 @@
 package com.kovan.shop.ordering.api;
 
+import com.kovan.shop.common.api.ClientAddress;
 import com.kovan.shop.common.api.OpenApiConfig;
 import com.kovan.shop.ordering.api.dto.CheckoutRequest;
 import com.kovan.shop.ordering.api.dto.OrderResponse;

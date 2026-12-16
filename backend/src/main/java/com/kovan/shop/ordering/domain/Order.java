@@ -3,6 +3,8 @@ package com.kovan.shop.ordering.domain;
 import com.kovan.shop.cart.PurchasableLine;
 import com.kovan.shop.common.domain.DomainException;
 import com.kovan.shop.common.domain.ErrorCodes;
+import com.kovan.shop.ordering.PaidCard;
+import com.kovan.shop.ordering.PaymentFailure;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -205,6 +207,66 @@ public class Order {
         transitionTo(OrderStatus.EXPIRED, OrderStatusReason.RESERVATION_EXPIRED, null, now);
     }
 
+    /**
+     * A new payment attempt starts. Nothing is charged yet, so the order may still expire or be cancelled meanwhile.
+     *
+     * @throws DomainException 409 PAYMENT_IN_PROGRESS while the result of a payment is open, 409 ORDER_NOT_PAYABLE if
+     *     the order is not waiting for a payment or its time is over
+     */
+    public void beginPayment(Instant now) {
+        if (status == OrderStatus.PENDING_PAYMENT && captureStartedAt != null) {
+            throw new DomainException(ErrorCodes.PAYMENT_IN_PROGRESS, HttpStatus.CONFLICT);
+        }
+        if (!isPayable(now)) {
+            throw new DomainException(ErrorCodes.ORDER_NOT_PAYABLE, HttpStatus.CONFLICT);
+        }
+        lastPaymentFailure = null;
+    }
+
+    /**
+     * The card is about to be charged: until {@link #markPaid} or {@link #paymentFailed} the order neither expires nor
+     * can be cancelled.
+     *
+     * @return false, and nothing changes, if the order can not be paid any more
+     */
+    public boolean startCapture(Instant now) {
+        if (!isPayable(now)) {
+            return false;
+        }
+        captureStartedAt = now;
+        return true;
+    }
+
+    /** The overdue order is not payable even if the expiry job has not come by yet (spec F4 §5.6). */
+    private boolean isPayable(Instant now) {
+        return status == OrderStatus.PENDING_PAYMENT && captureStartedAt == null && !now.isAfter(reservedUntil);
+    }
+
+    /** The card was charged. Only after {@link #startCapture}; how long that took does not matter. */
+    public void markPaid(PaidCard card, Instant now) {
+        if (captureStartedAt == null) {
+            throw new IllegalStateException("Order " + number + " was not being paid");
+        }
+        transitionTo(OrderStatus.PAID, null, null, now);
+        paidAt = now;
+        paidCardLast4 = card.last4();
+        paidCardAssociation = card.association();
+        lastPaymentFailure = null;
+    }
+
+    /**
+     * The card was not charged. The order can be paid, cancelled and expire again. An order that does not wait for a
+     * payment stays as it is.
+     *
+     * @param failure may be null
+     */
+    public void paymentFailed(PaymentFailure failure) {
+        if (status == OrderStatus.PENDING_PAYMENT) {
+            captureStartedAt = null;
+            lastPaymentFailure = failure;
+        }
+    }
+
     private void requireUnpaid() {
         if (status != OrderStatus.PENDING_PAYMENT) {
             throw new DomainException(ErrorCodes.ORDER_INVALID_TRANSITION, HttpStatus.CONFLICT);
@@ -253,6 +315,10 @@ public class Order {
         return status;
     }
 
+    public String getCurrency() {
+        return currency;
+    }
+
     public BigDecimal getSubtotal() {
         return subtotal;
     }
@@ -295,7 +361,7 @@ public class Order {
         return paidAt;
     }
 
-    /** Null unless an attempt failed. */
+    /** Why the last attempt failed. Null if none did, or if another one has started since. */
     public PaymentFailure getLastPaymentFailure() {
         return lastPaymentFailure;
     }

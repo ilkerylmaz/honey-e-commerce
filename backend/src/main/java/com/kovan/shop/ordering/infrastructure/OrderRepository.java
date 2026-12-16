@@ -32,6 +32,15 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
 
     Optional<Order> findByUserIdAndNumber(UUID userId, String number);
 
+    /** Whose order it is, which never changes: needed to lock the cart before the order. */
+    @Query("SELECT o.userId FROM Order o WHERE o.id = :id")
+    Optional<UUID> findUserId(@Param("id") UUID id);
+
+    /** The order, locked until the transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT o FROM Order o WHERE o.id = :id")
+    Optional<Order> lockById(@Param("id") UUID id);
+
     /** The user's order with this number, locked until the transaction ends. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT o FROM Order o WHERE o.userId = :userId AND o.number = :number")

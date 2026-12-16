@@ -36,37 +36,37 @@ import tools.jackson.databind.json.JsonMapper;
  * Checks out and reads orders as a verified customer with an address ({@link #buyer}). Shipping costs 49.00 and is free
  * from 750.00 on (V9).
  */
-abstract class OrderingApiTest extends IntegrationTest {
+public abstract class OrderingApiTest extends IntegrationTest {
 
-    static final String CHECKOUT = "/api/v1/checkout";
-    static final String ORDERS = "/api/v1/orders";
-
-    @Autowired
-    MockMvcTester mvc;
+    protected static final String CHECKOUT = "/api/v1/checkout";
+    protected static final String ORDERS = "/api/v1/orders";
 
     @Autowired
-    JdbcClient jdbc;
+    protected MockMvcTester mvc;
 
     @Autowired
-    JsonMapper json;
+    protected JdbcClient jdbc;
 
     @Autowired
-    MutableClock clock;
+    protected JsonMapper json;
 
     @Autowired
-    JwtEncoder jwtEncoder;
+    protected MutableClock clock;
 
     @Autowired
-    RateLimiter rateLimiter;
+    protected JwtEncoder jwtEncoder;
 
-    CatalogFixtures fixtures;
-    CategoryRow category;
-    Buyer buyer;
+    @Autowired
+    protected RateLimiter rateLimiter;
 
-    record Buyer(UUID id, UUID addressId) {}
+    protected CatalogFixtures fixtures;
+    protected CategoryRow category;
+    protected Buyer buyer;
+
+    public record Buyer(UUID id, UUID addressId) {}
 
     @BeforeEach
-    void prepareOrderingTest() {
+    protected void prepareOrderingTest() {
         rateLimiter.reset();
         fixtures = new CatalogFixtures(jdbc);
         category = fixtures.category();
@@ -74,13 +74,13 @@ abstract class OrderingApiTest extends IntegrationTest {
     }
 
     @AfterEach
-    void resetOrderingClock() {
+    protected void resetOrderingClock() {
         clock.reset();
     }
 
     // --- data ---
 
-    Buyer buyer() {
+    protected Buyer buyer() {
         UUID id = jdbc.sql("""
                         INSERT INTO shop.users (email, password_hash, first_name, last_name, status, email_verified_at,
                                                 created_at, updated_at)
@@ -92,7 +92,7 @@ abstract class OrderingApiTest extends IntegrationTest {
         return new Buyer(id, address(id, "Çiçek Sokak No 1"));
     }
 
-    UUID address(UUID userId, String addressLine) {
+    protected UUID address(UUID userId, String addressLine) {
         return jdbc.sql("""
                         INSERT INTO shop.addresses (user_id, title, full_name, phone, district_id, address_line,
                                                     postal_code, is_default, created_at, updated_at)
@@ -106,11 +106,11 @@ abstract class OrderingApiTest extends IntegrationTest {
                 .single();
     }
 
-    UUID variant(String price, int stock) {
+    protected UUID variant(String price, int stock) {
         return product(price, stock).variantIds().getFirst();
     }
 
-    ProductRow product(String price, int stock) {
+    protected ProductRow product(String price, int stock) {
         return fixtures.product(category.id())
                 .name("Kestane Balı")
                 .origin("Karadeniz")
@@ -120,7 +120,7 @@ abstract class OrderingApiTest extends IntegrationTest {
     }
 
     /** Puts a line into the stored cart without going through the cart's rules. */
-    void inCart(Buyer who, UUID variantId, int quantity) {
+    protected void inCart(Buyer who, UUID variantId, int quantity) {
         jdbc.sql("""
                         INSERT INTO shop.carts (user_id, created_at, updated_at) VALUES (:userId, now(), now())
                         ON CONFLICT (user_id) DO NOTHING
@@ -136,7 +136,7 @@ abstract class OrderingApiTest extends IntegrationTest {
                 .update();
     }
 
-    int cartQuantity(Buyer who, UUID variantId) {
+    protected int cartQuantity(Buyer who, UUID variantId) {
         return jdbc.sql("""
                         SELECT COALESCE(SUM(i.quantity), 0) FROM shop.cart_items i JOIN shop.carts c ON c.id = i.cart_id
                         WHERE c.user_id = :userId AND i.variant_id = :variantId
@@ -147,28 +147,28 @@ abstract class OrderingApiTest extends IntegrationTest {
                 .single();
     }
 
-    int stock(UUID variantId) {
+    protected int stock(UUID variantId) {
         return jdbc.sql("SELECT stock_quantity FROM shop.product_variants WHERE id = :id")
                 .param("id", variantId)
                 .query(Integer.class)
                 .single();
     }
 
-    void setPrice(UUID variantId, String price) {
+    protected void setPrice(UUID variantId, String price) {
         jdbc.sql("UPDATE shop.product_variants SET price = CAST(:price AS numeric) WHERE id = :id")
                 .param("price", price)
                 .param("id", variantId)
                 .update();
     }
 
-    int orderCount(Buyer who) {
+    protected int orderCount(Buyer who) {
         return jdbc.sql("SELECT count(*) FROM shop.orders WHERE user_id = :id")
                 .param("id", who.id())
                 .query(Integer.class)
                 .single();
     }
 
-    String status(String number) {
+    protected String status(String number) {
         return jdbc.sql("SELECT status FROM shop.orders WHERE order_number = :number")
                 .param("number", number)
                 .query(String.class)
@@ -176,7 +176,7 @@ abstract class OrderingApiTest extends IntegrationTest {
     }
 
     /** "from>to reason by", oldest first; "-" for NULL, "customer" for the one who placed the order. */
-    List<String> history(String number) {
+    protected List<String> history(String number) {
         return jdbc.sql("""
                         SELECT COALESCE(h.from_status, '-') || '>' || h.to_status || ' ' || COALESCE(h.reason, '-')
                                || ' ' || CASE WHEN h.changed_by IS NULL THEN '-'
@@ -187,13 +187,13 @@ abstract class OrderingApiTest extends IntegrationTest {
     }
 
     /** As after the 3D Secure step, while the bank is asked for the money (spec F4 §5.3). */
-    void startCapture(String number) {
+    protected void startCapture(String number) {
         jdbc.sql("UPDATE shop.orders SET capture_started_at = now() WHERE order_number = :number")
                 .param("number", number)
                 .update();
     }
 
-    void markPaid(String number) {
+    protected void markPaid(String number) {
         jdbc.sql("""
                         UPDATE shop.orders SET status = 'PAID', paid_at = now(), paid_card_last4 = '0008',
                                paid_card_association = 'MASTER_CARD'
@@ -203,16 +203,16 @@ abstract class OrderingApiTest extends IntegrationTest {
 
     // --- requests ---
 
-    MvcTestResult checkout(String expectedTotal) {
+    protected MvcTestResult checkout(String expectedTotal) {
         return checkout(buyer, UUID.randomUUID(), expectedTotal);
     }
 
-    MvcTestResult checkout(Buyer who, UUID key, String expectedTotal) {
+    protected MvcTestResult checkout(Buyer who, UUID key, String expectedTotal) {
         return checkoutWith(who, key.toString(), body(who.addressId(), null, null, expectedTotal));
     }
 
     /** @param key null for none */
-    MvcTestResult checkoutWith(Buyer who, String key, String body) {
+    protected MvcTestResult checkoutWith(Buyer who, String key, String body) {
         var request = mvc.post()
                 .uri(CHECKOUT)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token(who.id()))
@@ -224,7 +224,7 @@ abstract class OrderingApiTest extends IntegrationTest {
         return request.exchange();
     }
 
-    static String body(UUID shipping, UUID billing, String note, String expectedTotal) {
+    protected static String body(UUID shipping, UUID billing, String note, String expectedTotal) {
         return """
                 {"shippingAddressId":"%s","billingAddressId":%s,"customerNote":%s,"preInformationAccepted":true,\
                 "distanceSalesAccepted":true,"expectedTotal":"%s"}""".formatted(shipping, quoted(billing), quoted(note), expectedTotal);
@@ -235,7 +235,7 @@ abstract class OrderingApiTest extends IntegrationTest {
     }
 
     /** @param who null for a guest */
-    MvcTestResult call(HttpMethod method, String path, Buyer who) {
+    protected MvcTestResult call(HttpMethod method, String path, Buyer who) {
         var request = mvc.method(method).uri(path);
         if (who != null) {
             request = request.header(HttpHeaders.AUTHORIZATION, "Bearer " + token(who.id()));
@@ -243,15 +243,15 @@ abstract class OrderingApiTest extends IntegrationTest {
         return request.exchange();
     }
 
-    MvcTestResult getOrder(String number) {
+    protected MvcTestResult getOrder(String number) {
         return call(HttpMethod.GET, ORDERS + "/" + number, buyer);
     }
 
-    MvcTestResult cancel(String number) {
+    protected MvcTestResult cancel(String number) {
         return call(HttpMethod.POST, ORDERS + "/" + number + "/cancel", buyer);
     }
 
-    String token(UUID user) {
+    protected String token(UUID user) {
         Instant now = clock.instant();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("kovan-shop")
@@ -271,17 +271,17 @@ abstract class OrderingApiTest extends IntegrationTest {
     // --- answers ---
 
     /** The order of a checkout that has to succeed. */
-    JsonNode placed(MvcTestResult result) {
+    protected JsonNode placed(MvcTestResult result) {
         assertThat(result).hasStatus(201);
         return read(result);
     }
 
-    JsonNode ok(MvcTestResult result) {
+    protected JsonNode ok(MvcTestResult result) {
         assertThat(result).hasStatusOk();
         return read(result);
     }
 
-    static String number(JsonNode order) {
+    protected static String number(JsonNode order) {
         return order.path("number").asString();
     }
 
@@ -290,16 +290,16 @@ abstract class OrderingApiTest extends IntegrationTest {
     }
 
     /** As the database keeps it. */
-    Instant now() {
+    protected Instant now() {
         return clock.instant().truncatedTo(ChronoUnit.MICROS);
     }
 
-    static void assertProblem(MvcTestResult result, int status, String code) {
+    protected static void assertProblem(MvcTestResult result, int status, String code) {
         assertThat(result).hasStatus(status).hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
         assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(code);
     }
 
-    static void assertFieldErrors(MvcTestResult result, Tuple... errors) {
+    protected static void assertFieldErrors(MvcTestResult result, Tuple... errors) {
         assertProblem(result, 400, "VALIDATION_FAILED");
         assertThat(result)
                 .bodyJson()

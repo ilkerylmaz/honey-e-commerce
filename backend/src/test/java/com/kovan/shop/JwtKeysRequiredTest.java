@@ -45,6 +45,7 @@ class JwtKeysRequiredTest {
                         "--spring.datasource.password=" + IntegrationTest.POSTGRES.getPassword(),
                         "--server.port=0",
                         "--app.frontend.url=https://shop.example",
+                        "--app.backend.url=https://api.shop.example",
                         "--spring.mail.host=smtp.example",
                         "--app.mail.from=Kovan <no-reply@shop.example>",
                         "--app.storage.supabase.url=https://project.supabase.example",

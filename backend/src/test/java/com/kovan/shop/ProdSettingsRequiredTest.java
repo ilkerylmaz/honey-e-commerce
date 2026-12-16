@@ -12,7 +12,8 @@ import org.springframework.core.env.PropertySource;
 import org.springframework.core.io.ClassPathResource;
 
 /**
- * prod refuses to start without the settings e-mail needs: the frontend URL (https), the SMTP host and the sender; and
+ * prod refuses to start without the settings e-mail needs: the frontend URL (https), the SMTP host and the sender;
+ * without its own URL (https) or with simulated payments; and
  * without the Supabase Storage URL (https) and service key for product images. Each test starts the whole application in prod with one setting missing or spoiled.
  */
 class ProdSettingsRequiredTest {
@@ -36,6 +37,24 @@ class ProdSettingsRequiredTest {
     @Test
     void frontendUrlMustNotCarryUserInfo() {
         assertFailsWith("app.frontend.url", "https://shop.example@evil.example", "app.frontend");
+    }
+
+    /** The bank sends customers back there (spec F4 §8.1). */
+    @Test
+    void backendUrlIsRequired() {
+        assertFailsWith("app.backend.url", "", "app.backend");
+    }
+
+    @Test
+    void backendUrlMustUseHttps() {
+        assertFailsWith(
+                "app.backend.url", "http://api.shop.example", "app.backend.url (APP_BACKEND_URL) must use https");
+    }
+
+    /** An APP_PAYMENT_PROVIDER=mock copied from .env.example must not give goods away. */
+    @Test
+    void prodRefusesSimulatedPayments() {
+        assertFailsWith("APP_PAYMENT_PROVIDER", "mock", "app.payment.provider (APP_PAYMENT_PROVIDER) must be iyzico");
     }
 
     @Test

@@ -60,6 +60,7 @@ public class SecurityConfig {
                     authorize.requestMatchers(SecurityPaths.LOCATIONS).permitAll();
                     authorize.requestMatchers(SecurityPaths.PUBLIC_CATALOG).permitAll();
                     authorize.requestMatchers(SecurityPaths.CART_PREVIEW).permitAll();
+                    authorize.requestMatchers(SecurityPaths.PAYMENT_PAGES).permitAll();
                     authorize.requestMatchers(SecurityPaths.MEDIA).permitAll();
                     if (apiDocsEnabled) {
                         authorize.requestMatchers(SecurityPaths.API_DOCS).permitAll();
@@ -86,6 +87,9 @@ public class SecurityConfig {
     /**
      * {@code /api/v1/**} may be called from the configured frontend origins. Only the auth endpoints, which use the
      * refresh cookie, allow credentials. Actuator keeps its own CORS settings (management.endpoints.web.cors).
+     *
+     * <p>The payment pages are not called by scripts: a browser posts a form to them, coming from a page of the bank, and
+     * sends that page's origin along. Any origin has to get through there (spec F4 §8.2), without credentials.
      */
     @Bean
     CorsConfigurationSource corsConfigurationSource(
@@ -95,10 +99,20 @@ public class SecurityConfig {
                 .filter(o -> !o.isEmpty())
                 .toList();
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        // The first matching pattern wins, so the narrower one is registered first.
+        // The first matching pattern wins, so the narrower ones are registered first.
+        source.registerCorsConfiguration(SecurityPaths.PAYMENT_CALLBACK_PATH, formPosts());
+        source.registerCorsConfiguration(SecurityPaths.MOCK_BANK_PATH, formPosts());
         source.registerCorsConfiguration(SecurityPaths.AUTH + "/**", cors(origins, true));
         source.registerCorsConfiguration("/api/v1/**", cors(origins, false));
         return source;
+    }
+
+    private static CorsConfiguration formPosts() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(List.of(CorsConfiguration.ALL));
+        config.setAllowedMethods(List.of("GET", "POST"));
+        config.setAllowCredentials(false);
+        return config;
     }
 
     private static CorsConfiguration cors(List<String> origins, boolean allowCredentials) {
@@ -125,6 +139,7 @@ public class SecurityConfig {
                         || SecurityPaths.LOCATIONS.matches(request)
                         || SecurityPaths.PUBLIC_CATALOG.matches(request)
                         || SecurityPaths.CART_PREVIEW.matches(request)
+                        || SecurityPaths.PAYMENT_PAGES.matches(request)
                         || SecurityPaths.MEDIA.matches(request)
                 ? null
                 : standard.resolve(request);

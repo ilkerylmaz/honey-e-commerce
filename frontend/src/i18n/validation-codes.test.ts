@@ -39,8 +39,15 @@ const F2_FIELD_CODES = [
   'IMAGE_ORDER_MISMATCH',
 ];
 
-// errors[].code values the F4 checkout endpoint adds (spec F4-checkout-payment §5.8).
-const F4_FIELD_CODES = ['ADDRESS_NOT_FOUND', 'NOTE_INVALID_CHARACTERS'];
+// errors[].code values the F4 checkout and payment endpoints add (spec F4-checkout-payment §5.8).
+const F4_FIELD_CODES = [
+  'ADDRESS_NOT_FOUND',
+  'NOTE_INVALID_CHARACTERS',
+  'CARD_NUMBER_INVALID',
+  'CARD_EXPIRED',
+  'CARD_CVC_INVALID',
+  'CARD_HOLDER_INVALID',
+];
 
 describe('field error messages', () => {
   it('has a message for every F1 field code', () => {
