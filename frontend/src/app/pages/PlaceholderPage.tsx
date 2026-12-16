@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-export type PlaceholderTitleKey =
-  `pages.${'admin' | 'cart' | 'privacyNotice' | 'distanceSales'}.title`;
+export type PlaceholderTitleKey = `pages.${'admin' | 'privacyNotice'}.title`;
 
 export function PlaceholderPage({ titleKey }: { titleKey: PlaceholderTitleKey }) {
   const { t } = useTranslation();

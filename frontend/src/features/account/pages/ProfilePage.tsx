@@ -18,7 +18,7 @@ import { FormField } from '@/shared/ui/form-field';
 import { Input } from '@/shared/ui/input';
 import { LoadingScreen } from '@/shared/ui/loading-screen';
 import { AccountSection } from '../components/AccountSection';
-import { ErrorNotice, SuccessNotice } from '../components/Notice';
+import { ErrorNotice, SuccessNotice } from '@/shared/ui/notice';
 import { useFailureMessage } from '@/shared/api/use-failure-message';
 import { profileSchema } from '../schemas';
 

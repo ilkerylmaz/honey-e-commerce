@@ -1,8 +1,5 @@
 import type { AddressRequest, AddressResponse } from '@/shared/api/generated/model';
 
-/** Spec F1-auth §6.1: at most 10 addresses per user. */
-export const MAX_ADDRESSES = 10;
-
 export const ADDRESSES_PATH = '/hesabim/adresler';
 
 export const addressEditPath = (id: string) => `${ADDRESSES_PATH}/${id}/duzenle`;

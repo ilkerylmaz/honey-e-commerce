@@ -54,7 +54,7 @@ describe('CartPage', () => {
     expect(localStorage.getItem(GUEST_CART_KEY)).not.toMatch(/price|Kestane/i);
   });
 
-  it('shows a customer the stored cart; checkout is not open yet', async () => {
+  it('shows a customer the stored cart and the way to the checkout', async () => {
     const api = cartApi({ [V1]: chestnut }, [{ variantId: V1, quantity: 1 }]);
     asCustomer();
     render();
@@ -62,10 +62,19 @@ describe('CartPage', () => {
     const box = await summary();
     expect(amountOf(box, tr.cart.summary.shipping)).toBe('₺49,00');
     expect(within(box).getByText('Ücretsiz kargoya ₺450,00 kaldı.')).toBeInTheDocument();
-    const checkout = within(box).getByRole('button', { name: tr.cart.checkout });
-    expect(checkout).toBeDisabled();
-    expect(checkout).toHaveAccessibleDescription(tr.cart.checkoutSoon);
+    expect(within(box).getByRole('link', { name: tr.cart.checkout })).toHaveAttribute(
+      'href',
+      '/odeme/adres',
+    );
     expect(api.calls).toEqual(['GET /cart']);
+  });
+
+  it('has no way to the checkout with only sold-out lines', async () => {
+    cartApi({ [V1]: { ...chestnut, stock: 0 } }, [{ variantId: V1, quantity: 1 }]);
+    asCustomer();
+    render();
+
+    expect(within(await summary()).getByRole('button', { name: tr.cart.checkout })).toBeDisabled();
   });
 
   it('sends quick presses as one change and updates the totals', async () => {

@@ -4,7 +4,7 @@
 - **Durum:** Onaylandı (4.0, 2026-12-15)
 - **İlgili kararlar:** ADR-0004 (iyzico 3DS), ADR-0005 (stok rezervasyonu), ADR-0006 (para), ADR-0010 (modül arayüzü)
 - **Dayanak:** PLAN §8, §9. Bu spec onlarla çelişirse spec geçerlidir (bkz. §3, "Plan'dan sapmalar").
-- **Tasarım:** Figma `D9FQKaR02T5Rt722jYAnj8`, "Siparişlerim" `5:78` (tablet ve mobil sürümleri var). Ödeme adımları, sonuç sayfası ve sipariş detayı için tasarım yok: sepet sayfası ve Hesabım tasarım dili kullanılır.
+- **Tasarım:** Figma `D9FQKaR02T5Rt722jYAnj8`, adres `84:58` (doğrulanmamış e-posta `84:623`, mobil `84:436`), özet `85:2`, kart `85:465` (hata `85:964`, mobil `85:799`), sonuç `85:1511`, `85:1797`, `85:2116`, `85:2420`, sipariş detayı `85:2742`, `85:2950`, `85:3158`, "Siparişlerim" `5:78`. Tasarımdan sapmalar §9'un sonunda.
 
 ## 1. Amaç
 
@@ -310,6 +310,7 @@ Rotalar (giriş zorunlu, vitrin layout'u): `/odeme/adres`, `/odeme/ozet`, `/odem
 - **Sonuç:** sipariş çekilir. `PAID`: teşekkür, sipariş no, özet, "Siparişlerim"; sepet önbelleği yenilenir. `PROCESSING`: "Ödemen kontrol ediliyor", 3 saniyede bir yenilenir, 1 dakika sonra durur ve e-posta ile haber verileceğini söyler. `AWAITING`: ret nedeni ve "Tekrar dene". `CLOSED`: süre doldu, **para çekilmediği** açıkça yazar.
 - **Siparişlerim** (Figma `5:78`): sipariş, tarih, durum, toplam; mobilde kart. Bekleyen siparişte "Ödemeyi tamamla". Detay: satırlar, adresler, toplamlar, durum.
 - Yasal sayfalar: ön bilgilendirme ve mesafeli satış metinlerinin taslağı yazılır, `/mesafeli-satis` yer tutucusunun yerine geçer. Taslak oldukları metinde belirtilir.
+- **Tasarımdan sapmalar** (4.5a; tasarım ile spec çeliştiğinde ya da verisi olmadığında spec geçerli): kart kaydetme, kargo firması ve tahmini teslimat, takip numarası, destek telefonu yok. Sipariş notu en çok 500 karakter. Yeni adres her zaman hesaba kaydedilir. Onay kutuları işaretsiz gelir. Kabul edilen kartlara American Express eklendi. Başarısız ödemede kartın son haneleri gösterilmez.
 - Faz 6.3'teki CSP, `form-action`'da iyzico ve banka sayfalarına izin vermelidir.
 
 ## 10. Kabul kriterleri

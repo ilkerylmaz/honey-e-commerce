@@ -4,6 +4,7 @@ import { accountRoutes } from '@/features/account/routes';
 import { adminCatalogRoutes } from '@/features/admin-catalog/routes';
 import { cartRoutes } from '@/features/cart/routes';
 import { catalogRoutes } from '@/features/catalog/routes';
+import { checkoutRoutes, legalRoutes } from '@/features/checkout/routes';
 import { GuestOnly, RequireAuth, RequirePermission } from '@/features/auth/guards';
 import { LoadingScreen } from '@/shared/ui/loading-screen';
 import { AppRoot } from './AppRoot';
@@ -34,7 +35,7 @@ export const routes: RouteObject[] = [
           ...catalogRoutes,
           ...cartRoutes,
           { path: 'kvkk', lazy: placeholder('pages.privacyNotice.title') },
-          { path: 'mesafeli-satis', lazy: placeholder('pages.distanceSales.title') },
+          ...legalRoutes,
           {
             path: 'durum',
             lazy: async () => ({
@@ -44,6 +45,7 @@ export const routes: RouteObject[] = [
           {
             Component: RequireAuth,
             children: [
+              ...checkoutRoutes,
               {
                 path: 'hesabim',
                 lazy: async () => ({

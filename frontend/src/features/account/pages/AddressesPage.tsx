@@ -8,6 +8,7 @@ import {
   useListAddresses,
   useUpdateAddress,
 } from '@/shared/api/generated/endpoints/addresses/addresses';
+import { MAX_ADDRESSES } from '@/shared/address/address-schema';
 import type { AddressResponse } from '@/shared/api/generated/model';
 import { Button } from '@/shared/ui/button';
 import { LoadingScreen } from '@/shared/ui/loading-screen';
@@ -15,12 +16,11 @@ import {
   addressDeletePath,
   addressEditPath,
   ADDRESSES_PATH,
-  MAX_ADDRESSES,
   readAddressNotice,
   toAddressRequest,
 } from '../addresses';
 import { AccountSection } from '../components/AccountSection';
-import { ErrorNotice, SuccessNotice } from '../components/Notice';
+import { ErrorNotice, SuccessNotice } from '@/shared/ui/notice';
 import { useFailureMessage } from '@/shared/api/use-failure-message';
 
 type ListNotice = { kind: 'saved' | 'defaultChanged' } | { kind: 'deleted'; title: string };
