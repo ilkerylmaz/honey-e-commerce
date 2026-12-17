@@ -83,6 +83,36 @@ class PaymentConcurrencyTest extends PaymentApiTest {
     }
 
     /**
+     * The customer gives up in one tab while another one starts to pay. Whoever comes first, the order ends cancelled,
+     * the stock comes back once and a bank page that was still handed out charges nothing.
+     */
+    @Test
+    void aCancellationAgainstAStartedPayment() throws Exception {
+        for (int round = 0; round < ROUNDS; round++) {
+            Buyer who = buyer();
+            buyer = who;
+            String number = order();
+
+            List<MvcTestResult> results = together(List.of(
+                    () -> call(HttpMethod.POST, ORDERS + "/" + number + "/cancel", who),
+                    () -> start(who, number, UUID.randomUUID().toString(), cardBody(GOOD_CARD))));
+
+            assertThat(results.get(0)).hasStatusOk();
+            MvcTestResult payment = results.get(1);
+            if (payment.getResponse().getStatus() == 201) {
+                assertResultPage(callback(bankAnswer(providerPaymentId(payment), RIGHT_CODE)), number);
+                assertThat(attempts(number)).containsExactly("1 FAILED ORDER_EXPIRED");
+            } else {
+                assertProblem(payment, 409, "ORDER_NOT_PAYABLE");
+                assertThat(attempts(number)).isEmpty();
+            }
+            assertThat(gateway.charges(number + "-1")).isZero();
+            assertThat(status(number)).isEqualTo("CANCELLED");
+            assertThat(stock(variant)).isEqualTo(5);
+        }
+    }
+
+    /**
      * The customer comes back from the bank while the order expires, is cancelled, replaced and looked at. Either it is
      * paid, or nothing was charged and the stock is free again.
      */
