@@ -35,6 +35,7 @@ Kodda **İngilizce** sütundaki ad kullanılır (bkz. [ADR-0009](adr/0009-dil-ko
 | Teslimat / fatura adresi | `shippingAddress` / `billingAddress` | Siparişte kopyası durur |
 | Sipariş notu | `customerNote` | |
 | Kargo ücreti | `shippingFee` | |
+| Kargo firması / Takip numarası | `carrier` / `trackingNumber` (`shipment`) | Admin girer, isteğe bağlı |
 | Ücretsiz kargo eşiği | `freeShippingThreshold` | |
 | Ara toplam / Genel toplam | `subtotal` / `grandTotal` | |
 | KDV | `tax` (`taxRate`, `taxTotal`) | Fiyata dahildir |
@@ -55,8 +56,11 @@ Kodda **İngilizce** sütundaki ad kullanılır (bkz. [ADR-0009](adr/0009-dil-ko
 | Türkçe | Kodda | Açıklama |
 |---|---|---|
 | Ödeme | `Payment` | Siparişe ait tek bir deneme |
-| İptal | `cancel` | Aynı gün |
-| İade | `refund` | Sonraki günler |
+| İptal | `cancel` | iyzico'da ödeme günü içinde, tutarın tamamı |
+| İade | `refund` | iyzico'da sonraki günler, kalem bazında |
+| İade kaydı | `Refund` | Siparişin iptali (`CANCELLATION`) ya da teslim sonrası iadesi (`RETURN`) için paranın geri verilmesi |
+| Açık iade | open refund | Sonucu belirsiz ya da yarıda kalmış iade (`PENDING`); admin sonuçlandırır |
+| Stoğa geri ekleme | `restock` | İadede adminin seçimi |
 | 3D Secure doğrulaması | `threeDs` | |
 | Para çekme | `authorize` (iyzico `auth`), `AUTHORIZING` | Paranın çekildiği tek adım |
 | Mutabakat | reconciliation | Sonucu belirsiz ödemenin sağlayıcıya sorulması |
@@ -77,4 +81,5 @@ Kodda **İngilizce** sütundaki ad kullanılır (bkz. [ADR-0009](adr/0009-dil-ko
 | Mesafeli satış sözleşmesi | `DISTANCE_SALES` | |
 | KVKK aydınlatma metni | privacy notice | |
 | Cayma hakkı | right of withdrawal | |
-| Denetim kaydı | `AuditLog` | |
+| Engelleme / Engeli kaldırma | `ban` / `unban` (`BANNED`) | Admin yapar, nedeni zorunlu |
+| İşlem kaydı (denetim kaydı) | `AuditLog`, `AdminAction` | Yalnızca admin işlemleri |
