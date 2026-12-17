@@ -3,7 +3,9 @@ package com.kovan.shop.catalog.application.image;
 import com.kovan.shop.catalog.CatalogAdminAction;
 import com.kovan.shop.catalog.CatalogAdminAction.Action;
 import com.kovan.shop.catalog.CatalogAdminAction.EntityType;
+import com.kovan.shop.catalog.application.AdminLabels;
 import com.kovan.shop.catalog.application.ImageView;
+import com.kovan.shop.catalog.domain.Product;
 import com.kovan.shop.catalog.domain.ProductImage;
 import com.kovan.shop.catalog.infrastructure.ProductImageRepository;
 import com.kovan.shop.catalog.infrastructure.ProductRepository;
@@ -155,7 +157,7 @@ public class ProductImageService {
         after.put("storageKey", key);
         after.put("sortOrder", image.getSortOrder());
         putIfPresent(after, "altText", image.getAltText());
-        publish(actorUserId, Action.IMAGE_ADDED, EntityType.IMAGE, image.getId(), Map.of(), after);
+        publish(actorUserId, Action.IMAGE_ADDED, EntityType.IMAGE, image.getId(), image.getProduct(), Map.of(), after);
         log.info("Image {} added to product {} at position {}", image.getId(), productId, count);
         return ImageView.of(image, storage);
     }
@@ -194,6 +196,7 @@ public class ProductImageService {
                 Action.IMAGE_REORDERED,
                 EntityType.PRODUCT,
                 productId,
+                products.getReferenceById(productId),
                 Map.of("imageIds", before),
                 Map.of("imageIds", ids(ordered)));
         log.info("Images of product {} reordered", productId);
@@ -211,7 +214,7 @@ public class ProductImageService {
         putIfPresent(before, "altText", previous);
         Map<String, Object> after = new LinkedHashMap<>();
         putIfPresent(after, "altText", altText);
-        publish(actorUserId, Action.IMAGE_UPDATED, EntityType.IMAGE, imageId, before, after);
+        publish(actorUserId, Action.IMAGE_UPDATED, EntityType.IMAGE, imageId, image.getProduct(), before, after);
         return ImageView.of(image, storage);
     }
 
@@ -234,7 +237,7 @@ public class ProductImageService {
         before.put("storageKey", image.getStorageKey());
         before.put("sortOrder", image.getSortOrder());
         putIfPresent(before, "altText", image.getAltText());
-        publish(actorUserId, Action.IMAGE_DELETED, EntityType.IMAGE, imageId, before, Map.of());
+        publish(actorUserId, Action.IMAGE_DELETED, EntityType.IMAGE, imageId, image.getProduct(), before, Map.of());
         log.info("Image {} deleted from product {}", imageId, productId);
     }
 
@@ -319,9 +322,11 @@ public class ProductImageService {
             Action action,
             EntityType entityType,
             UUID entityId,
+            Product product,
             Map<String, Object> before,
             Map<String, Object> after) {
-        events.publishEvent(new CatalogAdminAction(actorUserId, action, entityType, entityId, before, after));
+        events.publishEvent(new CatalogAdminAction(
+                actorUserId, action, entityType, entityId, AdminLabels.of(product), before, after));
     }
 
     private static List<String> ids(List<ProductImage> list) {

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.kovan.shop.InMemoryFileStorage;
 import com.kovan.shop.IntegrationTest;
+import com.kovan.shop.TestUsers;
 import com.kovan.shop.catalog.application.ImageView;
 import com.kovan.shop.catalog.application.image.ImageUploadCommand;
 import com.kovan.shop.catalog.application.image.ProductImageService;
@@ -56,7 +57,7 @@ class ProductImageServiceTest extends IntegrationTest {
         List<String> keys = new ArrayList<>();
 
         transaction.executeWithoutResult(status -> {
-            ImageView image = service.upload(UUID.randomUUID(), productId, png());
+            ImageView image = service.upload(TestUsers.insert(jdbc), productId, png());
             keys.add(image.url().substring(InMemoryFileStorage.BASE_URL.length()));
             assertThat(files.contains(keys.getFirst())).isTrue();
             status.setRollbackOnly();
@@ -71,11 +72,11 @@ class ProductImageServiceTest extends IntegrationTest {
     @Test
     void rolledBackDeleteKeepsTheFile() {
         UUID productId = insertProduct(jdbc);
-        ImageView image = service.upload(UUID.randomUUID(), productId, png());
+        ImageView image = service.upload(TestUsers.insert(jdbc), productId, png());
         String key = image.url().substring(InMemoryFileStorage.BASE_URL.length());
 
         transaction.executeWithoutResult(status -> {
-            service.delete(UUID.randomUUID(), image.id());
+            service.delete(TestUsers.insert(jdbc), image.id());
             assertThat(files.contains(key)).isTrue();
             status.setRollbackOnly();
         });
@@ -92,7 +93,7 @@ class ProductImageServiceTest extends IntegrationTest {
     void concurrentUploadsDoNotPassTheLimit() throws Exception {
         UUID productId = insertProduct(jdbc);
         for (int i = 0; i < 6; i++) {
-            service.upload(UUID.randomUUID(), productId, png());
+            service.upload(TestUsers.insert(jdbc), productId, png());
         }
         int racers = 4;
         CountDownLatch start = new CountDownLatch(1);
@@ -103,7 +104,7 @@ class ProductImageServiceTest extends IntegrationTest {
                 results.add(pool.submit(() -> {
                     start.await();
                     try {
-                        service.upload(UUID.randomUUID(), productId, png());
+                        service.upload(TestUsers.insert(jdbc), productId, png());
                         return "OK";
                     } catch (DomainException ex) {
                         return ex.code();

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.kovan.shop.IntegrationTest;
 import com.kovan.shop.MutableClock;
+import com.kovan.shop.TestUsers;
 import com.kovan.shop.common.api.ratelimit.RateLimiter;
 import com.kovan.shop.common.domain.Permissions;
 import java.net.URI;
@@ -65,6 +66,7 @@ abstract class CatalogApiTest extends IntegrationTest {
     void prepareCatalogTest() {
         rateLimiter.reset();
         fixtures = new CatalogFixtures(jdbc);
+        TestUsers.insert(jdbc, adminId);
     }
 
     @AfterEach
@@ -133,7 +135,7 @@ abstract class CatalogApiTest extends IntegrationTest {
         return json.readTree(result.getResponse().getContentAsByteArray());
     }
 
-    /** An access token as AuthService issues it. The user need not exist. */
+    /** An access token as AuthService issues it. The user need not exist, unless an admin change is logged. */
     String token(UUID userId, String... permissions) {
         Instant now = clock.instant();
         JwtClaimsSet claims = JwtClaimsSet.builder()

@@ -9,6 +9,7 @@ import static org.assertj.core.api.Assertions.tuple;
 import com.kovan.shop.InMemoryFileStorage;
 import com.kovan.shop.IntegrationTest;
 import com.kovan.shop.MutableClock;
+import com.kovan.shop.TestUsers;
 import com.kovan.shop.catalog.CatalogAdminAction;
 import com.kovan.shop.catalog.CatalogAdminAction.Action;
 import com.kovan.shop.catalog.CatalogAdminAction.EntityType;
@@ -79,6 +80,7 @@ class ProductImageApiTest extends IntegrationTest {
     @BeforeEach
     void setUp() {
         productId = insertProduct(jdbc);
+        TestUsers.insert(jdbc, adminId);
         token = ImageFixtures.token(jwtEncoder, clock, adminId, Permissions.CATALOG_WRITE);
     }
 

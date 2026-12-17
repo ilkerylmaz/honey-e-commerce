@@ -156,13 +156,21 @@ public class AdminProductService {
         } catch (DataIntegrityViolationException ex) {
             throw AdminWrites.translateProductWrite(ex);
         }
-        writes.publish(actor, Action.PRODUCT_CREATED, EntityType.PRODUCT, product.getId(), null, snapshot(product));
+        writes.publish(
+                actor,
+                Action.PRODUCT_CREATED,
+                EntityType.PRODUCT,
+                product.getId(),
+                AdminLabels.of(product),
+                null,
+                snapshot(product));
         for (ProductVariant variant : product.getVariants()) {
             writes.publish(
                     actor,
                     Action.VARIANT_CREATED,
                     EntityType.VARIANT,
                     variant.getId(),
+                    AdminLabels.of(variant),
                     null,
                     AdminVariantService.snapshot(variant));
         }
@@ -194,7 +202,14 @@ public class AdminProductService {
         } catch (DataIntegrityViolationException ex) {
             throw AdminWrites.translateProductWrite(ex);
         }
-        writes.publish(actor, Action.PRODUCT_UPDATED, EntityType.PRODUCT, productId, before, snapshot(product));
+        writes.publish(
+                actor,
+                Action.PRODUCT_UPDATED,
+                EntityType.PRODUCT,
+                productId,
+                AdminLabels.of(product),
+                before,
+                snapshot(product));
         log.info("Product {} updated by {}", productId, actor);
         return view(product);
     }
@@ -226,6 +241,7 @@ public class AdminProductService {
                 active ? Action.PRODUCT_ACTIVATED : Action.PRODUCT_DEACTIVATED,
                 EntityType.PRODUCT,
                 productId,
+                AdminLabels.of(product),
                 state("isActive", !active),
                 state("isActive", active));
         log.info("Product {} {} by {}", productId, active ? "activated" : "deactivated", actor);
@@ -309,7 +325,7 @@ public class AdminProductService {
                         now));
     }
 
-    /** The product's own fields and tr name and slug; long texts are left out of the event. */
+    /** The product's own fields and tr texts; the audit log keeps only those that changed. */
     private static Map<String, Object> snapshot(Product product) {
         ProductTranslation tr = product.translation(StorefrontQueries.LOCALE).orElse(null);
         return state(
@@ -321,6 +337,10 @@ public class AdminProductService {
                 "isActive", product.isActive(),
                 "isFeatured", product.isFeatured(),
                 "slug", tr == null ? null : tr.getSlug(),
-                "name", tr == null ? null : tr.getName());
+                "name", tr == null ? null : tr.getName(),
+                "shortDescription", tr == null ? null : tr.getShortDescription(),
+                "description", tr == null ? null : tr.getDescription(),
+                "usageWarnings", tr == null ? null : tr.getUsageWarnings(),
+                "storageInfo", tr == null ? null : tr.getStorageInfo());
     }
 }
