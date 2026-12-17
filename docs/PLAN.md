@@ -221,7 +221,7 @@ com.kovan.shop
 ├── cart/            # sepet, favoriler
 ├── ordering/        # checkout, sipariş, durum makinesi, stok rezervasyonu, kargo ayarları
 ├── payment/         # PaymentGateway portu, IyzicoGateway, MockGateway, callback, iade
-├── admin/           # dashboard sorguları (okuma modelleri). Diğer modüllerin admin uçları kendi modüllerinde
+├── admin/           # dashboard (diğer modüllerin kök arayüzlerinden birleştirir). Diğer modüllerin admin uçları kendi modüllerinde
 ├── audit/           # audit log (event dinleyicisi)
 ├── notification/    # e-posta (şablonlar, event dinleyicisi)
 └── storage/         # FileStorage portu: LocalFileStorage, SupabaseStorage
@@ -240,13 +240,13 @@ catalog/
 | Event | Yayınlayan | Dinleyenler |
 |---|---|---|
 | `UserRegistered` | identity | notification (doğrulama e-postası) |
-| `OrderPlaced` | ordering | audit |
-| `OrderPaid` | ordering | ordering (onay e-postası, event kayıt defteriyle), audit |
-| `OrderCancelled` | ordering | payment (iptal/iade), audit, notification |
-| `OrderStatusChanged` | ordering | notification (kargoya verildi vb.), audit |
+| `OrderPaid` | ordering | ordering (onay e-postası, event kayıt defteriyle) |
+| `OrderStatusChanged` | ordering | ordering (kargo, teslim, iptal ve iade e-postaları, event kayıt defteriyle) |
+| `UserBanned` | identity | ordering (ödenmemiş siparişi iptal eder) |
+| `AdminAction` (ortak arayüz) | catalog, ordering, payment, identity, cart | audit |
 | `StockLow` | catalog | (ileride) admin bildirimi |
 
-Ödeme sonucu event değildir: `payment`, `OrderingApi`'yi aynı transaction içinde çağırır (F4 spec §3). Diğer kritik akışlarda event dinleyicisi **aynı transaction içinde** çalışır ya da Spring Modulith'in event publication registry'si kullanılır. Böylece event kaybolmaz.
+Ödeme ve iade sonucu event değildir: `payment`, `OrderingApi`'yi aynı transaction içinde çağırır (F4 spec §3, F5 spec §3). Diğer kritik akışlarda event dinleyicisi **aynı transaction içinde** çalışır ya da Spring Modulith'in event publication registry'si kullanılır. Böylece event kaybolmaz.
 
 ### 5.4 Hata yönetimi
 - Global `@RestControllerAdvice`, RFC 9457 `ProblemDetail` döner.
@@ -289,7 +289,7 @@ catalog/
 | `favorites` | user_id, product_id, created_at · PK(user_id, product_id) |
 
 ### 6.4 ordering
-> Kesin şema: `docs/specs/F4-checkout-payment.md` §4. `store_settings` `cart` modülündedir (F3 spec §3).
+> Kesin şema: `docs/specs/F4-checkout-payment.md` §4; kargo ve iade kolonları `docs/specs/F5-admin.md` §4. `store_settings` `cart` modülündedir (F3 spec §3).
 
 | Tablo | Önemli kolonlar |
 |---|---|
@@ -300,7 +300,7 @@ catalog/
 | `store_settings` | key, value (jsonb), updated_by, updated_at. Örnek anahtarlar: `shipping.flat_fee`, `shipping.free_threshold` |
 
 ### 6.5 payment
-> Kesin şema: `docs/specs/F4-checkout-payment.md` §4. `refunds` Faz 5.1'de eklenir.
+> Kesin şema: `docs/specs/F4-checkout-payment.md` §4; `refunds` ve `refund_items` `docs/specs/F5-admin.md` §4.
 
 | Tablo | Önemli kolonlar |
 |---|---|
@@ -309,6 +309,8 @@ catalog/
 | `refunds` | id, payment_id, amount, provider_ref, status, reason, created_by, created_at |
 
 ### 6.6 audit
+> Kesin şema: `docs/specs/F5-admin.md` §4.1. Yalnızca admin işlemleri kaydedilir.
+
 | Tablo | Önemli kolonlar |
 |---|---|
 | `audit_logs` | id, actor_user_id, action (ör. `PRODUCT_UPDATED`), entity_type, entity_id, before (jsonb), after (jsonb), ip, created_at |
@@ -463,7 +465,7 @@ Frontend                    Backend                         iyzico
 - **Callback URL ve lokal geliştirme:** Callback, kullanıcının tarayıcısı üzerinden yapılan bir POST'tur. Bu nedenle lokalde genellikle çalışır. iyzico HTTPS zorunlu tutarsa geçici bir tünel (cloudflared veya ngrok) kullanılır.
 - **Test kartları:** iyzico dokümanındaki test kartları kullanılır. Gerçek kartlar sandbox'ta çalışmaz. Son kullanma tarihi ileri bir tarih, CVC rastgele olabilir. Hata üreten kartlarla ret senaryoları test edilir.
 - **Loglama:** Kart numarası, CVC ve son kullanma tarihi hiçbir log'a, exception mesajına veya `raw_response` alanına yazılmaz. Bir log maskeleme filtresi ve bunu doğrulayan bir test eklenir.
-- **İptal ve iade:** Admin bir siparişi iptal ettiğinde, ödeme aynı gün yapıldıysa `cancel`, sonraki günlerde yapıldıysa `refund` çağrılır. Sonuç `refunds` tablosuna yazılır.
+- **İptal ve iade:** Admin bir siparişi iptal ettiğinde, ödeme aynı gün yapıldıysa `cancel`, sonraki günlerde yapıldıysa `refund` çağrılır. Sonuç `refunds` tablosuna yazılır; sipariş ancak iade kesinleşince kapanır. Ayrıntı: F5 spec §5.3.
 - **Frontend kart formu:** Luhn kontrolü, kart markası tespiti (BIN ilk haneleri), maskeli giriş, son kullanma tarihi ve CVC doğrulaması yapılır. Kart verisi **hiçbir state'e kalıcı olarak yazılmaz** (persist edilmez) ve gönderimden sonra formdan temizlenir.
 
 ---
@@ -517,7 +519,7 @@ frontend/src/
 **Kimlik:** `/giris` · `/kayit` · `/eposta-dogrula` · `/sifremi-unuttum` · `/sifre-sifirla`
 **Checkout (giriş zorunlu):** `/odeme/adres` → `/odeme/ozet` → `/odeme/kart` → (3DS) → `/odeme/sonuc`
 **Hesabım:** `/hesabim` · `/hesabim/adresler` · `/hesabim/siparisler` · `/hesabim/siparisler/:no` · `/hesabim/favoriler`
-**Admin (`dashboard:read` izni gerekir, lazy-load):** `/admin` · `/admin/urunler` · `/admin/urunler/yeni` · `/admin/urunler/:id` · `/admin/kategoriler` · `/admin/siparisler` · `/admin/siparisler/:no` · `/admin/uyeler` · `/admin/uyeler/:id` · `/admin/audit` · `/admin/ayarlar`
+**Admin (`dashboard:read` izni gerekir, lazy-load):** `/admin` · `/admin/urunler` · `/admin/urunler/yeni` · `/admin/urunler/:id` · `/admin/kategoriler` · `/admin/siparisler` · `/admin/siparisler/:no` · `/admin/uyeler` · `/admin/uyeler/:id` · `/admin/islem-kayitlari` · `/admin/ayarlar`
 
 > URL'ler Türkçe. İngilizce desteği geldiğinde `/en/...` öneki ve çeviri tablolarındaki slug'lar kullanılacak.
 
@@ -527,7 +529,7 @@ frontend/src/
 - Route guard'ları: `RequireAuth` ve `RequirePermission(perm)`. **Asıl yetki kontrolü her zaman backend'dedir.** Guard'lar yalnızca kullanıcı deneyimi içindir.
 
 ### 10.5 Admin dashboard metrikleri
-Bugün ve son 7 / 30 günün ciro ve sipariş sayısı, durumlara göre sipariş dağılımı, ortalama sepet tutarı, en çok satan 5 ürün, düşük stok listesi, son 10 sipariş, son 30 günün günlük ciro grafiği. Hepsi `admin` modülündeki okuma sorgularından gelir. Gerekirse kısa süreli cache kullanılır.
+Bugün ve son 7 / 30 günün ciro ve sipariş sayısı, durumlara göre sipariş dağılımı, ortalama sepet tutarı, en çok satan 5 ürün, düşük stok listesi, son 10 sipariş, son 30 günün günlük ciro grafiği. Sorgular verinin sahibi olan modüldedir, `admin` birleştirir. Tanımlar: F5 spec §5.6.
 
 ---
 
@@ -699,17 +701,20 @@ Her PR'da paralel çalışan job'lar:
 **Bitti sayılması için:** Sandbox'ta 3DS ile başarılı bir sipariş tamamlanıyor. Ret kartıyla sipariş `PENDING_PAYMENT` durumunda kalıyor ve ödeme yeniden denenebiliyor. 15 dakika sonra sipariş `EXPIRED` oluyor ve stok geri dönüyor. Eşzamanlılık testi geçiyor.
 
 ### Faz 5 — Admin paneli
-**Çalışma şekli:** Modüller birbirinden bağımsız olduğu için **en paralel faz**: dashboard, siparişler, üyeler, audit ve ayarlar ayrı iş kolları olabilir.
+**Çalışma şekli:** Paketler sırayla yapılır, paralel değil (kullanıcı kararı). Kayıt altyapısı önce gelir ki sonraki paketler ona yazabilsin. Ayrıntı: [docs/specs/F5-admin.md](specs/F5-admin.md) §12.
 
-| ID | İş | Boyut | Paralel | Agent |
-|---|---|---|---|---|
-| 5.0 | Spec: `F5-admin.md` | S | — | Ana oturum |
-| 5.1 | Sipariş yönetimi: liste ve filtreler, detay, durum geçişleri, iptal/iade (iyzico) | L | Evet | backend-dev + frontend-dev |
-| 5.2 | Üye yönetimi: liste, detay (siparişleriyle), banlama/ban kaldırma, rol atama | M | Evet | backend-dev + frontend-dev |
-| 5.3 | Dashboard: metrik sorguları ve grafikler | M | Evet | backend-dev + frontend-dev |
-| 5.4 | Audit log görüntüleyici ve audit modülünün tüm admin işlemlerini kapsadığının kontrolü | S | Evet | backend-dev + frontend-dev |
-| 5.5 | Mağaza ayarları (kargo ücreti ve eşik) | S | Evet | backend-dev + frontend-dev |
-| 5.6 | Testler ve inceleme | M | — | test-engineer, spec-reviewer |
+| ID | İş | Boyut | Agent |
+|---|---|---|---|
+| 5.0 | Spec: `F5-admin.md` | S | Ana oturum |
+| 5.4a | Audit altyapısı, katalog işlemlerinin kaydı | S | backend-dev |
+| 5.1a | Sipariş yönetimi backend: liste ve filtreler, detay, durum geçişleri, kargo bilgisi, e-postalar | M | backend-dev |
+| 5.1b | İptal ve iade (mock, iyzico) | L | Ana oturum |
+| 5.1c | Frontend: sol menü, sipariş sayfaları, müşteri sipariş detayı | M | frontend-dev |
+| 5.2 | Üye yönetimi: liste, detay (siparişleriyle), engelleme, admin rolü | M | backend-dev + frontend-dev |
+| 5.3 | Dashboard: metrik sorguları ve grafik | M | backend-dev + frontend-dev |
+| 5.4b | Audit log görüntüleyici, tüm admin işlemlerini kapsadığının testi | S | backend-dev + frontend-dev |
+| 5.5 | Mağaza ayarları (kargo ücreti ve eşik), vitrindeki eşik yazıları | S | backend-dev + frontend-dev |
+| 5.6 | Testler, spec ve güvenlik incelemesi, sandbox'ta elle iade | M | test-engineer, spec-reviewer, security-reviewer |
 
 **Bitti sayılması için:** Admin bir siparişi `SHIPPED` durumuna geçiriyor, müşteri bunu Hesabım sayfasında görüyor. İptal edilen siparişin iadesi sandbox'ta görünüyor. Her admin işlemi audit log'da listeleniyor.
 
@@ -727,7 +732,7 @@ Her PR'da paralel çalışan job'lar:
 Platform seçimi (bkz. §18), backend Dockerfile (çok aşamalı build, root olmayan kullanıcı), prod profili, Supabase prod projesi, alan adı ve HTTPS, yedekleme, izleme.
 
 ### Faz 8 — Sonraki özellikler
-İngilizce dil desteği (`en.json`, `en` çeviri satırları, `/en` route'ları, dil seçici) · kupon ve kampanyalar · ürün yorumları ve puanlama · "stoğa gelince haber ver" · lot/parti takibi ve analiz raporlarının partiye bağlanması · kargo takip numarası · ek admin rolleri.
+İngilizce dil desteği (`en.json`, `en` çeviri satırları, `/en` route'ları, dil seçici) · kupon ve kampanyalar · ürün yorumları ve puanlama · "stoğa gelince haber ver" · lot/parti takibi ve analiz raporlarının partiye bağlanması · ek admin rolleri.
 
 ---
 
