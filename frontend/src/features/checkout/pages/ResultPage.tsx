@@ -13,7 +13,7 @@ import { Button } from '@/shared/ui/button';
 import { LoadError } from '@/shared/ui/load-error';
 import { LoadingScreen } from '@/shared/ui/loading-screen';
 import { cardLabel } from '@/shared/order/card-label';
-import { cardPath, ORDERS_PATH } from '@/shared/order/paths';
+import { cardPath, ORDERS_PATH, readOrderNumber } from '@/shared/order/paths';
 import { useTimeLeft } from '@/shared/lib/use-time-left';
 import { ClosedOrder } from '../components/ClosedOrder';
 import { ResultCard, ResultDetails, ResultPoint } from '../components/ResultCard';
@@ -31,7 +31,7 @@ export function ResultPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [params] = useSearchParams();
-  const number = params.get('siparis') ?? '';
+  const number = readOrderNumber(params.get('siparis'));
   const [polling, setPolling] = useState(true);
   const order = useGetOrder(number, {
     query: {

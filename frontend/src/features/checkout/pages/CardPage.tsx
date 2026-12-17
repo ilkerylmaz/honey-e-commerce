@@ -5,6 +5,7 @@ import { useGetOrder } from '@/shared/api/generated/endpoints/orders/orders';
 import type { OrderResponse } from '@/shared/api/generated/model';
 import { OrderLines } from '@/shared/order/OrderLines';
 import { OrderTotals } from '@/shared/order/OrderTotals';
+import { readOrderNumber } from '@/shared/order/paths';
 import { LoadError } from '@/shared/ui/load-error';
 import { ErrorNotice } from '@/shared/ui/notice';
 import { BackLink } from '../components/BackLink';
@@ -21,8 +22,9 @@ import { useTimeLeft } from '@/shared/lib/use-time-left';
 /** `/odeme/kart/:orderNumber`: pays an order that waits for it (Figma "Ödeme · Kart"). */
 export function CardPage() {
   const { t } = useTranslation();
-  const { orderNumber = '' } = useParams();
-  const order = useGetOrder(orderNumber);
+  const { orderNumber } = useParams();
+  // 'YOK' is no order, so the backend answers as for any unknown one.
+  const order = useGetOrder(readOrderNumber(orderNumber) || 'YOK');
 
   if (order.data) {
     return <CardStep key={order.data.number} order={order.data} />;

@@ -5,3 +5,10 @@ export const orderPath = (orderNumber: string) =>
   `${ORDERS_PATH}/${encodeURIComponent(orderNumber)}`;
 
 export const cardPath = (orderNumber: string) => `/odeme/kart/${encodeURIComponent(orderNumber)}`;
+
+/**
+ * The order number in an address is anybody's text, and the API client puts it into a path as it is:
+ * "../me" would ask another endpoint. Anything that cannot be a number comes back empty.
+ */
+export const readOrderNumber = (value: string | null | undefined) =>
+  value && /^[A-Z0-9-]{1,40}$/.test(value) ? value : '';
