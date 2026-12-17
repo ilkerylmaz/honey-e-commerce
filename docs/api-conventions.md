@@ -80,6 +80,7 @@ Biçim: `ALAN_DURUM`. Yeni bir kod eklendiğinde bu tabloya ve `tr.json`'a yazı
 | `FAVORITE_LIMIT_REACHED` | 409 | Favori sınırına (200) ulaşıldı |
 | `CHECKOUT_EMAIL_NOT_VERIFIED` | 409 | E-postası doğrulanmamış hesap sipariş veremez |
 | `CHECKOUT_CART_EMPTY` | 409 | Sepette alınabilir ürün yok |
+| `CHECKOUT_TOO_MANY_UNPAID_ORDERS` | 429 | Son 1 saatte 3 siparişi ödenmeden kalan müşteri yenisini veremez (`Retry-After`) |
 | `CHECKOUT_TOTAL_CHANGED` | 409 | Sepetin güncel toplamı müşterinin onayladığı toplamdan (`expectedTotal`) farklı |
 | `IDEMPOTENCY_KEY_REUSED` | 422 | Aynı `Idempotency-Key` başka bir istekle kullanılmış |
 | `ORDER_INVALID_TRANSITION` | 409 | Geçersiz durum geçişi |

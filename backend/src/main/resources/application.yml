@@ -168,6 +168,9 @@ app:
     reservation-ttl: 15m
     # VAT in percent inside the shipping fee: 0, 1, 10 or 20. Copied to every order.
     shipping-tax-rate: 20
+    # A customer with this many unpaid orders from the last window cannot place another one (spec F4 §5.1).
+    max-unpaid-orders: 3
+    unpaid-order-window: 1h
     # Versions of the texts accepted with every order, stored with it.
     legal:
       pre-information-version: ${LEGAL_PRE_INFORMATION_VERSION:1.0}

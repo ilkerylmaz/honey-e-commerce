@@ -285,6 +285,41 @@ class CheckoutTest extends OrderingApiTest {
         assertThat(stock(added)).isEqualTo(6);
     }
 
+    /** Ordering again and again without paying would keep the stock away from everyone else. */
+    @Test
+    void aCustomerWithTooManyUnpaidOrdersHasToWait() {
+        UUID variant = variant("100.00", 5);
+        inCart(buyer, variant, 1);
+        String cancelled = number(placed(checkout("149.00")));
+        ok(cancel(cancelled));
+        clock.advance(Duration.ofMinutes(10));
+        placed(checkout("149.00"));
+        clock.advance(Duration.ofMinutes(10));
+        String pending = number(placed(checkout("149.00")));
+
+        MvcTestResult refused = checkout("149.00");
+
+        assertProblem(refused, 429, "CHECKOUT_TOO_MANY_UNPAID_ORDERS");
+        assertThat(refused).containsHeader(HttpHeaders.RETRY_AFTER);
+        assertThat(status(pending)).isEqualTo("PENDING_PAYMENT");
+        assertThat(stock(variant)).isEqualTo(4);
+        // Others are not held back.
+        Buyer other = buyer();
+        inCart(other, variant, 1);
+        placed(checkout(other, UUID.randomUUID(), "149.00"));
+        // The oldest of the three leaves the window, one hour after it was placed.
+        clock.advance(Duration.ofMinutes(41));
+        placed(checkout("149.00"));
+    }
+
+    @Test
+    void paidOrdersDoNotCountAsUnpaid() {
+        inCart(buyer, variant("100.00", 10), 1);
+        for (int i = 0; i < 4; i++) {
+            markPaid(number(placed(checkout("149.00"))));
+        }
+    }
+
     @Test
     void aFailedCheckoutKeepsTheUnpaidOrder() {
         UUID variant = variant("100.00", 5);

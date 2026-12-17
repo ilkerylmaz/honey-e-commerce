@@ -112,7 +112,8 @@ Tek transaction:
 1. Müşteri okunur ve paylaşımlı kilitlenir; e-posta doğrulanmamışsa `409 CHECKOUT_EMAIL_NOT_VERIFIED`.
 2. Sepet kilitlenir. Aynı kullanıcının checkout'ları böylece sıraya girer.
 3. `Idempotency-Key` bu kullanıcıda varsa: gövde özeti aynıysa o siparişin güncel hâli döner (yine `201`); farklıysa `422 IDEMPOTENCY_KEY_REUSED`.
-4. Kullanıcının bekleyen siparişi varsa: ödemesi işleniyorsa `409 PAYMENT_IN_PROGRESS`; değilse `CANCELLED` olur (`reason = REPLACED`).
+4. Son 1 saatte (`app.ordering.unpaid-order-window`) verilip ödenmemiş siparişlerinin sayısı 3'e (`app.ordering.max-unpaid-orders`) ulaştıysa `429 CHECKOUT_TOO_MANY_UNPAID_ORDERS` ve `Retry-After`; bekleyen sipariş olduğu gibi kalır. Sınır olmasaydı bir hesap ödemeden yeniden sipariş vererek stoğu sürekli ayrılmış tutabilirdi (4.8 güvenlik incelemesi).
+4a. Kullanıcının bekleyen siparişi varsa: ödemesi işleniyorsa `409 PAYMENT_IN_PROGRESS`; değilse `CANCELLED` olur (`reason = REPLACED`).
 5. Sepet F3 §5.1 kurallarıyla hesaplanır. Alınabilir satır yoksa `409 CHECKOUT_CART_EMPTY`.
 6. KDV, kargo (`ShippingApi`) ve toplam hesaplanır; `expectedTotal` ile aynı değilse `409 CHECKOUT_TOTAL_CHANGED`.
 7. Stok değişir: 4. adımda geri verilen ve şimdi ayrılan adetler varyant bazında netleştirilir, `variant_id` sırasıyla koşullu `UPDATE` ile uygulanır (`stock_quantity >= :qty`, `version + 1`, `updated_at`). Etkilenen satır 0 ise `409 CART_ITEM_OUT_OF_STOCK`.
@@ -193,7 +194,7 @@ Her akış kilitleri bu sırayla alır, gerekmeyeni atlar: **kullanıcı → sep
 
 Hata yanıtı hiçbir kart alanının değerini içermez.
 
-Hız sınırı (`429 RATE_LIMITED`): checkout kullanıcı başına 15 dakikada 20; ödeme başlatma kullanıcı başına 15 dakikada 10 (çalıntı kart denemesine karşı); callback IP başına dakikada 60.
+Hız sınırı (`429 RATE_LIMITED`): checkout kullanıcı başına 15 dakikada 20; ödeme başlatma kullanıcı başına 15 dakikada 10 (çalıntı kart denemesine karşı); callback'te yalnızca hiçbir şeyi değiştirmeyen istekler (sahte, bilinmeyen, tekrar) IP başına dakikada 60; işlenen callback sayılmaz ve sınıra takılmaz (4.8).
 
 ## 6. Durum makinesi
 
@@ -220,6 +221,7 @@ Geçişler `OrderStatus.canTransitionTo` ile tanımlıdır; tamamı bu fazda yaz
 | `CHECKOUT_CART_EMPTY` | 409 | Alınabilir satır yok |
 | `CHECKOUT_TOTAL_CHANGED` | 409 | Güncel toplam `expectedTotal`'dan farklı |
 | `CART_ITEM_OUT_OF_STOCK` | 409 | Stok ayrılamadı (var olan kod) |
+| `CHECKOUT_TOO_MANY_UNPAID_ORDERS` | 429 | Ödenmemiş sipariş sınırı aşıldı (§5.1) |
 | `IDEMPOTENCY_KEY_REUSED` | 422 | Aynı anahtar, farklı gövde |
 | `ORDER_NOT_PAYABLE` | 409 | Sipariş ödeme beklemiyor ya da süresi doldu |
 | `ORDER_INVALID_TRANSITION` | 409 | Geçersiz durum geçişi, ör. ödenmiş siparişi iptal |
@@ -311,6 +313,7 @@ Rotalar (giriş zorunlu, vitrin layout'u): `/odeme/adres`, `/odeme/ozet`, `/odem
 - **Siparişlerim** (Figma `5:78`): sipariş, tarih, durum, toplam; mobilde kart. Bekleyen siparişte "Ödemeyi tamamla". Detay: satırlar, adresler, toplamlar, durum.
 - Yasal sayfalar: ön bilgilendirme ve mesafeli satış metinlerinin taslağı yazılır, `/mesafeli-satis` yer tutucusunun yerine geçer. Taslak oldukları metinde belirtilir.
 - **Tasarımdan sapmalar** (4.5a; tasarım ile spec çeliştiğinde ya da verisi olmadığında spec geçerli): kart kaydetme, kargo firması ve tahmini teslimat, takip numarası, destek telefonu yok. Sipariş notu en çok 500 karakter. Yeni adres her zaman hesaba kaydedilir. Onay kutuları işaretsiz gelir. Kabul edilen kartlara American Express eklendi. Başarısız ödemede kartın son haneleri gösterilmez.
+- **Faz 6.3'e ertelenen (4.8):** 3DS HTML'i mağazanın kendi kökeninde çalışır; iyzico ya da banka ele geçirilirse oturumu kullanabilir. CSP ile birlikte ele alınacak (ör. yalnızca formu ayıklayıp göndermek).
 - Faz 6.3'teki CSP, `form-action`'da iyzico ve banka sayfalarına izin vermelidir.
 
 ## 10. Kabul kriterleri

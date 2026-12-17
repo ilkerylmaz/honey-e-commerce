@@ -299,6 +299,20 @@ class PaymentCallbackTest extends PaymentApiTest {
         assertThat(statuses).contains(429);
     }
 
+    /** Behind a proxy everyone shares one address: forged posts must not keep a customer from paying. */
+    @Test
+    void aFloodOfForgedCallbacksDoesNotStopARealOne() {
+        String number = order();
+        Map<String, String> answer = bankAnswer(started(number, GOOD_CARD), RIGHT_CODE);
+        for (int i = 0; i < 80; i++) {
+            callback(Map.of());
+        }
+
+        assertResultPage(callback(answer), number);
+
+        assertThat(status(number)).isEqualTo("PAID");
+    }
+
     // --- answers that are not clear (spec §5.5) ---
 
     /** The provider says "charged", but about something else than what was asked for. */

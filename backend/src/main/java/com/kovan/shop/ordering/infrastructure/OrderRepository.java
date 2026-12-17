@@ -78,6 +78,14 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
             """)
     List<ReservedPieces> findReserved(@Param("userId") UUID userId);
 
+    /** When the user's orders that were never paid were placed, those placed after {@code since}, oldest first. */
+    @Query("""
+            SELECT o.placedAt FROM Order o
+            WHERE o.userId = :userId AND o.paidAt IS NULL AND o.placedAt > :since
+            ORDER BY o.placedAt
+            """)
+    List<Instant> findUnpaidPlacedSince(@Param("userId") UUID userId, @Param("since") Instant since);
+
     /** The user's orders, newest first, without those that were closed unpaid (spec F4 §3). */
     @Query(value = """
                     SELECT new com.kovan.shop.ordering.domain.OrderSummary(

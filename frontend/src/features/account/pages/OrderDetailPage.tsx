@@ -13,7 +13,7 @@ import { cardLabel } from '@/shared/order/card-label';
 import { OrderLines } from '@/shared/order/OrderLines';
 import { OrderStatusBadge } from '@/shared/order/OrderStatusBadge';
 import { OrderTotals } from '@/shared/order/OrderTotals';
-import { cardPath, ORDERS_PATH } from '@/shared/order/paths';
+import { cardPath, ORDERS_PATH, readOrderNumber } from '@/shared/order/paths';
 import { Button } from '@/shared/ui/button';
 import { LoadError } from '@/shared/ui/load-error';
 import { LoadingScreen } from '@/shared/ui/loading-screen';
@@ -23,8 +23,9 @@ import { AccountSection } from '../components/AccountSection';
 /** `/hesabim/siparisler/:no`: also shows the closed orders the list leaves out. */
 export function OrderDetailPage() {
   const { t } = useTranslation();
-  const { no = '' } = useParams();
-  const order = useGetOrder(no, { query: { refetchOnMount: 'always' } });
+  const { no } = useParams();
+  // 'YOK' is no order, so the backend answers as for any unknown one.
+  const order = useGetOrder(readOrderNumber(no) || 'YOK', { query: { refetchOnMount: 'always' } });
   const missing = order.error instanceof ApiError && order.error.status === 404;
 
   const back = (

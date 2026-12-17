@@ -53,6 +53,14 @@ Durum: VAR (4.1–4.5'te yazılmıştı), YENİ (4.6'da eklendi), ELLE (4.7).
 | Yasal sayfa `/mesafeli-satis` (§9) | features/checkout/pages/DistanceSalesPage.test.tsx | YENİ |
 | Elle: iyzico sandbox, başarı ve ret kartları | — | ELLE |
 
+## 4.8 güvenlik incelemesinden sonra
+
+| Konu | Test |
+|---|---|
+| Ödenmemiş sipariş sınırı (§5.1) | CheckoutTest#aCustomerWithTooManyUnpaidOrdersHasToWait, #paidOrdersDoNotCountAsUnpaid; CheckoutConcurrencyTest#differentRequestsOfOneCustomerLeaveOneUnpaidOrder |
+| Sahte callback seli gerçek dönüşü engellemez (§5.8) | PaymentCallbackTest#aFloodOfForgedCallbacksDoesNotStopARealOne |
+| Adresteki sipariş numarası istek yolunu değiştiremez | frontend/src/shared/order/paths.test.ts |
+
 ## 3. PLAN §15 Faz 4 "Bitti sayılması için"
 
 | Madde | Test | Durum |

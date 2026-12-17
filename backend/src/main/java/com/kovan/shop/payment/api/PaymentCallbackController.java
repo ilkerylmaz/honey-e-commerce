@@ -41,11 +41,16 @@ class PaymentCallbackController {
             @RequestParam(required = false) String mdStatus,
             @RequestParam(required = false) String signature,
             HttpServletRequest http) {
-        rateLimits.callback(http.getRemoteAddr());
         ThreeDsCallback callback =
                 new ThreeDsCallback(status, paymentId, conversationData, conversationId, mdStatus, signature);
+        PaymentCallback.Outcome outcome = callbacks.handle(callback);
+        // Only what changed nothing counts: a flood of forged posts, even from the same proxy address, never keeps a
+        // customer's real callback from being processed.
+        if (outcome.ignored()) {
+            rateLimits.ignoredCallback(http.getRemoteAddr());
+        }
         return ResponseEntity.status(HttpStatus.SEE_OTHER)
-                .location(resultPage.of(callbacks.handle(callback)))
+                .location(resultPage.of(outcome.orderNumber()))
                 .build();
     }
 }

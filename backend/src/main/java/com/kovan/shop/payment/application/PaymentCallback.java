@@ -51,12 +51,24 @@ public class PaymentCallback {
     }
 
     /**
-     * Never throws: the customer is sent to the result page whatever happens, and reads there how the order stands.
-     *
-     * @return the number of the order the callback is about; empty if there is no such payment
+     * @param orderNumber of the order the callback is about; empty if there is no such payment
+     * @param ignored true if it changed nothing because it is forged, unknown or a repetition
      */
-    public Optional<String> handle(ThreeDsCallback callback) {
+    public record Outcome(Optional<String> orderNumber, boolean ignored) {}
+
+    private enum Step {
+        IGNORED,
+        DONE,
+        CHARGE
+    }
+
+    /**
+     * Never throws: the customer is sent to the result page whatever happens, and reads there how the order stands.
+     */
+    public Outcome handle(ThreeDsCallback callback) {
         Optional<PaymentRef> found = Optional.empty();
+        // An error says nothing against the sender.
+        boolean ignored = false;
         try {
             found = callback.conversationId() != null
                             && CONVERSATION_ID
@@ -64,56 +76,62 @@ public class PaymentCallback {
                                     .matches()
                     ? payments.findRef(callback.conversationId())
                     : Optional.empty();
-            found.ifPresentOrElse(
-                    payment -> process(payment, callback), () -> log.warn("Payment callback without a known payment"));
+            if (found.isPresent()) {
+                ignored = !process(found.get(), callback);
+            } else {
+                log.warn("Payment callback without a known payment");
+                ignored = true;
+            }
         } catch (RuntimeException ex) {
             log.error(
                     "Payment callback failed, payment {}",
                     found.map(PaymentRef::conversationId).orElse("unknown"),
                     ex);
         }
-        return found.map(PaymentRef::orderNumber);
+        return new Outcome(found.map(PaymentRef::orderNumber), ignored);
     }
 
-    private void process(PaymentRef payment, ThreeDsCallback callback) {
+    /** @return false if the callback was ignored */
+    private boolean process(PaymentRef payment, ThreeDsCallback callback) {
         if (payment.provider() != gateway.provider() || !gateway.verifyCallback(callback)) {
             log.warn("Payment {}: callback with a wrong signature ignored", payment.conversationId());
-            return;
+            return false;
         }
         if (callback.providerPaymentId() == null
                 ? callback.succeeded()
                 : !callback.providerPaymentId().equals(payment.providerPaymentId())) {
             log.warn("Payment {}: callback for another provider payment ignored", payment.conversationId());
-            return;
+            return false;
         }
-        if (!Boolean.TRUE.equals(transaction.execute(status -> mayCharge(payment, callback.succeeded())))) {
-            return;
+        Step step = transaction.execute(status -> nextStep(payment, callback.succeeded()));
+        if (step == Step.CHARGE) {
+            settlement.settle(payment, authorize(payment, callback));
         }
-        settlement.settle(payment, authorize(payment, callback));
+        return step != Step.IGNORED;
     }
 
-    /** @return true if the caller has to charge the card now; nobody else gets a true for the same payment */
-    private boolean mayCharge(PaymentRef ref, boolean recognised) {
+    /** @return CHARGE if the caller has to charge the card now; nobody else gets it for the same payment */
+    private Step nextStep(PaymentRef ref, boolean recognised) {
         ordering.lock(ref.orderId());
         Payment payment = payments.lockById(ref.id()).orElseThrow();
         Instant now = clock.instant();
         if (payment.getStatus() != PaymentStatus.THREEDS_PENDING) {
             log.info("Payment {}: callback ignored, it is {}", ref.conversationId(), payment.getStatus());
-            return false;
+            return Step.IGNORED;
         }
         if (!recognised) {
             payment.fail(FailureCode.THREEDS_FAILED, null, now);
             ordering.paymentFailed(ref.orderId(), FailureCode.THREEDS_FAILED.shownToCustomer());
             log.info("Payment {}: 3D Secure failed", ref.conversationId());
-            return false;
+            return Step.DONE;
         }
         if (!ordering.startCapture(ref.orderId())) {
             payment.fail(FailureCode.ORDER_EXPIRED, null, now);
             log.info("Payment {}: order not payable any more, nothing charged", ref.conversationId());
-            return false;
+            return Step.DONE;
         }
         payment.authorize(now);
-        return true;
+        return Step.CHARGE;
     }
 
     private CaptureResult authorize(PaymentRef payment, ThreeDsCallback callback) {

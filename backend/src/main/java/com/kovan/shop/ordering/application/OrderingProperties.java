@@ -1,6 +1,7 @@
 package com.kovan.shop.ordering.application;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -15,6 +16,8 @@ import org.springframework.validation.annotation.Validated;
  *
  * @param reservationTtl how long an unpaid order keeps its stock
  * @param shippingTaxRate VAT in percent inside the shipping fee; copied to every order
+ * @param maxUnpaidOrders how many orders a customer may leave unpaid within {@code unpaidOrderWindow}, so that
+ *     stock cannot be held by ordering again and again
  * @param legal versions of the texts accepted with an order, stored with it
  */
 @ConfigurationProperties("app.ordering")
@@ -22,6 +25,8 @@ import org.springframework.validation.annotation.Validated;
 public record OrderingProperties(
         @NotNull @DurationMin(minutes = 1) Duration reservationTtl,
         int shippingTaxRate,
+        @Min(1) int maxUnpaidOrders,
+        @NotNull @DurationMin(minutes = 1) Duration unpaidOrderWindow,
         @NotNull @Valid Legal legal) {
 
     private static final Set<Integer> TAX_RATES = Set.of(0, 1, 10, 20);
