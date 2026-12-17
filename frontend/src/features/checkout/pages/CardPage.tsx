@@ -16,7 +16,7 @@ import { Panel } from '../components/Panel';
 import { PaymentTimer } from '../components/PaymentTimer';
 import { ResultFrame } from '../components/ResultFrame';
 import { CART_PATH, readSummarySearch, resultPath, SUMMARY_PATH } from '../lib/paths';
-import { useTimeLeft } from '../lib/use-time-left';
+import { useTimeLeft } from '@/shared/lib/use-time-left';
 
 /** `/odeme/kart/:orderNumber`: pays an order that waits for it (Figma "Ödeme · Kart"). */
 export function CardPage() {

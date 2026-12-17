@@ -49,7 +49,7 @@ export function AccountSection({
             id="account-section-title"
             ref={headingRef}
             tabIndex={-1}
-            className="text-[2.25rem] leading-[1.1] tracking-[-0.015em] text-ink outline-none md:text-section"
+            className="text-[2.25rem] leading-[1.1] tracking-[-0.015em] break-words text-ink outline-none md:text-section"
           >
             {title}
           </h2>

@@ -1,6 +1,6 @@
 import { Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { formatTimeLeft } from '../lib/use-time-left';
+import { formatTimeLeft } from '@/shared/lib/use-time-left';
 
 /** How long the order is kept (Figma "Kalan süre sayacı"). */
 export function PaymentTimer({ left, total }: { left: number; total: number }) {

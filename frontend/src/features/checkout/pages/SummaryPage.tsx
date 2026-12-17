@@ -30,14 +30,8 @@ import { BackLink } from '../components/BackLink';
 import { CheckoutColumns, CheckoutPage, CheckoutSkeleton } from '../components/CheckoutPage';
 import { Panel } from '../components/Panel';
 import { orderableLines } from '../lib/orderable-lines';
-import {
-  ADDRESS_PATH,
-  BILLING_PARAM,
-  cardPath,
-  cardState,
-  CART_PATH,
-  SHIPPING_PARAM,
-} from '../lib/paths';
+import { ADDRESS_PATH, BILLING_PARAM, cardState, CART_PATH, SHIPPING_PARAM } from '../lib/paths';
+import { cardPath } from '@/shared/order/paths';
 import { MAX_NOTE, summarySchema, type SummaryValues } from '../lib/summary-schema';
 
 /** The cart is not what the customer was shown: show the new one and ask for the consents again. */

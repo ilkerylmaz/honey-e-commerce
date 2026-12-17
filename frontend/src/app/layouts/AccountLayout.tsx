@@ -22,7 +22,7 @@ export function AccountLayout() {
     { to: '/hesabim/adresler', end: false, icon: MapPin, label: t('account.menu.addresses') },
     { to: '/hesabim/guvenlik', end: true, icon: LockKeyhole, label: t('account.menu.security') },
     { to: '/hesabim/favoriler', end: true, icon: Heart, label: t('account.menu.favorites') },
-    { to: '/hesabim/siparisler', end: true, icon: Package, label: t('account.menu.orders') },
+    { to: '/hesabim/siparisler', end: false, icon: Package, label: t('account.menu.orders') },
   ];
 
   return (
