@@ -104,9 +104,10 @@ class AdminWrites {
             CatalogAdminAction.Action action,
             CatalogAdminAction.EntityType entityType,
             UUID entityId,
+            String entityLabel,
             Map<String, Object> before,
             Map<String, Object> after) {
-        events.publishEvent(new CatalogAdminAction(actor, action, entityType, entityId, before, after));
+        events.publishEvent(new CatalogAdminAction(actor, action, entityType, entityId, entityLabel, before, after));
     }
 
     /**

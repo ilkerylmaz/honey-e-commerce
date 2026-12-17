@@ -65,7 +65,7 @@ Tüm tablolar `shop` şemasında, RLS açık, policy yok. Para `numeric(12,2)`, 
 `audit_logs`: `id` uuid PK · `actor_user_id` FK → `users` · `action` varchar(60) · `entity_type` varchar(40) · `entity_id` uuid · `entity_label` varchar(200) NULL · `before`, `after` jsonb (boşsa `{}`) · `ip` inet NULL · `created_at`.
 
 - İndeksler: `(created_at DESC, id)`, `(entity_type, entity_id)`, `(actor_user_id)`.
-- `UPDATE` ve `DELETE`'i bir trigger reddeder. Kayıtlar süresiz saklanır.
+- `UPDATE`, `DELETE` ve `TRUNCATE`'i bir trigger reddeder. Kayıtlar süresiz saklanır.
 - `action` ve `entity_type`'ta CHECK yoktur: yeni bir işlem migration istemesin.
 
 ### 4.2 `V14__order_fulfilment.sql`
@@ -188,7 +188,7 @@ Siparişin sahibi silinmiş ya da engellenmiş olsa da iptal ve iade çalışır
 
 - **Kaydedilenler:** katalogdaki 14 işlem (`CatalogAdminAction.Action`) · `ORDER_PREPARING`, `ORDER_SHIPPED`, `ORDER_SHIPMENT_CORRECTED`, `ORDER_DELIVERED` · `REFUND_STARTED`, `REFUND_FAILED`, `REFUND_RETRIED`, `REFUND_RESOLVED`, `ORDER_CANCELLED`, `ORDER_REFUNDED` · `USER_BANNED`, `USER_UNBANNED`, `ADMIN_ROLE_GRANTED`, `ADMIN_ROLE_REVOKED` · `SHIPPING_SETTINGS_CHANGED`.
 - Kayıt, işlemle aynı transaction'da yazılır: kayıt yazılamazsa işlem de olmaz. Reddedilen istek ve hiçbir şeyi değiştirmeyen istek kayıt bırakmaz.
-- `before` ve `after` yalnızca değişen alanları tutar. **Kişisel veri yazılmaz:** ad, e-posta, telefon, adres, sipariş notu, engelleme ve iade nedeni. `entity_label` ürün, kategori ya da sipariş için okunur ad ya da numaradır; üyede boştur, üye id'siyle bulunur.
+- `before` ve `after` yalnızca değişen alanları tutar; ürünün uzun metinleri de değiştiyse kaydedilir. **Kişisel veri yazılmaz:** ad, e-posta, telefon, adres, sipariş notu, engelleme ve iade nedeni. `entity_label` ürün, kategori ya da sipariş için okunur ad ya da numaradır (varyantta SKU ve ürün adı); üyede boştur, üye id'siyle bulunur.
 - `ip`, istekten gelir (`ClientAddress`); istek dışında yazılan kayıtta boştur.
 - **Liste:** en yeni önce; filtreler `entityType`, `entityId`, `action`, `actorUserId`, `from`, `to`. Adminin e-postası okuma anında `identity`'den gelir, hesap silindiyse `null`.
 

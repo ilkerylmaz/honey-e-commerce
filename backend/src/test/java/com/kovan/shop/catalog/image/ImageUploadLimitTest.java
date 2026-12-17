@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.kovan.shop.IntegrationTest;
 import com.kovan.shop.MutableClock;
+import com.kovan.shop.TestUsers;
 import com.kovan.shop.common.domain.Permissions;
 import java.io.ByteArrayOutputStream;
 import java.net.URI;
@@ -61,7 +62,7 @@ class ImageUploadLimitTest extends IntegrationTest {
     @BeforeEach
     void setUp() {
         productId = ImageFixtures.insertProduct(jdbc);
-        token = ImageFixtures.token(jwtEncoder, clock, UUID.randomUUID(), Permissions.CATALOG_WRITE);
+        token = ImageFixtures.token(jwtEncoder, clock, TestUsers.insert(jdbc), Permissions.CATALOG_WRITE);
     }
 
     @Test

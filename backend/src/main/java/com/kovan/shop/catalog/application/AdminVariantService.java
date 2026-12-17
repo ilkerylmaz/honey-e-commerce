@@ -79,7 +79,14 @@ public class AdminVariantService {
         } catch (DataIntegrityViolationException ex) {
             throw AdminWrites.translate(ex);
         }
-        writes.publish(actor, Action.VARIANT_CREATED, EntityType.VARIANT, variant.getId(), null, snapshot(variant));
+        writes.publish(
+                actor,
+                Action.VARIANT_CREATED,
+                EntityType.VARIANT,
+                variant.getId(),
+                AdminLabels.of(variant),
+                null,
+                snapshot(variant));
         log.info("Variant {} of product {} created by {}", variant.getId(), productId, actor);
         return AdminVariantView.of(variant);
     }
@@ -112,7 +119,14 @@ public class AdminVariantService {
         } catch (DataIntegrityViolationException ex) {
             throw AdminWrites.translate(ex);
         }
-        writes.publish(actor, Action.VARIANT_UPDATED, EntityType.VARIANT, variantId, before, snapshot(variant));
+        writes.publish(
+                actor,
+                Action.VARIANT_UPDATED,
+                EntityType.VARIANT,
+                variantId,
+                AdminLabels.of(variant),
+                before,
+                snapshot(variant));
         log.info("Variant {} updated by {}", variantId, actor);
         return AdminVariantView.of(variant);
     }
@@ -131,6 +145,7 @@ public class AdminVariantService {
                 Action.VARIANT_STOCK_CHANGED,
                 EntityType.VARIANT,
                 variantId,
+                AdminLabels.of(variant),
                 state("stockQuantity", before),
                 state("stockQuantity", quantity));
         log.info("Stock of variant {} set by {}", variantId, actor);
@@ -155,6 +170,7 @@ public class AdminVariantService {
                 "packaging", variant.getPackaging(),
                 "price", variant.getPrice(),
                 "compareAtPrice", variant.getCompareAtPrice(),
+                "stockQuantity", variant.getStockQuantity(),
                 "lowStockThreshold", variant.getLowStockThreshold(),
                 "sortOrder", variant.getSortOrder(),
                 "isActive", variant.isActive());

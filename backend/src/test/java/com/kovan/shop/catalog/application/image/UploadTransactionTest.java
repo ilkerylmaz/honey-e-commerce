@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.kovan.shop.InMemoryFileStorage;
 import com.kovan.shop.IntegrationTest;
+import com.kovan.shop.TestUsers;
 import com.kovan.shop.catalog.CatalogAdminAction;
 import com.kovan.shop.catalog.infrastructure.ProductImageRepository;
 import com.kovan.shop.catalog.infrastructure.ProductRepository;
@@ -118,7 +119,7 @@ class UploadTransactionTest extends IntegrationTest {
         RecordingStorage storage = new RecordingStorage(files);
         UUID productId = insertProduct();
 
-        service(storage, events).upload(UUID.randomUUID(), productId, png());
+        service(storage, events).upload(TestUsers.insert(jdbc), productId, png());
 
         assertThat(storage.transactionActiveDuringPut).containsExactly(false);
         assertThat(storage.deleted).isEmpty();
@@ -151,7 +152,7 @@ class UploadTransactionTest extends IntegrationTest {
         storage.putFailure = new FileStorageException("response lost");
         UUID productId = insertProduct();
 
-        assertThatThrownBy(() -> service(storage, events).upload(UUID.randomUUID(), productId, png()))
+        assertThatThrownBy(() -> service(storage, events).upload(TestUsers.insert(jdbc), productId, png()))
                 .isInstanceOf(FileStorageException.class);
 
         assertThat(storage.deleted).hasSize(1);

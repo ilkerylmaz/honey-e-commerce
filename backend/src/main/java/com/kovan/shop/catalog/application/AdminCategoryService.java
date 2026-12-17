@@ -79,7 +79,14 @@ public class AdminCategoryService {
         } catch (DataIntegrityViolationException ex) {
             throw AdminWrites.translate(ex);
         }
-        writes.publish(actor, Action.CATEGORY_CREATED, EntityType.CATEGORY, category.getId(), null, snapshot(category));
+        writes.publish(
+                actor,
+                Action.CATEGORY_CREATED,
+                EntityType.CATEGORY,
+                category.getId(),
+                AdminLabels.of(category),
+                null,
+                snapshot(category));
         log.info("Category {} created by {}", category.getId(), actor);
         return AdminCategoryView.of(category, 0);
     }
@@ -103,7 +110,14 @@ public class AdminCategoryService {
         } catch (DataIntegrityViolationException ex) {
             throw AdminWrites.translate(ex);
         }
-        writes.publish(actor, Action.CATEGORY_UPDATED, EntityType.CATEGORY, categoryId, before, snapshot(category));
+        writes.publish(
+                actor,
+                Action.CATEGORY_UPDATED,
+                EntityType.CATEGORY,
+                categoryId,
+                AdminLabels.of(category),
+                before,
+                snapshot(category));
         log.info("Category {} updated by {}", categoryId, actor);
         return AdminCategoryView.of(category, products.countByCategory(categoryId));
     }
@@ -116,13 +130,14 @@ public class AdminCategoryService {
             throw AdminWrites.conflict(ErrorCodes.CATEGORY_NOT_EMPTY);
         }
         Map<String, Object> before = snapshot(category);
+        String label = AdminLabels.of(category);
         categories.delete(category);
         try {
             categories.flush();
         } catch (DataIntegrityViolationException ex) {
             throw AdminWrites.translateCategoryDelete(ex);
         }
-        writes.publish(actor, Action.CATEGORY_DELETED, EntityType.CATEGORY, categoryId, before, null);
+        writes.publish(actor, Action.CATEGORY_DELETED, EntityType.CATEGORY, categoryId, label, before, null);
         log.info("Category {} deleted by {}", categoryId, actor);
     }
 
