@@ -42,6 +42,7 @@ public final class ErrorCodes {
     public static final String CHECKOUT_EMAIL_NOT_VERIFIED = "CHECKOUT_EMAIL_NOT_VERIFIED";
     public static final String CHECKOUT_CART_EMPTY = "CHECKOUT_CART_EMPTY";
     public static final String CHECKOUT_TOTAL_CHANGED = "CHECKOUT_TOTAL_CHANGED";
+    public static final String CHECKOUT_TOO_MANY_UNPAID_ORDERS = "CHECKOUT_TOO_MANY_UNPAID_ORDERS";
     public static final String IDEMPOTENCY_KEY_REUSED = "IDEMPOTENCY_KEY_REUSED";
     public static final String ORDER_INVALID_TRANSITION = "ORDER_INVALID_TRANSITION";
     public static final String ORDER_NOT_PAYABLE = "ORDER_NOT_PAYABLE";

@@ -1082,6 +1082,7 @@
     "CHECKOUT_EMAIL_NOT_VERIFIED": "Sipariş vermek için önce e-posta adresini doğrula.",
     "CHECKOUT_CART_EMPTY": "Sepetinde şu an satın alınabilecek ürün yok.",
     "CHECKOUT_TOTAL_CHANGED": "Sepetinin tutarı değişti. Yeni toplamı kontrol edip tekrar onayla.",
+    "CHECKOUT_TOO_MANY_UNPAID_ORDERS": "Kısa sürede ödemediğin çok sayıda sipariş oluştu. Bekleyen siparişini Siparişlerim’den ödeyebilir ya da bir süre sonra yeniden deneyebilirsin.",
     "IDEMPOTENCY_KEY_REUSED": "Bu sipariş isteği daha önce farklı bilgilerle gönderilmiş. Sayfayı yenileyip tekrar dene.",
     "ORDER_INVALID_TRANSITION": "Sipariş bu duruma geçirilemez.",
     "ORDER_NOT_PAYABLE": "Bu sipariş artık ödenemez. Süresi dolduysa sepetinden yeniden sipariş verebilirsin.",

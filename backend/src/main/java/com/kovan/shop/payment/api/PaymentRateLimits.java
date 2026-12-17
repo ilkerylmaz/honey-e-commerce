@@ -14,7 +14,7 @@ class PaymentRateLimits {
     /** Against trying out stolen cards. */
     static final RateLimitPolicy START_PER_USER = new RateLimitPolicy("payment-user", 10, Duration.ofMinutes(15));
 
-    static final RateLimitPolicy CALLBACK_PER_IP =
+    static final RateLimitPolicy IGNORED_CALLBACK_PER_IP =
             new RateLimitPolicy("payment-callback-ip", 60, Duration.ofMinutes(1));
 
     private final RateLimiter limiter;
@@ -27,7 +27,7 @@ class PaymentRateLimits {
         limiter.consume(START_PER_USER, userId.toString());
     }
 
-    void callback(String clientAddress) {
-        limiter.consume(CALLBACK_PER_IP, ClientAddressKey.of(clientAddress));
+    void ignoredCallback(String clientAddress) {
+        limiter.consume(IGNORED_CALLBACK_PER_IP, ClientAddressKey.of(clientAddress));
     }
 }

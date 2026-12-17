@@ -97,7 +97,9 @@ class CheckoutConcurrencyTest extends OrderingApiTest {
 
         List<MvcTestResult> results = together(Collections.nCopies(THREADS, () -> checkout("149.00")));
 
-        assertThat(statuses(results)).containsOnly(201);
+        // Three unpaid orders are allowed; the limit holds although all ask at the same moment.
+        assertThat(statuses(results)).containsOnly(201, 429);
+        assertThat(statuses(results).stream().filter(status -> status == 201)).hasSize(3);
         assertThat(jdbc.sql("SELECT count(*) FROM shop.orders WHERE user_id = :id AND status = 'PENDING_PAYMENT'")
                         .param("id", buyer.id())
                         .query(Integer.class)

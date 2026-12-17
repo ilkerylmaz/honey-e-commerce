@@ -7,6 +7,7 @@ import com.kovan.shop.catalog.CatalogApi;
 import com.kovan.shop.common.domain.DomainException;
 import com.kovan.shop.common.domain.ErrorCodes;
 import com.kovan.shop.common.domain.FieldValidationException;
+import com.kovan.shop.common.domain.RetryAfter;
 import com.kovan.shop.identity.IdentityApi;
 import com.kovan.shop.ordering.domain.LegalDocumentType;
 import com.kovan.shop.ordering.domain.Order;
@@ -17,6 +18,7 @@ import com.kovan.shop.ordering.domain.OrderTotals;
 import com.kovan.shop.ordering.infrastructure.OrderRepository;
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
@@ -98,6 +100,7 @@ public class CheckoutService {
         OrderAddress billingAddress = address(userId, command.billingAddressId(), "billingAddressId");
 
         Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
+        refuseTooManyUnpaid(userId, now);
         Map<UUID, Integer> stockChanges = new HashMap<>();
         Optional<Order> replaced = orders.lockPending(userId);
         // Before the cancellation: the cart counts the pieces of the unpaid order as stock while it is unpaid.
@@ -147,6 +150,22 @@ public class CheckoutService {
                 userId,
                 replaced.map(old -> ", replaces " + old.getNumber()).orElse(""));
         return views.of(order);
+    }
+
+    /**
+     * Every new order holds its stock for a new time to pay, so without a limit one account could keep products sold
+     * out by ordering again and again. The cart is locked: checkouts of one customer cannot slip past each other.
+     */
+    private void refuseTooManyUnpaid(UUID userId, Instant now) {
+        Duration window = properties.unpaidOrderWindow();
+        List<Instant> unpaid = orders.findUnpaidPlacedSince(userId, now.minus(window));
+        int tooMany = unpaid.size() - properties.maxUnpaidOrders();
+        if (tooMany >= 0) {
+            Duration wait = Duration.between(now, unpaid.get(tooMany).plus(window));
+            log.info("User {} has too many unpaid orders", userId);
+            throw new DomainException(
+                    ErrorCodes.CHECKOUT_TOO_MANY_UNPAID_ORDERS, HttpStatus.TOO_MANY_REQUESTS, RetryAfter.headers(wait));
+        }
     }
 
     private OrderAddress address(UUID userId, UUID addressId, String field) {
