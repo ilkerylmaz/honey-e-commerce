@@ -7,9 +7,6 @@ export const BILLING_PARAM = 'fatura';
 export const CART_PATH = '/sepet';
 export const ADDRESS_PATH = '/odeme/adres';
 export const SUMMARY_PATH = '/odeme/ozet';
-export const ORDERS_PATH = '/hesabim/siparisler';
-
-export const cardPath = (orderNumber: string) => `/odeme/kart/${encodeURIComponent(orderNumber)}`;
 
 export const resultPath = (orderNumber: string) =>
   `/odeme/sonuc?${createSearchParams({ siparis: orderNumber }).toString()}`;

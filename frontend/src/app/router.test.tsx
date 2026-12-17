@@ -5,7 +5,7 @@ import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import tr from '@/i18n/locales/tr.json';
-import { API, guestHandlers, signedInHandlers } from '@/test/auth';
+import { API, guestHandlers, problem, signedInHandlers } from '@/test/auth';
 import { server } from '@/test/server';
 import { Providers } from './providers';
 import { routes } from './router';
@@ -79,6 +79,12 @@ const catalogHandlers = () => [
 const accountDataHandlers = () => [
   http.get(`${API}/me/addresses`, () => HttpResponse.json([])),
   http.get(`${API}/locations/cities`, () => HttpResponse.json([])),
+  http.get(`${API}/orders`, () =>
+    HttpResponse.json({
+      content: [],
+      page: { number: 0, size: 10, totalElements: 0, totalPages: 0 },
+    }),
+  ),
 ];
 
 describe('routes', () => {
@@ -121,6 +127,21 @@ describe('routes', () => {
       'href',
       '/',
     );
+  });
+
+  it('keeps the orders menu item current on an order', async () => {
+    server.use(
+      ...signedInHandlers(),
+      http.get(`${API}/orders/:number`, () => problem(404, 'RESOURCE_NOT_FOUND')),
+    );
+    renderAt('/hesabim/siparisler/KV-2026-000001');
+
+    await screen.findByRole('heading', { level: 2, name: tr.account.orders.detail.notFoundTitle });
+    expect(
+      within(screen.getByRole('navigation', { name: tr.nav.accountMenu })).getByRole('link', {
+        current: 'page',
+      }),
+    ).toHaveAccessibleName(tr.account.menu.orders);
   });
 
   it('keeps the addresses menu item current on the address form', async () => {

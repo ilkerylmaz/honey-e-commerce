@@ -322,6 +322,16 @@
       "MASTERCARD": "Mastercard",
       "TROY": "Troy",
       "AMEX": "American Express"
+    },
+    "status": {
+      "PENDING_PAYMENT": "Ödeme bekliyor",
+      "PAID": "Ödendi",
+      "PREPARING": "Hazırlanıyor",
+      "SHIPPED": "Kargoya verildi",
+      "DELIVERED": "Teslim edildi",
+      "EXPIRED": "Süresi doldu",
+      "CANCELLED": "İptal edildi",
+      "REFUNDED": "İade edildi"
     }
   },
   "legal": {
@@ -716,7 +726,48 @@
       "lead": "Geçmiş siparişlerini ve güncel durumlarını görüntüle.",
       "emptyTitle": "Henüz siparişin yok",
       "emptyText": "Verdiğin siparişler ve durumları burada listelenir.",
-      "browse": "Ballara göz at"
+      "browse": "Ballara göz at",
+      "loadFailed": "Siparişlerin yüklenemedi.",
+      "loadMore": "Daha fazla göster",
+      "loadingMore": "Yükleniyor…",
+      "loadMoreFailed": "Diğer siparişlerin yüklenemedi.",
+      "completePayment": "Ödemeyi tamamla",
+      "columns": {
+        "order": "Sipariş",
+        "date": "Tarih",
+        "status": "Durum",
+        "total": "Toplam"
+      },
+      "detail": {
+        "title": "Sipariş #{{number}}",
+        "itemCount": "{{count}} ürün",
+        "status": "Sipariş durumu",
+        "placed": "Sipariş alındı",
+        "paid": "Ödeme onaylandı",
+        "processing": "Ödemen kontrol ediliyor. Sonuç kesinleşince sana e-posta göndereceğiz; lütfen tekrar ödeme yapma.",
+        "timeUp": "Ödeme süresi doldu. Kartından para çekilmedi.",
+        "statusText": {
+          "PENDING_PAYMENT": "Siparişin ödemeni bekliyor.",
+          "PAID": "Ödemen alındı, siparişin hazırlanacak.",
+          "PREPARING": "Siparişin hazırlanıyor.",
+          "SHIPPED": "Siparişin kargoya verildi.",
+          "DELIVERED": "Siparişin teslim edildi.",
+          "EXPIRED": "Ödeme süresi doldu. Kartından para çekilmedi.",
+          "CANCELLED": "Bu sipariş iptal edildi.",
+          "REFUNDED": "Bu siparişin ücreti iade edildi."
+        },
+        "items": "Ürünler ({{count}})",
+        "addresses": "Adresler",
+        "shipping": "Teslimat adresi",
+        "billing": "Fatura adresi",
+        "billingSame": "Teslimat adresiyle aynı",
+        "note": "Sipariş notu",
+        "totals": "Ödeme ve toplamlar",
+        "card": "Ödeme yöntemi",
+        "notFoundTitle": "Sipariş bulunamadı",
+        "notFound": "Bu sipariş bulunamadı. Adresi kontrol edip tekrar dene.",
+        "loadFailed": "Siparişin yüklenemedi."
+      }
     }
   },
   "adminCatalog": {

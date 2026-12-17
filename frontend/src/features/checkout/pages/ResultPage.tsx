@@ -12,11 +12,13 @@ import { formatPrice } from '@/shared/lib/money';
 import { Button } from '@/shared/ui/button';
 import { LoadError } from '@/shared/ui/load-error';
 import { LoadingScreen } from '@/shared/ui/loading-screen';
+import { cardLabel } from '@/shared/order/card-label';
+import { cardPath, ORDERS_PATH } from '@/shared/order/paths';
+import { useTimeLeft } from '@/shared/lib/use-time-left';
 import { ClosedOrder } from '../components/ClosedOrder';
 import { ResultCard, ResultDetails, ResultPoint } from '../components/ResultCard';
 import { ResultFrame } from '../components/ResultFrame';
-import { CART_PATH, cardPath, ORDERS_PATH } from '../lib/paths';
-import { useTimeLeft } from '../lib/use-time-left';
+import { CART_PATH } from '../lib/paths';
 
 const POLL_MS = 3_000;
 const POLL_FOR_MS = 60_000;
@@ -122,28 +124,17 @@ function OrdersButton({ primary = false }: { primary?: boolean }) {
   );
 }
 
-/** The names iyzico uses. */
-const BRANDS: Record<string, 'VISA' | 'MASTERCARD' | 'TROY' | 'AMEX'> = {
-  VISA: 'VISA',
-  MASTER_CARD: 'MASTERCARD',
-  TROY: 'TROY',
-  AMERICAN_EXPRESS: 'AMEX',
-};
-
 function Paid({ order }: { order: OrderResponse }) {
   const { t } = useTranslation();
   const { profile } = useCurrentUser();
   const { cardAssociation, cardLast4 } = order.payment;
-  const brand = cardAssociation && BRANDS[cardAssociation];
   const { fullName, districtName, cityName } = order.shippingAddress;
   const rows = [
     { label: t('checkout.result.number'), value: order.number },
     { label: t('checkout.result.amount'), value: formatPrice(order.grandTotal) },
     cardLast4 && {
       label: t('checkout.result.card'),
-      value: [brand ? t(`order.cardBrand.${brand}`) : cardAssociation, `•••• ${cardLast4}`]
-        .filter(Boolean)
-        .join(' '),
+      value: cardLabel(t, cardAssociation, cardLast4),
     },
     {
       label: t('checkout.result.shippingAddress'),
