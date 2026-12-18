@@ -4,6 +4,7 @@ import com.kovan.shop.catalog.ProductType;
 import com.kovan.shop.catalog.domain.AdminProductStatus;
 import com.kovan.shop.catalog.infrastructure.StorefrontRows.ImageRow;
 import com.kovan.shop.catalog.infrastructure.StorefrontRows.PageRows;
+import com.kovan.shop.common.infrastructure.persistence.LikePattern;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.HashMap;
@@ -20,9 +21,6 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public class AdminProductQueries {
-
-    /** Escape character of the LIKE patterns; the user's input is escaped with it. */
-    private static final char ESCAPE = '!';
 
     private static final String FROM = """
             FROM shop.products p
@@ -75,7 +73,7 @@ public class AdminProductQueries {
                       AND (shop.immutable_unaccent(lower(pt.name)) LIKE '%' || shop.immutable_unaccent(lower(:q)) || '%' ESCAPE '!'
                            OR EXISTS (SELECT 1 FROM shop.product_variants qv
                                       WHERE qv.product_id = p.id AND qv.sku LIKE '%' || upper(:q) || '%' ESCAPE '!'))""");
-            params.put("q", escapeLike(q));
+            params.put("q", LikePattern.escape(q));
         }
         if (categoryId != null) {
             where.append("\n  AND p.category_id = :categoryId");
@@ -140,17 +138,5 @@ public class AdminProductQueries {
                 .query(Long.class)
                 .single();
         return new PageRows<>(content, total);
-    }
-
-    /** The user's text is matched literally: the LIKE wildcards and the escape character are escaped. */
-    static String escapeLike(String text) {
-        StringBuilder escaped = new StringBuilder(text.length());
-        for (char ch : text.toCharArray()) {
-            if (ch == ESCAPE || ch == '%' || ch == '_') {
-                escaped.append(ESCAPE);
-            }
-            escaped.append(ch);
-        }
-        return escaped.toString();
     }
 }

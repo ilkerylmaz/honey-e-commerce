@@ -3,10 +3,13 @@ package com.kovan.shop.notification;
 import java.time.Duration;
 
 /**
- * Transactional e-mails (spec §8, ADR-0010). Every method but {@link #sendOrderConfirmation} returns at once: the mail
- * is rendered and sent on Spring Boot's {@code applicationTaskExecutor}. A failure is logged (recipient masked) and not
- * reported to the caller, so the caller's response neither waits for nor depends on SMTP. Callers invoke these after
- * their transaction has committed.
+ * Transactional e-mails (spec §8, ADR-0010). Every method but those about orders returns at once: the mail is rendered
+ * and sent on Spring Boot's {@code applicationTaskExecutor}. A failure is logged (recipient masked) and not reported to
+ * the caller, so the caller's response neither waits for nor depends on SMTP. Callers invoke these after their
+ * transaction has committed.
+ *
+ * <p>The mails about orders are sent on the caller's thread, and a failure is reported, so that the caller can try again
+ * later. Do not call them inside a transaction: they wait for SMTP.
  *
  * <p>Links carry single-use secrets. They exist only in the mail; this module never logs or stores them.
  */
@@ -31,10 +34,23 @@ public interface NotificationApi {
     void sendAccountLocked(MailRecipient recipient, Duration lockDuration, String resetLink);
 
     /**
-     * "We have received your order", after it was paid. Sends on the caller's thread and reports a failure, so that the
-     * caller can try again later. Do not call it inside a transaction: it waits for SMTP.
+     * "We have received your order", after it was paid.
      *
      * @throws MailNotSentException if the mail server did not take the mail
      */
     void sendOrderConfirmation(MailRecipient recipient, OrderConfirmation order);
+
+    /**
+     * "Your order is on its way", with the carrier and the tracking number if they are known.
+     *
+     * @throws MailNotSentException if the mail server did not take the mail
+     */
+    void sendOrderShipped(MailRecipient recipient, OrderProgress order);
+
+    /**
+     * "Your order was delivered".
+     *
+     * @throws MailNotSentException if the mail server did not take the mail
+     */
+    void sendOrderDelivered(MailRecipient recipient, OrderProgress order);
 }

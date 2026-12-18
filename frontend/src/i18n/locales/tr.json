@@ -1029,6 +1029,7 @@
     "CARD_EXPIRED": "Son kullanma tarihini kontrol et.",
     "CARD_CVC_INVALID": "Güvenlik kodunu kontrol et.",
     "CARD_HOLDER_INVALID": "Kart üzerindeki ismi kontrol et.",
+    "SHIPMENT_INVALID_CHARACTERS": "Satır sonu veya görünmeyen karakterler kullanma.",
     "INVALID": "Bu alanı kontrol et."
   },
   "paymentFailure": {

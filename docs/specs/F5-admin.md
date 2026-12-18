@@ -118,7 +118,7 @@ Listeler sayfalıdır: varsayılan 20, en çok 100.
 
 - **Liste:** en yeni önce. Alanlar: `number`, `placedAt`, `status`, `recipientName` (teslimat adresindeki ad), `itemCount`, `grandTotal`, `refundOpen`.
 - **Filtreler:** `status` (birden çok), `from` ve `to` (sipariş günü, ikisi de dahil), `userId`, `refundOpen=true`, `q`.
-- `q` 2–100 karakterdir; sipariş numarasında ya da alıcı adında geçen metni arar, büyük/küçük harf ayırmaz. `%` ve `_` düz karakterdir. E-postayla arama üye sayfasındadır.
+- `q` 2–100 karakterdir; sipariş numarasında ya da alıcı adında geçen metni arar, büyük/küçük harf ve Türkçe karakter ayırmaz (ışık = IŞIK = isik). `%` ve `_` düz karakterdir. E-postayla arama üye sayfasındadır.
 - `status` verilmezse hiç ödenmeden kapanan siparişler (`EXPIRED`, ödenmemiş `CANCELLED`) gelmez; istenirse gelir.
 - **Detay:** müşterinin gördüğü `Order` alanları ve ek olarak satırlarda `sku`, `customer` (`id`, ad, e-posta; hesap silindiyse `null`), `history[]` (durumlar, zaman, neden, değiştiren: müşteri / admin / sistem), `legalAcceptances[]` (belge, sürüm, zaman), `refundOpen`.
 - `GET …/payments`: ödeme denemeleri (no, durum, tutar, kartın son dört hanesi, hata kodu, iyzico ödeme numarası, zaman) ve iadeler (§5.3 alanları, kalemleriyle, açan adminin e-postasıyla). iyzico numaraları, adminin kaydı iyzico panelinde bulabilmesi içindir.
@@ -350,7 +350,7 @@ Sırayla; her biri ayrı PR.
 | ID | İçerik |
 |---|---|
 | 5.4a | `V13`, `AdminAction` arayüzü, dinleyici; katalog işlemleri kaydedilir |
-| 5.1a | `V14`; sipariş listesi ve detayı, durum ilerletme, kargo bilgisi, kargo ve teslim e-postaları, canlı yetki denetimi |
+| 5.1a | `V14`; sipariş listesi ve detayı, durum ilerletme, kargo bilgisi, kargo ve teslim e-postaları, canlı yetki denetimi. `refundOpen` (alan ve filtre) ile `REFUND_IN_PROGRESS` `V15`'teki kolona dayanır, 5.1b'de eklenir |
 | 5.1b | `V15`; iptal ve iade (mock ve iyzico), iptal ve iade e-postaları. Başında §13'teki iyzico soruları sandbox'ta denenir |
 | 5.1c | Frontend: sol menü, sipariş sayfaları, müşteri sipariş detayı |
 | 5.2 | `V16`; üye yönetimi, backend ve frontend |

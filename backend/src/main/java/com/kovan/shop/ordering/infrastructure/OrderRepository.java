@@ -32,6 +32,9 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
 
     Optional<Order> findByUserIdAndNumber(UUID userId, String number);
 
+    /** Anybody's order: only for admins. */
+    Optional<Order> findByNumber(String number);
+
     /** Whose order it is, which never changes: needed to lock the cart before the order. */
     @Query("SELECT o.userId FROM Order o WHERE o.id = :id")
     Optional<UUID> findUserId(@Param("id") UUID id);
@@ -45,6 +48,11 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT o FROM Order o WHERE o.userId = :userId AND o.number = :number")
     Optional<Order> lockByNumber(@Param("userId") UUID userId, @Param("number") String number);
+
+    /** Anybody's order with this number, locked until the transaction ends: only for admins. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT o FROM Order o WHERE o.number = :number")
+    Optional<Order> lockByNumber(@Param("number") String number);
 
     /** The user's unpaid order, at most one (orders_pending_user_id_uk), locked until the transaction ends. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

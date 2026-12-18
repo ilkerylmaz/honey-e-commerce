@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.kovan.shop.common.domain.DomainException;
+import com.kovan.shop.common.domain.Permissions;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -70,6 +71,29 @@ class IdentityModuleApiTest extends AuthApiTest {
         markDeleted(deleted);
         assertThat(identity.findCustomer(deleted)).isEmpty();
         assertThat(identity.findCustomer(UUID.randomUUID())).isEmpty();
+    }
+
+    /** Spec F5 §5: what counts is the account as it is now, not the access token. */
+    @Test
+    void permissionIsReadFromTheStoredRoles() {
+        UUID admin = activeAdminSession().userId();
+        identity.requirePermission(admin, Permissions.ORDER_MANAGE);
+
+        assertDenied(admin, "order:unknown", 403, "AUTH_ACCESS_DENIED");
+        assertDenied(registeredUser(uniqueEmail()), Permissions.ORDER_MANAGE, 403, "AUTH_ACCESS_DENIED");
+        assertDenied(UUID.randomUUID(), Permissions.ORDER_MANAGE, 401, "AUTH_UNAUTHENTICATED");
+        setStatus(admin, "BANNED");
+        assertDenied(admin, Permissions.ORDER_MANAGE, 403, "AUTH_ACCOUNT_DISABLED");
+        markDeleted(admin);
+        assertDenied(admin, Permissions.ORDER_MANAGE, 401, "AUTH_UNAUTHENTICATED");
+    }
+
+    private void assertDenied(UUID userId, String permission, int status, String code) {
+        assertThatThrownBy(() -> identity.requirePermission(userId, permission))
+                .isInstanceOfSatisfying(DomainException.class, ex -> {
+                    assertThat(ex.status().value()).isEqualTo(status);
+                    assertThat(ex.code()).isEqualTo(code);
+                });
     }
 
     @Test

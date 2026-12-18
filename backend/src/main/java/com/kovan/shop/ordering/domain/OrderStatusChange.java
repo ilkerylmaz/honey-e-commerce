@@ -17,7 +17,7 @@ import java.util.UUID;
 /** One step in the life of an order (spec F4 §6). Written by {@link Order} with every transition, never changed. */
 @Entity
 @Table(name = "order_status_history")
-class OrderStatusChange {
+public class OrderStatusChange {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -60,5 +60,35 @@ class OrderStatusChange {
         this.reason = reason;
         this.changedBy = changedBy;
         this.createdAt = now;
+    }
+
+    /** Null for the first state. */
+    public OrderStatus getFrom() {
+        return from;
+    }
+
+    public OrderStatus getTo() {
+        return to;
+    }
+
+    /** May be null. */
+    public OrderStatusReason getReason() {
+        return reason;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    /** An admin may be the customer too: some steps only an admin can take, whoever the order belongs to. */
+    public OrderActor actor() {
+        if (changedBy == null) {
+            return OrderActor.SYSTEM;
+        }
+        return switch (to) {
+            case PREPARING, SHIPPED, DELIVERED, REFUNDED -> OrderActor.ADMIN;
+            case PENDING_PAYMENT, PAID, CANCELLED, EXPIRED ->
+                changedBy.equals(order.getUserId()) ? OrderActor.CUSTOMER : OrderActor.ADMIN;
+        };
     }
 }

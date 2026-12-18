@@ -1,0 +1,11 @@
+[# th:if="${firstName != null}"][(#{mail.greeting(${firstName})})][/][# th:unless="${firstName != null}"][(#{mail.greeting.anonymous})][/]
+
+[(#{mail.order-delivered.intro})]
+
+[(#{mail.order.number(${orderNumber})})]
+
+[(#{mail.order.action})]:
+[(${link})]
+
+--
+[(#{mail.footer})]

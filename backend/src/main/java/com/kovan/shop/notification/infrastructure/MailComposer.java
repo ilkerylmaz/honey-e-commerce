@@ -1,6 +1,7 @@
 package com.kovan.shop.notification.infrastructure;
 
 import com.kovan.shop.notification.OrderConfirmation;
+import com.kovan.shop.notification.OrderProgress;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.Duration;
@@ -85,6 +86,19 @@ public class MailComposer {
         variables.put("address", addressLines(order.shippingAddress()));
         variables.put("link", order.link());
         return compose(MailTemplate.ORDER_CONFIRMATION, firstName, variables, order.orderNumber());
+    }
+
+    /**
+     * @param template {@link MailTemplate#ORDER_SHIPPED} or {@link MailTemplate#ORDER_DELIVERED}
+     * @param firstName as in {@link #compose}
+     */
+    public ComposedMail composeOrderProgress(MailTemplate template, String firstName, OrderProgress order) {
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("orderNumber", order.orderNumber());
+        variables.put("carrier", singleLine(order.carrier()));
+        variables.put("trackingNumber", singleLine(order.trackingNumber()));
+        variables.put("link", order.link());
+        return compose(template, firstName, variables, order.orderNumber());
     }
 
     private Map<String, String> line(OrderConfirmation.Line line) {

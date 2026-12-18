@@ -49,6 +49,9 @@ const F4_FIELD_CODES = [
   'CARD_HOLDER_INVALID',
 ];
 
+// errors[].code values the F5 admin endpoints add (spec F5-admin §7).
+const F5_FIELD_CODES = ['SHIPMENT_INVALID_CHARACTERS'];
+
 describe('field error messages', () => {
   it('has a message for every F1 field code', () => {
     expect(Object.keys(tr.validation)).toEqual(expect.arrayContaining(F1_FIELD_CODES));
@@ -66,6 +69,12 @@ describe('field error messages', () => {
 
   it('has a message for every F4 field code', () => {
     for (const code of F4_FIELD_CODES) {
+      expect(fieldErrorKey(code)).toBe(`validation.${code}`);
+    }
+  });
+
+  it('has a message for every F5 field code', () => {
+    for (const code of F5_FIELD_CODES) {
       expect(fieldErrorKey(code)).toBe(`validation.${code}`);
     }
   });

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.kovan.shop.catalog.Packaging;
 import com.kovan.shop.notification.OrderConfirmation;
+import com.kovan.shop.notification.OrderProgress;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.List;
@@ -158,6 +159,64 @@ class MailComposerTest {
 
         assertThat(mail.text()).contains("Kargo: Ücretsiz");
         assertThat(mail.html()).contains("Ücretsiz").doesNotContain("₺0,00");
+    }
+
+    @Test
+    void shippedOrderAsPlainText() {
+        ComposedMail mail = composer.composeOrderProgress(
+                MailTemplate.ORDER_SHIPPED, "Ayşe", new OrderProgress("KV-2026-000001", "Arı Kargo", "TR 12", LINK));
+
+        assertThat(mail.subject()).isEqualTo("Siparişiniz kargoya verildi: KV-2026-000001");
+        assertThat(mail.text().replace("\r\n", "\n")).isEqualTo("""
+                        Merhaba Ayşe,
+
+                        Siparişinizi hazırladık ve kargoya verdik.
+
+                        Sipariş no: KV-2026-000001
+                        Kargo firması: Arı Kargo
+                        Takip numarası: TR 12
+
+                        Siparişimi görüntüle:
+                        %s
+
+                        --
+                        Bu e-posta Kovan tarafından otomatik olarak gönderildi. Lütfen yanıtlamayın.
+                        """.formatted(LINK));
+        assertThat(mail.html()).contains("Kargo firması: Arı Kargo", "Takip numarası: TR 12");
+    }
+
+    @Test
+    void shippedOrderWithoutCarrierAndTrackingNumber() {
+        ComposedMail mail = composer.composeOrderProgress(
+                MailTemplate.ORDER_SHIPPED, null, new OrderProgress("KV-2026-000001", null, null, LINK));
+
+        assertThat(mail.text()).doesNotContain("Kargo firması", "Takip numarası", "null");
+        assertThat(mail.html()).doesNotContain("Kargo firması", "Takip numarası", "null");
+    }
+
+    @Test
+    void deliveredOrder() {
+        ComposedMail mail = composer.composeOrderProgress(
+                MailTemplate.ORDER_DELIVERED, "Ayşe", new OrderProgress("KV-2026-000001", "Arı Kargo", "12", LINK));
+
+        assertThat(mail.subject()).isEqualTo("Siparişiniz teslim edildi: KV-2026-000001");
+        assertThat(mail.text())
+                .contains("Siparişiniz teslim edildi. Kovan'ı tercih ettiğiniz için teşekkür ederiz.")
+                .contains("Sipariş no: KV-2026-000001")
+                .contains(LINK)
+                .doesNotContain("Arı Kargo");
+    }
+
+    /** An admin types them in. */
+    @Test
+    void shipmentTextsAreEscapedInHtmlAndStayOnTheirLineInPlainText() {
+        ComposedMail mail = composer.composeOrderProgress(
+                MailTemplate.ORDER_SHIPPED, null, new OrderProgress("KV-2026-000001", "<b>Arı</b>", "1\n2", LINK));
+
+        assertThat(mail.html())
+                .contains("&lt;b&gt;Arı&lt;/b&gt;", "Takip numarası: 1 2")
+                .doesNotContain("<b>");
+        assertThat(mail.text().lines()).contains("Takip numarası: 1 2");
     }
 
     /** Product names come from admins and addresses from customers. */
