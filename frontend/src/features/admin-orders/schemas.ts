@@ -1,7 +1,5 @@
 import { z } from 'zod';
-
-/** One line: no control and no invisible format characters, as in the backend. */
-const PLAIN_TEXT = /^[^\p{Cc}\p{Cf}]*$/u;
+import { adminReason, PLAIN_TEXT } from '@/shared/forms/schemas';
 
 const shipmentText = z
   .string()
@@ -15,13 +13,7 @@ export const shipmentSchema = z.object({ carrier: shipmentText, trackingNumber: 
 export type ShipmentForm = z.infer<typeof shipmentSchema>;
 
 export const refundSchema = z.object({
-  reason: z
-    .string()
-    .trim()
-    .min(1, 'NotBlank')
-    .min(3, 'Size')
-    .max(500, 'Size')
-    .regex(PLAIN_TEXT, 'REASON_INVALID_CHARACTERS'),
+  reason: adminReason,
   restock: z.boolean(),
 });
 

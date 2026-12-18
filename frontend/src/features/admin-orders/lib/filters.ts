@@ -1,5 +1,6 @@
 import { readPage } from '@/shared/admin/page-param';
 import { type AdminListOrdersParams, OrderStatus } from '@/shared/api/generated/model';
+import { isUuid } from '@/shared/lib/uuid';
 
 export const PAGE_SIZE = 20;
 
@@ -16,7 +17,6 @@ export type OrderFilters = {
 
 const STATUSES = Object.values(OrderStatus);
 const DAY = /^[1-9]\d{3}-\d{2}-\d{2}$/;
-const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /** A whole day such as `2026-12-18`. A year that is still being typed (`0202`) is none. */
 export const isDay = (value: string): boolean =>
@@ -29,14 +29,14 @@ export function readFilters(params: URLSearchParams): OrderFilters {
     return isDay(value) ? value : '';
   };
   const q = (params.get('q') ?? '').trim();
-  const user = params.get('user') ?? '';
+  const user = params.get('user');
   return {
     q: q.length >= 2 ? q.slice(0, 100) : '',
     status: STATUSES.find((status) => status === params.get('status')) ?? '',
     from: day('from'),
     to: day('to'),
     refundOpen: params.get('refund') === 'open',
-    user: UUID.test(user) ? user : '',
+    user: isUuid(user) ? user : '',
     page: readPage(params.get('page')),
   };
 }

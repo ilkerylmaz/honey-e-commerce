@@ -58,7 +58,7 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         {error !== null && <ErrorNotice>{failureMessage(error)}</ErrorNotice>}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={busy}>{t('adminOrders.dialog.back')}</AlertDialogCancel>
+          <AlertDialogCancel disabled={busy}>{t('admin.dialog.back')}</AlertDialogCancel>
           {/* Not AlertDialogAction, which closes at once: an error is shown here. */}
           <Button
             type="button"
@@ -66,7 +66,7 @@ export function ConfirmDialog({
             disabled={busy}
             onClick={() => void run()}
           >
-            {busy ? t('adminOrders.dialog.busy') : confirm}
+            {busy ? t('admin.dialog.busy') : confirm}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

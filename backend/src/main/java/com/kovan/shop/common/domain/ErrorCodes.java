@@ -21,6 +21,8 @@ public final class ErrorCodes {
     public static final String AUTH_CURRENT_PASSWORD_INCORRECT = "AUTH_CURRENT_PASSWORD_INCORRECT";
 
     public static final String ACCOUNT_LAST_ADMIN = "ACCOUNT_LAST_ADMIN";
+    public static final String USER_SELF_CHANGE = "USER_SELF_CHANGE";
+    public static final String USER_STATUS_CONFLICT = "USER_STATUS_CONFLICT";
     public static final String ADDRESS_LIMIT_REACHED = "ADDRESS_LIMIT_REACHED";
 
     public static final String PRODUCT_SLUG_TAKEN = "PRODUCT_SLUG_TAKEN";

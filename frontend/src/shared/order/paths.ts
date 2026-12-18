@@ -7,6 +7,13 @@ export const orderPath = (orderNumber: string) =>
 /** Where admins handle the orders; the panel's menu and the orders' own pages link to it. */
 export const ADMIN_ORDERS_PATH = '/admin/siparisler';
 
+export const adminOrderPath = (orderNumber: string) =>
+  `${ADMIN_ORDERS_PATH}/${encodeURIComponent(orderNumber)}`;
+
+/** The admins' list with the orders of one customer only. */
+export const customerOrdersPath = (userId: string) =>
+  `${ADMIN_ORDERS_PATH}?user=${encodeURIComponent(userId)}`;
+
 export const cardPath = (orderNumber: string) => `/odeme/kart/${encodeURIComponent(orderNumber)}`;
 
 /**

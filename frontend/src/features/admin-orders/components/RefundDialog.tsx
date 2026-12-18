@@ -2,6 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import type { ActionNotice } from '@/shared/admin/action';
+import { Facts } from '@/shared/admin/Facts';
+import { FormDialog } from '@/shared/admin/FormDialog';
 import { applyFieldErrors } from '@/shared/api/field-errors';
 import {
   useAdminCancelOrder,
@@ -14,11 +17,9 @@ import { Checkbox } from '@/shared/ui/checkbox';
 import { FormField } from '@/shared/ui/form-field';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
-import { type ActionNotice, useActionMessages } from '../lib/messages';
+import { useActionMessages } from '../lib/messages';
 import { useRefreshOrder } from '../lib/use-refresh-order';
 import { type RefundForm, refundSchema } from '../schemas';
-import { Facts } from './Facts';
-import { FormDialog } from './FormDialog';
 
 type RefundDialogProps = {
   order: AdminOrderResponse;

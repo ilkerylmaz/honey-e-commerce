@@ -86,6 +86,38 @@ describe('OrderPage', () => {
       'href',
       `/admin/siparisler?user=${CUSTOMER_ID}`,
     );
+    // Only with user:manage.
+    expect(screen.queryByRole('link', { name: text.detail.customerPage })).not.toBeInTheDocument();
+  });
+
+  it('links to the account for an admin with user:manage', async () => {
+    orderApi(order());
+    renderAdminOrders(PAGE, ['user:manage']);
+
+    expect(await screen.findByRole('link', { name: text.detail.customerPage })).toHaveAttribute(
+      'href',
+      `/admin/uyeler/${CUSTOMER_ID}`,
+    );
+  });
+
+  it('shows that the customer was banned before the order was paid', async () => {
+    await open(
+      order({
+        status: 'CANCELLED',
+        history: [
+          ...order().history.slice(0, 1),
+          {
+            fromStatus: 'PENDING_PAYMENT',
+            toStatus: 'CANCELLED',
+            changedAt: '2026-12-16T11:40:00Z',
+            changedBy: 'ADMIN',
+            reason: 'ACCOUNT_BANNED',
+          },
+        ],
+      }),
+    );
+
+    expect(screen.getByText(text.history.reason.ACCOUNT_BANNED)).toBeInTheDocument();
   });
 
   it('shows the order of a deleted account', async () => {

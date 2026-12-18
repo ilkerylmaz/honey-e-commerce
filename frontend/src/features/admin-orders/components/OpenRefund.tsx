@@ -1,6 +1,9 @@
 import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { ActionNotice } from '@/shared/admin/action';
+import { ConfirmDialog } from '@/shared/admin/ConfirmDialog';
+import { Facts } from '@/shared/admin/Facts';
 import {
   useAdminResolveRefund,
   useAdminRetryRefund,
@@ -10,10 +13,8 @@ import { formatDateTime } from '@/shared/lib/date';
 import { formatPrice } from '@/shared/lib/money';
 import { useTimeLeft } from '@/shared/lib/use-time-left';
 import { Button } from '@/shared/ui/button';
-import { type ActionNotice, useActionMessages } from '../lib/messages';
+import { useActionMessages } from '../lib/messages';
 import { useRefreshOrder } from '../lib/use-refresh-order';
-import { ConfirmDialog } from './ConfirmDialog';
-import { Facts } from './Facts';
 
 /** The backend refuses a second request, and a verdict, so soon after the last request. */
 const BUSY_MILLIS = 60_000;

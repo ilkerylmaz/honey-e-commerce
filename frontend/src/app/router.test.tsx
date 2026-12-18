@@ -246,6 +246,30 @@ describe('routes', () => {
     },
   );
 
+  it('shows the accounts only to an admin with user:manage', async () => {
+    const page = { number: 0, size: 20, totalElements: 0, totalPages: 0 };
+    server.use(
+      ...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read', 'user:manage'] }),
+      http.get(`${API}/admin/users`, () => HttpResponse.json({ content: [], page })),
+    );
+    renderAt('/admin/uyeler');
+
+    expect(await heading(tr.adminUsers.list.title)).toBeInTheDocument();
+    expect(menu(tr.nav.adminMenu)).toBeInTheDocument();
+  });
+
+  it.each(['/admin/uyeler', '/admin/uyeler/11111111-2222-3333-4444-555555555555'])(
+    'shows no access on %s without user:manage',
+    async (path) => {
+      server.use(
+        ...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read', 'order:manage'] }),
+      );
+      renderAt(path);
+
+      expect(await heading(tr.pages.forbidden.title)).toBeInTheDocument();
+    },
+  );
+
   it('shows no access on catalog admin pages without catalog:write', async () => {
     server.use(...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read'] }));
     renderAt('/admin/urunler');

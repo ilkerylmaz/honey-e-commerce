@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.kovan.shop.IntegrationTest;
+import com.kovan.shop.TestUsers;
 import com.kovan.shop.identity.domain.Address;
 import com.kovan.shop.identity.domain.District;
 import com.kovan.shop.identity.domain.Permission;
@@ -25,7 +26,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Migrations V2–V6: identity tables, role/permission seed, provinces and districts. */
+/** Migrations V2–V7 and V16: identity tables, role/permission seed, provinces and districts. */
 class IdentitySchemaTest extends IntegrationTest {
 
     /** 922 districts with a kaymakamlık + 51 central districts; source and date in V4__locations_data.sql. */
@@ -75,6 +76,21 @@ class IdentitySchemaTest extends IntegrationTest {
                         SELECT data_type || ':' || is_nullable FROM information_schema.columns
                         WHERE table_schema = 'shop' AND table_name = 'users' AND column_name = 'last_failed_login_at'
                         """).query(String.class).single()).isEqualTo("timestamp with time zone:YES");
+    }
+
+    /** V16: a ban is only known of a banned account (spec F5 §4.4). */
+    @Test
+    void onlyABannedAccountHasABan() {
+        UUID id = TestUsers.insert(jdbc);
+        String ban = "UPDATE shop.users SET banned_at = now(), ban_reason = 'x', banned_by = id, status = :status"
+                + " WHERE id = :id";
+
+        assertThatThrownBy(() ->
+                        jdbc.sql(ban).param("status", "ACTIVE").param("id", id).update())
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("users_ban_ck");
+        assertThat(jdbc.sql(ban).param("status", "BANNED").param("id", id).update())
+                .isEqualTo(1);
     }
 
     /** V7: at most one lock mail per notify interval (spec §6.1). */

@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
+import { type ActionNotice, isConflict } from '@/shared/admin/action';
+import { ConfirmDialog } from '@/shared/admin/ConfirmDialog';
 import {
   useAdminDeliverOrder,
   useAdminPrepareOrder,
 } from '@/shared/api/generated/endpoints/admin-orders/admin-orders';
-import { type ActionNotice, isConflict, useActionMessages } from '../lib/messages';
+import { useActionMessages } from '../lib/messages';
 import { useRefreshOrder } from '../lib/use-refresh-order';
-import { ConfirmDialog } from './ConfirmDialog';
 
 type StepDialogProps = {
   number: string;

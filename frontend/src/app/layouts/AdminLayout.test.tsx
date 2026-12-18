@@ -55,6 +55,7 @@ describe('AdminLayout', () => {
     expect(within(menu()).queryByRole('link', { name: tr.adminCatalog.nav.products })).toBeNull();
     expect(within(menu()).queryByRole('link', { name: tr.adminCatalog.nav.categories })).toBeNull();
     expect(within(menu()).queryByRole('link', { name: tr.adminOrders.nav })).toBeNull();
+    expect(within(menu()).queryByRole('link', { name: tr.adminUsers.nav })).toBeNull();
   });
 
   it('offers the orders to an admin with order:manage', async () => {
@@ -66,6 +67,15 @@ describe('AdminLayout', () => {
     );
     // /admin only leads to the orders for now.
     expect(within(menu()).queryByRole('link', { name: tr.pages.admin.title })).toBeNull();
+  });
+
+  it('offers the accounts to an admin with user:manage', async () => {
+    renderAdmin('/admin', ['dashboard:read', 'user:manage']);
+
+    expect(await within(menu()).findByRole('link', { name: tr.adminUsers.nav })).toHaveAttribute(
+      'href',
+      '/admin/uyeler',
+    );
   });
 
   it('opens the same menu in a drawer, which closes after a choice', async () => {

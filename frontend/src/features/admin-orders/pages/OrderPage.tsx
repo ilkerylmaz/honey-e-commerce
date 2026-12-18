@@ -1,7 +1,11 @@
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
+import type { ActionNotice } from '@/shared/admin/action';
+import { ActionResult } from '@/shared/admin/ActionResult';
 import { AdminPage, Panel, PanelTitle } from '@/shared/admin/AdminPage';
+import { Facts } from '@/shared/admin/Facts';
+import { adminUserPath } from '@/shared/admin/paths';
 import { ApiError } from '@/shared/api/api-error';
 import { useAdminGetOrder } from '@/shared/api/generated/endpoints/admin-orders/admin-orders';
 import { useAdminGetOrderPayments } from '@/shared/api/generated/endpoints/admin-payments/admin-payments';
@@ -11,6 +15,7 @@ import type {
   OrderHistoryResponse,
   OrderShipmentResponse,
 } from '@/shared/api/generated/model';
+import { useCurrentUser } from '@/shared/auth/use-current-user';
 import { formatDateTime } from '@/shared/lib/date';
 import { formatPrice } from '@/shared/lib/money';
 import { formatPhone } from '@/shared/lib/phone';
@@ -18,20 +23,17 @@ import { cardLabel } from '@/shared/order/card-label';
 import { OrderLines } from '@/shared/order/OrderLines';
 import { OrderStatusBadge } from '@/shared/order/OrderStatusBadge';
 import { OrderTotals } from '@/shared/order/OrderTotals';
-import { ADMIN_ORDERS_PATH, readOrderNumber } from '@/shared/order/paths';
+import { ADMIN_ORDERS_PATH, customerOrdersPath, readOrderNumber } from '@/shared/order/paths';
 import { Button } from '@/shared/ui/button';
 import { LoadError } from '@/shared/ui/load-error';
 import { LoadingScreen } from '@/shared/ui/loading-screen';
-import { ErrorNotice, SuccessNotice } from '@/shared/ui/notice';
-import { Facts } from '../components/Facts';
+import { ErrorNotice } from '@/shared/ui/notice';
 import { OpenRefund } from '../components/OpenRefund';
 import { PaymentsPanel } from '../components/PaymentsPanel';
 import { RefundDialog } from '../components/RefundDialog';
 import { ShipmentDialog } from '../components/ShipmentDialog';
 import { StepDialog } from '../components/StepDialog';
 import { availableActions, type OrderAction } from '../lib/actions';
-import type { ActionNotice } from '../lib/messages';
-import { customerOrdersPath } from '../paths';
 
 /** `/admin/siparisler/:no` (spec F5 §5.1, §9). */
 export function OrderPage() {
@@ -91,12 +93,7 @@ function Detail({ order }: { order: AdminOrderResponse }) {
       back={{ to: ADMIN_ORDERS_PATH, label: t('adminOrders.list.title') }}
       action={<OrderStatusBadge status={order.status} />}
     >
-      {notice &&
-        (notice.tone === 'success' ? (
-          <SuccessNotice>{notice.text}</SuccessNotice>
-        ) : (
-          <ErrorNotice>{notice.text}</ErrorNotice>
-        ))}
+      <ActionResult notice={notice} />
       {openRefund && (
         <OpenRefund
           key={openRefund.lastRequestAt}
@@ -203,15 +200,20 @@ function Detail({ order }: { order: AdminOrderResponse }) {
 
 function Customer({ order: { customer, customerNote } }: { order: AdminOrderResponse }) {
   const { t } = useTranslation();
+  const { profile } = useCurrentUser();
+  const name = [customer?.firstName, customer?.lastName].filter(Boolean).join(' ');
   return (
     <Panel aria-labelledby="order-customer">
       <PanelTitle id="order-customer">{t('adminOrders.detail.customer')}</PanelTitle>
       {customer ? (
         <div className="flex flex-col items-start gap-1 text-sm">
-          <p className="font-semibold break-words text-ink">
-            {[customer.firstName, customer.lastName].filter(Boolean).join(' ')}
-          </p>
+          {name && <p className="font-semibold break-words text-ink">{name}</p>}
           <p className="break-all text-ink">{customer.email}</p>
+          {profile?.permissions.includes('user:manage') && (
+            <Link className="link-text mt-1" to={adminUserPath(customer.id)}>
+              {t('adminOrders.detail.customerPage')}
+            </Link>
+          )}
           <Link className="link-text mt-1" to={customerOrdersPath(customer.id)}>
             {t('adminOrders.detail.customerOrders')}
           </Link>

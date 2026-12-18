@@ -9,12 +9,12 @@ import type { AdminOrderSummaryResponse } from '@/shared/api/generated/model';
 import { formatDateTime } from '@/shared/lib/date';
 import { formatPrice } from '@/shared/lib/money';
 import { OrderStatusBadge } from '@/shared/order/OrderStatusBadge';
+import { adminOrderPath } from '@/shared/order/paths';
 import { Button } from '@/shared/ui/button';
 import { LoadError } from '@/shared/ui/load-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { OrderFilterBar } from '../components/OrderFilterBar';
 import { isFiltered, readFilters, toParams } from '../lib/filters';
-import { adminOrderPath } from '../paths';
 
 /** One row on wide screens, a card below: number, time, recipient, pieces, state, total. */
 const columns = 'xl:grid-cols-[9.5rem_11rem_minmax(0,1fr)_4.5rem_9rem_6.5rem]';

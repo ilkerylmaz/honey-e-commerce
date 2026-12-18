@@ -213,7 +213,8 @@ class BootstrapAdminTest extends IntegrationTest {
     private void withoutAdmins(Runnable body) {
         inRolledBackTransaction(() -> {
             jdbc.sql("""
-                            UPDATE shop.users SET status = 'DELETED', deleted_at = now()
+                            UPDATE shop.users SET status = 'DELETED', deleted_at = now(),
+                                banned_at = NULL, ban_reason = NULL, banned_by = NULL
                             WHERE status <> 'DELETED' AND id IN (
                                 SELECT ur.user_id FROM shop.user_roles ur
                                 JOIN shop.roles r ON r.id = ur.role_id WHERE r.code = 'ADMIN')

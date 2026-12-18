@@ -8,6 +8,8 @@ public enum OrderStatusReason {
     /** The customer checked out again. */
     REPLACED,
     ACCOUNT_DELETED,
+    /** An admin banned the customer before the order was paid. */
+    ACCOUNT_BANNED,
     /** An admin cancelled or took back a paid order, and its money went back. */
     ADMIN
 }
