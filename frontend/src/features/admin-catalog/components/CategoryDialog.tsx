@@ -31,7 +31,8 @@ import { describeFailure } from '../lib/save-failure';
 import { slugify } from '../lib/slug';
 import { categoryTexts, LOCALE, optional } from '../lib/translations';
 import { type CategoryFormInput, type CategoryFormOutput, categorySchema } from '../schemas';
-import { ConflictNotice, ErrorNotice } from './Notice';
+import { ErrorNotice } from '@/shared/ui/notice';
+import { ConflictNotice } from './Notice';
 import { TEXTAREA_CLASS } from './styles';
 
 const isCategoryField = fieldsIn<CategoryFormInput>([

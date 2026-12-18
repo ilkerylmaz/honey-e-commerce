@@ -2,6 +2,7 @@ import { type ComponentType, createElement } from 'react';
 import type { RouteObject } from 'react-router';
 import { accountRoutes } from '@/features/account/routes';
 import { adminCatalogRoutes } from '@/features/admin-catalog/routes';
+import { adminOrderRoutes } from '@/features/admin-orders/routes';
 import { cartRoutes } from '@/features/cart/routes';
 import { catalogRoutes } from '@/features/catalog/routes';
 import { checkoutRoutes, legalRoutes } from '@/features/checkout/routes';
@@ -114,7 +115,18 @@ export const routes: RouteObject[] = [
                   Component: (await import('./layouts/AdminLayout')).AdminLayout,
                 }),
                 children: [
-                  { index: true, lazy: placeholder('pages.admin.title') },
+                  {
+                    index: true,
+                    lazy: async () => ({
+                      Component: (await import('./pages/AdminHomePage')).AdminHomePage,
+                    }),
+                  },
+                  {
+                    element: createElement(RequirePermission, {
+                      permission: 'order:manage',
+                    }),
+                    children: adminOrderRoutes,
+                  },
                   {
                     element: createElement(RequirePermission, {
                       permission: 'catalog:write',

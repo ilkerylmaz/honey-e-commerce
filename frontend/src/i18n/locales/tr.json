@@ -744,6 +744,13 @@
         "status": "Sipariş durumu",
         "placed": "Sipariş alındı",
         "paid": "Ödeme onaylandı",
+        "shipped": "Kargoya verildi",
+        "carrier": "Kargo firması: {{carrier}}",
+        "trackingNumber": "Takip numarası: {{number}}",
+        "delivered": "Teslim edildi",
+        "refunded": "Para iadesi",
+        "refundedText": "{{amount}} kartına iade edildi ({{card}}).",
+        "refundedNoCard": "{{amount}} kartına iade edildi.",
         "processing": "Ödemen kontrol ediliyor. Sonuç kesinleşince sana e-posta göndereceğiz; lütfen tekrar ödeme yapma.",
         "timeUp": "Ödeme süresi doldu. Kartından para çekilmedi.",
         "statusText": {
@@ -770,8 +777,240 @@
       }
     }
   },
-  "adminCatalog": {
+  "admin": {
     "eyebrow": "Kovan / Yönetim",
+    "pagination": {
+      "label": "Sayfalar",
+      "previous": "Önceki",
+      "next": "Sonraki",
+      "pageOf": "Sayfa {{page}} / {{total}}"
+    }
+  },
+  "adminOrders": {
+    "nav": "Siparişler",
+    "reloaded": "Siparişin güncel hâli yüklendi.",
+    "dialog": {
+      "back": "Vazgeç",
+      "busy": "Bekle…"
+    },
+    "list": {
+      "title": "Siparişler",
+      "lead": "Siparişleri ara, filtrele ve durumlarını ilerlet.",
+      "filters": "Sipariş filtreleri",
+      "searchLabel": "Sipariş no veya alıcı adı",
+      "searchPlaceholder": "Örn. KV-2026 veya Kaya",
+      "search": "Ara",
+      "status": "Durum",
+      "anyStatus": "Ödenen ve bekleyenler",
+      "from": "Başlangıç günü",
+      "to": "Bitiş günü",
+      "refundOpenOnly": "Yalnızca iadesi sonuçlanmamış siparişler",
+      "refundOpen": "İade açık",
+      "oneCustomer": "Yalnızca bir üyenin siparişleri gösteriliyor.",
+      "allCustomers": "Tüm üyeleri göster",
+      "loadFailed": "Siparişler yüklenemedi.",
+      "noResults": "Bu filtrelere uyan sipariş yok.",
+      "empty": "Henüz sipariş yok.",
+      "clearFilters": "Filtreleri temizle",
+      "count": "{{count}} sipariş",
+      "pieces": "{{count}} adet",
+      "column": {
+        "number": "Sipariş",
+        "placedAt": "Tarih",
+        "recipient": "Alıcı",
+        "items": "Ürün",
+        "status": "Durum",
+        "total": "Toplam"
+      }
+    },
+    "detail": {
+      "notFoundTitle": "Sipariş bulunamadı",
+      "notFound": "Bu numarayla bir sipariş yok. Numarayı kontrol et.",
+      "loadFailed": "Sipariş yüklenemedi.",
+      "actions": "Sipariş işlemleri",
+      "items": "Ürünler",
+      "sku": "Stok kodu: {{sku}}",
+      "customer": "Müşteri",
+      "customerOrders": "Bu üyenin siparişleri",
+      "customerDeleted": "Bu siparişi veren üye hesabını silmiş.",
+      "note": "Sipariş notu",
+      "addresses": "Adresler",
+      "shipping": "Teslimat adresi",
+      "billing": "Fatura adresi",
+      "shipment": "Kargo",
+      "carrier": "Kargo firması",
+      "trackingNumber": "Takip numarası",
+      "shippedAt": "Kargoya verildi",
+      "deliveredAt": "Teslim edildi",
+      "notGiven": "Girilmedi"
+    },
+    "prepare": {
+      "button": "Hazırlanıyor yap",
+      "title": "Sipariş hazırlanıyor mu?",
+      "text": "Durum “Hazırlanıyor” olur. Müşteri bunu hesabında görür, e-posta gitmez.",
+      "confirm": "Hazırlanıyor yap",
+      "done": "Sipariş hazırlanıyor."
+    },
+    "ship": {
+      "button": "Kargoya ver",
+      "title": "Kargoya ver",
+      "text": "Müşteriye kargo e-postası gider. Kargo bilgilerini sonra da ekleyebilirsin, ama o zaman yeni e-posta gitmez.",
+      "confirm": "Kargoya ver",
+      "carrier": "Kargo firması (isteğe bağlı)",
+      "trackingNumber": "Takip numarası (isteğe bağlı)",
+      "done": "Sipariş kargoya verildi. Müşteriye e-posta gönderiliyor."
+    },
+    "correctShipment": {
+      "button": "Kargo bilgisini düzelt",
+      "title": "Kargo bilgisini düzelt",
+      "text": "Müşteri yeni bilgiyi hesabında görür. Yeni e-posta gitmez.",
+      "confirm": "Kaydet",
+      "done": "Kargo bilgisi güncellendi."
+    },
+    "deliver": {
+      "button": "Teslim edildi yap",
+      "title": "Sipariş teslim edildi mi?",
+      "text": "Müşteriye teslim e-postası gider. Bu adım geri alınamaz.",
+      "confirm": "Teslim edildi yap",
+      "done": "Sipariş teslim edildi. Müşteriye e-posta gönderiliyor."
+    },
+    "cancel": {
+      "button": "Siparişi iptal et",
+      "title": "Siparişi iptal et",
+      "text": "Ödemenin tamamı karta geri gönderilir ve ürünler stoğa döner. Bu işlem geri alınamaz.",
+      "confirm": "İptal et ve parayı iade et"
+    },
+    "refund": {
+      "button": "İade et",
+      "title": "Siparişi iade et",
+      "text": "Ödemenin tamamı, kargo ücreti dahil, karta geri gönderilir. Bu işlem geri alınamaz.",
+      "confirm": "Parayı iade et",
+      "amount": "Tutar",
+      "to": "İade edilecek kart",
+      "card": "müşterinin kartı",
+      "reason": "Neden",
+      "reasonHint": "3–500 karakter. Yalnızca yönetim panelinde görünür, müşteriye gösterilmez.",
+      "restock": "Ürünleri stoğa geri ekle",
+      "restockHint": "Yalnızca ürünler yeniden satılabilecek durumdaysa işaretle.",
+      "done": {
+        "CANCELLATION": "Sipariş iptal edildi. İade edilen: {{amount}} ({{card}}).",
+        "RETURN": "Sipariş iade edildi. İade edilen: {{amount}} ({{card}})."
+      },
+      "failed": "Para iade edilmedi. {{reason}}",
+      "failure": {
+        "TRY_TOMORROW": "Banka bugün iadeye izin vermedi, yarın yeniden dene.",
+        "NOT_REFUNDABLE": "Bu karta iade yapılamıyor.",
+        "REFUSED": "Banka ya da ödeme kuruluşu iadeyi reddetti.",
+        "MARKED_NOT_REFUNDED": "Bir yönetici “iade edilmedi” olarak işaretledi."
+      },
+      "unclear": "İadenin sonucu belli değil. Yeniden göndermeden önce aşağıdaki uyarıyı oku.",
+      "noAnswer": "Sunucudan yanıt alınamadı, işlem başlamış olabilir. Siparişin güncel durumunu kontrol etmeden tekrar deneme.",
+      "listTitle": "İptal ve iadeler",
+      "purpose": {
+        "CANCELLATION": "{{no}}. işlem, iptal",
+        "RETURN": "{{no}}. işlem, iade"
+      },
+      "status": {
+        "PENDING": "Sonuç belli değil",
+        "SUCCEEDED": "Para iade edildi",
+        "FAILED": "Para iade edilmedi"
+      },
+      "itemStatus": {
+        "PENDING": "Gönderilmedi",
+        "UNCLEAR": "Belli değil",
+        "SUCCEEDED": "İade edildi",
+        "FAILED": "Reddedildi"
+      },
+      "items": "İade kalemleri",
+      "itemNumber": "iyzico kalem no: {{number}}",
+      "shipping": "Kargo ücreti",
+      "reference": "İade referansı",
+      "stock": "Stok",
+      "stockBack": "İade tamamlanınca ürünler stoğa eklenir",
+      "stockNotBack": "Ürünler stoğa eklenmez",
+      "createdBy": "Başlatan",
+      "resolvedBy": "Sonucu işaretleyen",
+      "lastRequest": "Son istek"
+    },
+    "openRefund": {
+      "title": "İadenin sonucu belli değil",
+      "text": "Ödeme kuruluşu kesin bir yanıt vermedi ya da para daha önce iade edilmiş. Sonuç belli olana kadar sipariş ilerletilemez. Önce iyzico panelinde ödemenin durumuna bak.",
+      "partly": "{{total}} kalemden {{done}} tanesinin parası iade edildi.",
+      "wait": "Son isteğin üzerinden 1 dakika geçmeli: {{count}} saniye kaldı.",
+      "retry": {
+        "button": "Yeniden dene",
+        "title": "İade yeniden gönderilsin mi?",
+        "text": "Yalnızca sonucu belli olmayan kısım yeniden gönderilir. Para daha önce iade edildiyse ödeme kuruluşu ikinci kez iade etmez."
+      },
+      "REFUNDED": {
+        "button": "İade edildi olarak işaretle",
+        "title": "Paranın tamamı iade edildi mi?",
+        "text": "iyzico panelinde tutarın tamamının iade edildiğini gördüysen onayla. Sipariş kapanır ve müşteriye e-posta gider. Bu işlem geri alınamaz."
+      },
+      "NOT_REFUNDED": {
+        "button": "İade edilmedi olarak işaretle",
+        "title": "Para iade edilmedi mi?",
+        "text": "iyzico panelinde hiç iade olmadığını gördüysen onayla. Sipariş kaldığı yerden devam eder.",
+        "done": "İade edilmedi olarak işaretlendi. Sipariş yeniden ilerletilebilir."
+      }
+    },
+    "payments": {
+      "title": "Ödeme",
+      "none": "Ödeme denemesi yok.",
+      "loadFailed": "Ödeme bilgileri yüklenemedi.",
+      "attempt": "{{no}}. deneme",
+      "status": {
+        "INITIATED": "Başlatıldı",
+        "THREEDS_PENDING": "3D Secure bekleniyor",
+        "AUTHORIZING": "Sonuç bekleniyor",
+        "SUCCEEDED": "Ödendi",
+        "FAILED": "Başarısız"
+      },
+      "card": "Kart",
+      "provider": "Ödeme kuruluşu",
+      "name": {
+        "MOCK": "Simülasyon",
+        "IYZICO": "iyzico"
+      },
+      "providerNumber": "iyzico ödeme no",
+      "failure": "Sonuç nedeni",
+      "errorCode": "iyzico hata kodu",
+      "startedAt": "Başladı",
+      "completedAt": "Sonuçlandı",
+      "failureText": {
+        "THREEDS_FAILED": "3D Secure doğrulaması tamamlanmadı",
+        "INSUFFICIENT_FUNDS": "Bakiye veya limit yetersiz",
+        "CARD_EXPIRED": "Kartın son kullanma tarihi geçmiş",
+        "CVC_INVALID": "Güvenlik kodu hatalı",
+        "CARD_NOT_PERMITTED": "Kart bu işleme kapalı",
+        "CARD_DECLINED": "Banka onaylamadı",
+        "SUPERSEDED": "Müşteri yeni bir deneme başlattı",
+        "ORDER_EXPIRED": "Siparişin ödeme süresi doldu",
+        "PROVIDER_UNAVAILABLE": "Ödeme kuruluşuna ulaşılamadı"
+      }
+    },
+    "history": {
+      "title": "Durum geçmişi",
+      "actor": {
+        "CUSTOMER": "Müşteri",
+        "ADMIN": "Yönetici",
+        "SYSTEM": "Sistem"
+      },
+      "reason": {
+        "RESERVATION_EXPIRED": "Ödeme süresi doldu",
+        "CUSTOMER": "Müşteri vazgeçti",
+        "REPLACED": "Müşteri yeni bir sipariş verdi",
+        "ACCOUNT_DELETED": "Üye hesabını sildi"
+      }
+    },
+    "legal": {
+      "title": "Onaylanan metinler",
+      "PRE_INFO_FORM": "Ön bilgilendirme formu",
+      "DISTANCE_SALES": "Mesafeli satış sözleşmesi",
+      "accepted": "Sürüm {{version}}, {{date}}"
+    }
+  },
+  "adminCatalog": {
     "nav": {
       "products": "Ürünler",
       "categories": "Kategoriler"
@@ -817,11 +1056,7 @@
       "edit": "Düzenle",
       "activeLabel": "{{name}} yayında",
       "activated": "{{name}} yayına alındı.",
-      "deactivated": "{{name}} yayından kaldırıldı.",
-      "pagination": "Sayfalar",
-      "previous": "Önceki",
-      "next": "Sonraki",
-      "pageOf": "Sayfa {{page}} / {{total}}"
+      "deactivated": "{{name}} yayından kaldırıldı."
     },
     "productNew": {
       "title": "Yeni ürün",

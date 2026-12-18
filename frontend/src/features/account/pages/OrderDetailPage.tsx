@@ -140,6 +140,8 @@ function Status({ order, card }: { order: OrderResponse; card: string | null }) 
   const left = useTimeLeft(order.reservedUntil);
   const { state, lastFailure } = order.payment;
   const payable = state === 'AWAITING' && left > 0;
+  const { shipment } = order;
+  const amount = formatPrice(order.grandTotal);
 
   return (
     <section
@@ -156,6 +158,36 @@ function Status({ order, card }: { order: OrderResponse; card: string | null }) 
             title={t('account.orders.detail.paid')}
             text={[formatDateTime(order.paidAt), card].filter(Boolean).join(' · ')}
           />
+        )}
+        {shipment && (
+          <Step
+            title={t('account.orders.detail.shipped')}
+            text={formatDateTime(shipment.shippedAt)}
+          >
+            {shipment.carrier && (
+              <p>{t('account.orders.detail.carrier', { carrier: shipment.carrier })}</p>
+            )}
+            {shipment.trackingNumber && (
+              <p>
+                {t('account.orders.detail.trackingNumber', { number: shipment.trackingNumber })}
+              </p>
+            )}
+          </Step>
+        )}
+        {order.deliveredAt && (
+          <Step
+            title={t('account.orders.detail.delivered')}
+            text={formatDateTime(order.deliveredAt)}
+          />
+        )}
+        {order.refundedAt && (
+          <Step title={t('account.orders.detail.refunded')} text={formatDateTime(order.refundedAt)}>
+            <p>
+              {card
+                ? t('account.orders.detail.refundedText', { amount, card })
+                : t('account.orders.detail.refundedNoCard', { amount })}
+            </p>
+          </Step>
         )}
       </ol>
       <p className="flex items-start gap-2.5 text-control text-ink">
@@ -176,7 +208,7 @@ function Status({ order, card }: { order: OrderResponse; card: string | null }) 
   );
 }
 
-function Step({ title, text }: { title: string; text: string }) {
+function Step({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
   return (
     <li className="flex items-start gap-3">
       <span
@@ -188,6 +220,7 @@ function Step({ title, text }: { title: string; text: string }) {
       <div className="flex min-w-0 flex-col">
         <p className="text-control font-semibold text-ink">{title}</p>
         <p className="text-sm text-muted-foreground">{text}</p>
+        {children && <div className="text-sm break-words text-ink">{children}</div>}
       </div>
     </li>
   );

@@ -129,6 +129,46 @@ describe('OrderDetailPage', () => {
     expect(payLink()).not.toBeInTheDocument();
   });
 
+  it('shows the carrier, the tracking number and when the parcel arrived', async () => {
+    orderApi(
+      order({
+        status: 'DELIVERED',
+        shipment: {
+          carrier: 'Yurtiçi',
+          trackingNumber: 'YK123',
+          shippedAt: '2026-12-17T09:00:00Z',
+        },
+        deliveredAt: '2026-12-18T10:30:00Z',
+      }),
+    );
+    renderAccount(PATH);
+
+    await loaded();
+    expect(screen.getByText('Kargo firması: Yurtiçi')).toBeInTheDocument();
+    expect(screen.getByText('Takip numarası: YK123')).toBeInTheDocument();
+    expect(screen.getByText('17 Aralık 2026 12:00')).toBeInTheDocument();
+    expect(screen.getByText('18 Aralık 2026 13:30')).toBeInTheDocument();
+    expect(screen.queryByText(text.refunded)).not.toBeInTheDocument();
+  });
+
+  it('shows a parcel without details', async () => {
+    orderApi(order({ status: 'SHIPPED', shipment: { shippedAt: '2026-12-17T09:00:00Z' } }));
+    renderAccount(PATH);
+
+    await loaded();
+    // The state and the step.
+    expect(screen.getAllByText(text.shipped)).toHaveLength(2);
+    expect(screen.queryByText(/Takip numarası/)).not.toBeInTheDocument();
+  });
+
+  it('says what went back to which card', async () => {
+    orderApi(order({ status: 'CANCELLED', refundedAt: '2026-12-17T09:00:00Z' }));
+    renderAccount(PATH);
+
+    await loaded();
+    expect(screen.getByText('₺767,00 kartına iade edildi (Visa •••• 2187).')).toBeInTheDocument();
+  });
+
   it('says that there is no such order', async () => {
     server.use(http.get(`${API}/orders/:number`, () => problem(404, 'RESOURCE_NOT_FOUND')));
     renderAccount(PATH);

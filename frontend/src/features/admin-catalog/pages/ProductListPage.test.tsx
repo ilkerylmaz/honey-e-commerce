@@ -150,8 +150,8 @@ describe('ProductListPage', () => {
     const { router } = renderAdminCatalog('/admin/urunler');
 
     await screen.findByText('Sayfa 1 / 3');
-    expect(screen.getByRole('button', { name: text.previous })).toBeDisabled();
-    await user.click(screen.getByRole('button', { name: text.next }));
+    expect(screen.getByRole('button', { name: tr.admin.pagination.previous })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: tr.admin.pagination.next }));
 
     await screen.findByText('Sayfa 2 / 3');
     expect(router.state.location.search).toBe('?page=2');

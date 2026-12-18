@@ -48,7 +48,7 @@ import { FormField } from '@/shared/ui/form-field';
 import { Input } from '@/shared/ui/input';
 import { imageFileProblem, MAX_IMAGES, moveItem } from '../lib/images';
 import { updateCachedProduct } from '../lib/variants';
-import { ErrorNotice, SuccessNotice } from './Notice';
+import { ErrorNotice, SuccessNotice } from '@/shared/ui/notice';
 
 const ALT_TEXT_MAX = 200;
 

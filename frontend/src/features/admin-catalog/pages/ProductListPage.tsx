@@ -3,6 +3,9 @@ import { ImageOff, Plus, Search } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
+import { AdminPage } from '@/shared/admin/AdminPage';
+import { readPage } from '@/shared/admin/page-param';
+import { Pagination } from '@/shared/admin/Pagination';
 import {
   getAdminGetProductQueryKey,
   getAdminListProductsQueryKey,
@@ -23,8 +26,7 @@ import { Input } from '@/shared/ui/input';
 import { NativeSelect } from '@/shared/ui/native-select';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { Switch } from '@/shared/ui/switch';
-import { AdminPage } from '../components/AdminPage';
-import { ErrorNotice, SuccessNotice } from '../components/Notice';
+import { ErrorNotice, SuccessNotice } from '@/shared/ui/notice';
 import { categoryTexts } from '../lib/translations';
 import { NEW_PRODUCT_PATH, productEditPath } from '../paths';
 
@@ -33,12 +35,6 @@ const STATUSES = Object.values(AdminProductStatus);
 
 function readStatus(value: string | null): AdminProductStatus {
   return STATUSES.find((status) => status === value) ?? 'all';
-}
-
-/** `?page=` counts from 1 for people; the API counts from 0. */
-function readPage(value: string | null): number {
-  const page = Number(value);
-  return Number.isInteger(page) && page >= 1 ? page : 1;
 }
 
 /**
@@ -130,7 +126,6 @@ export function ProductListPage() {
 
   const pendingId = setActive.isPending ? setActive.variables.id : null;
   const list = products.data?.content ?? [];
-  const totalPages = products.data?.page.totalPages ?? 0;
 
   return (
     <AdminPage
@@ -229,7 +224,8 @@ export function ProductListPage() {
           <p className="-mb-3 text-sm text-muted-foreground" role="status">
             {t('adminCatalog.products.count', { count: products.data.page.totalElements })}
           </p>
-          <div className="overflow-x-auto rounded-card border border-line bg-surface">
+          {/* relative: the hidden texts inside must scroll along, not widen the page. */}
+          <div className="relative overflow-x-auto rounded-card border border-line bg-surface">
             <table className="w-full min-w-[46rem] text-left text-sm">
               <caption className="sr-only">{t('adminCatalog.products.title')}</caption>
               <thead className="border-b border-line bg-cream/50 text-label font-semibold text-muted-foreground">
@@ -269,30 +265,11 @@ export function ProductListPage() {
               </tbody>
             </table>
           </div>
-          {totalPages > 1 && (
-            <nav
-              aria-label={t('adminCatalog.products.pagination')}
-              className="flex flex-wrap items-center justify-between gap-3"
-            >
-              <Button
-                variant="outline"
-                disabled={page <= 1}
-                onClick={() => update({ page: String(page - 1) })}
-              >
-                {t('adminCatalog.products.previous')}
-              </Button>
-              <span className="text-sm text-muted-foreground">
-                {t('adminCatalog.products.pageOf', { page, total: totalPages })}
-              </span>
-              <Button
-                variant="outline"
-                disabled={page >= totalPages}
-                onClick={() => update({ page: String(page + 1) })}
-              >
-                {t('adminCatalog.products.next')}
-              </Button>
-            </nav>
-          )}
+          <Pagination
+            page={page}
+            totalPages={products.data.page.totalPages}
+            onPage={(next) => update({ page: String(next) })}
+          />
         </>
       )}
     </AdminPage>

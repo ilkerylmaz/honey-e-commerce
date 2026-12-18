@@ -224,6 +224,28 @@ describe('routes', () => {
     expect(menu(tr.nav.adminMenu)).toBeInTheDocument();
   });
 
+  it('leads from /admin to the orders with order:manage', async () => {
+    server.use(
+      ...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read', 'order:manage'] }),
+    );
+    renderAt('/admin');
+
+    expect(await heading(tr.adminOrders.list.title)).toBeInTheDocument();
+    expect(menu(tr.nav.adminMenu)).toBeInTheDocument();
+  });
+
+  it.each(['/admin/siparisler', '/admin/siparisler/KV-2026-000001'])(
+    'shows no access on %s without order:manage',
+    async (path) => {
+      server.use(
+        ...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read', 'catalog:write'] }),
+      );
+      renderAt(path);
+
+      expect(await heading(tr.pages.forbidden.title)).toBeInTheDocument();
+    },
+  );
+
   it('shows no access on catalog admin pages without catalog:write', async () => {
     server.use(...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read'] }));
     renderAt('/admin/urunler');

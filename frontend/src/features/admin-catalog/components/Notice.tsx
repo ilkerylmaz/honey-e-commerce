@@ -1,27 +1,7 @@
-import { Check, RotateCw } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { RotateCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
-
-/** The sage "done" band with a check mark. Polite live region. */
-export function SuccessNotice({ children }: { children: ReactNode }) {
-  return (
-    <Alert variant="success" role="status">
-      <Check aria-hidden="true" className="text-forest" />
-      <AlertDescription className="font-semibold text-ink">{children}</AlertDescription>
-    </Alert>
-  );
-}
-
-/** An error after an action. */
-export function ErrorNotice({ children }: { children: ReactNode }) {
-  return (
-    <Alert variant="destructive" role="alert">
-      <AlertDescription>{children}</AlertDescription>
-    </Alert>
-  );
-}
 
 /**
  * `409 CONCURRENT_MODIFICATION`: the record changed after it was read. Saving again would fail

@@ -49,7 +49,8 @@ import {
 } from '../schemas';
 import { ImageManager } from './ImageManager';
 import { TEXTAREA_CLASS } from './styles';
-import { ConflictNotice, ErrorNotice, SuccessNotice } from './Notice';
+import { ErrorNotice, SuccessNotice } from '@/shared/ui/notice';
+import { ConflictNotice } from './Notice';
 import { VariantFields } from './VariantFields';
 import { VariantsEditor } from './VariantsEditor';
 
