@@ -72,6 +72,15 @@ public class User {
     @Column(name = "deleted_at")
     private Instant deletedAt;
 
+    @Column(name = "banned_at")
+    private Instant bannedAt;
+
+    @Column(name = "ban_reason", length = 500)
+    private String banReason;
+
+    @Column(name = "banned_by")
+    private UUID bannedBy;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -160,6 +169,46 @@ public class User {
 
     public boolean hasRole(String roleCode) {
         return roles.stream().anyMatch(role -> role.getCode().equals(roleCode));
+    }
+
+    /**
+     * Only for an account that is neither banned nor deleted. The caller ends its sessions.
+     *
+     * @param reason only for the admins
+     */
+    public void ban(String reason, UUID admin, Instant now) {
+        requireStatus(isLive());
+        status = UserStatus.BANNED;
+        banReason = Objects.requireNonNull(reason);
+        bannedBy = Objects.requireNonNull(admin);
+        bannedAt = Objects.requireNonNull(now);
+        updatedAt = now;
+    }
+
+    /** Only for a banned account. It is active again if its e-mail is verified. The roles were kept. */
+    public void unban(Instant now) {
+        requireStatus(status == UserStatus.BANNED);
+        status = isEmailVerified() ? UserStatus.ACTIVE : UserStatus.PENDING_VERIFICATION;
+        bannedAt = null;
+        banReason = null;
+        bannedBy = null;
+        updatedAt = Objects.requireNonNull(now);
+    }
+
+    private void requireStatus(boolean met) {
+        if (!met) {
+            throw new IllegalStateException("Not possible for an account that is " + status);
+        }
+    }
+
+    public void grant(Role role, Instant now) {
+        roles.add(Objects.requireNonNull(role));
+        updatedAt = Objects.requireNonNull(now);
+    }
+
+    public void revoke(String roleCode, Instant now) {
+        roles.removeIf(role -> role.getCode().equals(roleCode));
+        updatedAt = Objects.requireNonNull(now);
     }
 
     /**
@@ -292,6 +341,19 @@ public class User {
 
     public Instant getDeletedAt() {
         return deletedAt;
+    }
+
+    /** Null unless banned, and for an account that was banned before this was recorded; so are the other two. */
+    public Instant getBannedAt() {
+        return bannedAt;
+    }
+
+    public String getBanReason() {
+        return banReason;
+    }
+
+    public UUID getBannedBy() {
+        return bannedBy;
     }
 
     public Instant getCreatedAt() {
