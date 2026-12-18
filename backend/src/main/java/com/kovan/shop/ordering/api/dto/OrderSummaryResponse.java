@@ -1,6 +1,6 @@
 package com.kovan.shop.ordering.api.dto;
 
-import com.kovan.shop.ordering.domain.OrderStatus;
+import com.kovan.shop.ordering.OrderStatus;
 import com.kovan.shop.ordering.domain.OrderSummary;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;

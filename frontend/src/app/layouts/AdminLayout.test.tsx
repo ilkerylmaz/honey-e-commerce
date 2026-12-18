@@ -39,7 +39,7 @@ describe('AdminLayout', () => {
     expect(
       within(menu()).getByRole('link', { name: tr.adminCatalog.nav.categories }),
     ).toHaveAttribute('href', '/admin/kategoriler');
-    expect(within(menu()).getByRole('link', { name: tr.pages.admin.title })).not.toHaveAttribute(
+    expect(within(menu()).getByRole('link', { name: tr.adminDashboard.nav })).not.toHaveAttribute(
       'aria-current',
     );
   });
@@ -47,10 +47,9 @@ describe('AdminLayout', () => {
   it('hides the catalog pages from an admin without catalog:write', async () => {
     renderAdmin('/admin', ['dashboard:read']);
 
-    expect(await within(menu()).findByRole('link', { name: tr.pages.admin.title })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+    expect(
+      await within(menu()).findByRole('link', { name: tr.adminDashboard.nav }),
+    ).toHaveAttribute('aria-current', 'page');
     // The profile has arrived once the panel link is there; the catalog links stay away.
     expect(within(menu()).queryByRole('link', { name: tr.adminCatalog.nav.products })).toBeNull();
     expect(within(menu()).queryByRole('link', { name: tr.adminCatalog.nav.categories })).toBeNull();
@@ -65,8 +64,10 @@ describe('AdminLayout', () => {
       'href',
       '/admin/siparisler',
     );
-    // /admin only leads to the orders for now.
-    expect(within(menu()).queryByRole('link', { name: tr.pages.admin.title })).toBeNull();
+    expect(within(menu()).getByRole('link', { name: tr.adminDashboard.nav })).toHaveAttribute(
+      'href',
+      '/admin',
+    );
   });
 
   it('offers the accounts to an admin with user:manage', async () => {

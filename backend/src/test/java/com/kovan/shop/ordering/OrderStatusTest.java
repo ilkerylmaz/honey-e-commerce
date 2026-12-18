@@ -1,13 +1,13 @@
-package com.kovan.shop.ordering.domain;
+package com.kovan.shop.ordering;
 
-import static com.kovan.shop.ordering.domain.OrderStatus.CANCELLED;
-import static com.kovan.shop.ordering.domain.OrderStatus.DELIVERED;
-import static com.kovan.shop.ordering.domain.OrderStatus.EXPIRED;
-import static com.kovan.shop.ordering.domain.OrderStatus.PAID;
-import static com.kovan.shop.ordering.domain.OrderStatus.PENDING_PAYMENT;
-import static com.kovan.shop.ordering.domain.OrderStatus.PREPARING;
-import static com.kovan.shop.ordering.domain.OrderStatus.REFUNDED;
-import static com.kovan.shop.ordering.domain.OrderStatus.SHIPPED;
+import static com.kovan.shop.ordering.OrderStatus.CANCELLED;
+import static com.kovan.shop.ordering.OrderStatus.DELIVERED;
+import static com.kovan.shop.ordering.OrderStatus.EXPIRED;
+import static com.kovan.shop.ordering.OrderStatus.PAID;
+import static com.kovan.shop.ordering.OrderStatus.PENDING_PAYMENT;
+import static com.kovan.shop.ordering.OrderStatus.PREPARING;
+import static com.kovan.shop.ordering.OrderStatus.REFUNDED;
+import static com.kovan.shop.ordering.OrderStatus.SHIPPED;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Map;

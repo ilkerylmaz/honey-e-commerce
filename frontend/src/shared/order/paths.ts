@@ -1,3 +1,5 @@
+import type { OrderStatus } from '@/shared/api/generated/model';
+
 /** Addresses of an order's pages, which the checkout and the account both link to. */
 export const ORDERS_PATH = '/hesabim/siparisler';
 
@@ -9,6 +11,13 @@ export const ADMIN_ORDERS_PATH = '/admin/siparisler';
 
 export const adminOrderPath = (orderNumber: string) =>
   `${ADMIN_ORDERS_PATH}/${encodeURIComponent(orderNumber)}`;
+
+/** The admins' list with the orders in one state only. */
+export const ordersWithStatusPath = (status: OrderStatus) =>
+  `${ADMIN_ORDERS_PATH}?status=${status}`;
+
+/** The admins' list with the orders whose refund has no result yet. */
+export const OPEN_REFUNDS_PATH = `${ADMIN_ORDERS_PATH}?refund=open`;
 
 /** The admins' list with the orders of one customer only. */
 export const customerOrdersPath = (userId: string) =>

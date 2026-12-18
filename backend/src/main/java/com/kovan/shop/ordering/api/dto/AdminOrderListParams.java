@@ -1,7 +1,7 @@
 package com.kovan.shop.ordering.api.dto;
 
+import com.kovan.shop.ordering.OrderStatus;
 import com.kovan.shop.ordering.domain.AdminOrderFilter;
-import com.kovan.shop.ordering.domain.OrderStatus;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
