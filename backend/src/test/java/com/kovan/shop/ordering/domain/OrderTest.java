@@ -3,6 +3,7 @@ package com.kovan.shop.ordering.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.kovan.shop.cart.PurchasableLine;
 import com.kovan.shop.common.domain.DomainException;
@@ -18,7 +19,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.test.util.ReflectionTestUtils;
 
-/** What may happen to an unpaid order (spec F4 §6); acceptance criteria 14 and 16 rest on it. */
+/** What may happen to an order (spec F4 §6, F5 §5.2); acceptance criteria F4 14 and 16 and F5 1 and 2 rest on it. */
 class OrderTest {
 
     private static final Instant NOW = Instant.parse("2026-12-16T10:00:00Z");
@@ -139,6 +140,69 @@ class OrderTest {
     @Test
     void anOrderNobodyIsPayingCannotBecomePaid() {
         assertThatIllegalStateException().isThrownBy(() -> order().markPaid(new PaidCard("0008", null), NOW));
+    }
+
+    @Test
+    void aPaidOrderTravelsToItsCustomer() {
+        UUID admin = UUID.randomUUID();
+        Order order = order();
+        order.startCapture(NOW);
+        order.markPaid(new PaidCard("0008", null), NOW);
+
+        order.prepare(admin, NOW);
+        order.ship(new Shipment("Kargo", "1"), admin, LATE);
+        order.correctShipment(new Shipment(null, "2"));
+        assertThat(order.getShipment()).isEqualTo(new Shipment(null, "2"));
+        assertThat(order.getShippedAt()).isEqualTo(LATE);
+        assertThat(order.getDeliveredAt()).isNull();
+        order.deliver(admin, LATE);
+
+        assertThat(order.getDeliveredAt()).isEqualTo(LATE);
+        assertThat(order.getHistory())
+                .extracting(OrderStatusChange::getTo, OrderStatusChange::actor)
+                .containsExactly(
+                        tuple(OrderStatus.PENDING_PAYMENT, OrderActor.CUSTOMER),
+                        tuple(OrderStatus.PAID, OrderActor.SYSTEM),
+                        tuple(OrderStatus.PREPARING, OrderActor.ADMIN),
+                        tuple(OrderStatus.SHIPPED, OrderActor.ADMIN),
+                        tuple(OrderStatus.DELIVERED, OrderActor.ADMIN));
+        assertRefused("ORDER_INVALID_TRANSITION", () -> order.correctShipment(new Shipment(null, null)));
+    }
+
+    /** Spec F5, criterion 2. */
+    @ParameterizedTest
+    @EnumSource(OrderStatus.class)
+    void noStepIsSkippedOrRepeated(OrderStatus status) {
+        Order order = order();
+        ReflectionTestUtils.setField(order, "status", status);
+        Shipment shipment = new Shipment("Kargo", "1");
+
+        if (status != OrderStatus.PAID) {
+            assertRefused("ORDER_INVALID_TRANSITION", () -> order.prepare(userId, NOW));
+        }
+        if (status != OrderStatus.PREPARING) {
+            assertRefused("ORDER_INVALID_TRANSITION", () -> order.ship(shipment, userId, NOW));
+        }
+        if (status != OrderStatus.SHIPPED) {
+            assertRefused("ORDER_INVALID_TRANSITION", () -> order.correctShipment(shipment));
+            assertRefused("ORDER_INVALID_TRANSITION", () -> order.deliver(userId, NOW));
+        }
+        assertThat(order.getStatus()).isEqualTo(status);
+        assertThat(order.getHistory()).hasSize(1);
+        assertThat(order.getShipment()).isEqualTo(new Shipment(null, null));
+        assertThat(order.getShippedAt()).isNull();
+        assertThat(order.getDeliveredAt()).isNull();
+    }
+
+    /** Only an admin ships, also if the order is their own. */
+    @Test
+    void anAdminMayBeTheCustomer() {
+        Order order = order();
+        ReflectionTestUtils.setField(order, "status", OrderStatus.PAID);
+
+        order.prepare(userId, NOW);
+
+        assertThat(order.getHistory().getLast().actor()).isEqualTo(OrderActor.ADMIN);
     }
 
     private static void assertRefused(String code, Runnable action) {

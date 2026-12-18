@@ -1,0 +1,13 @@
+[# th:if="${firstName != null}"][(#{mail.greeting(${firstName})})][/][# th:unless="${firstName != null}"][(#{mail.greeting.anonymous})][/]
+
+[(#{mail.order-shipped.intro})]
+
+[(#{mail.order.number(${orderNumber})})]
+[# th:if="${carrier != null}"][(#{mail.order-shipped.carrier(${carrier})})]
+[/][# th:if="${trackingNumber != null}"][(#{mail.order-shipped.tracking(${trackingNumber})})]
+[/]
+[(#{mail.order.action})]:
+[(${link})]
+
+--
+[(#{mail.footer})]

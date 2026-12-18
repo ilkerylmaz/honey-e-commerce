@@ -1,5 +1,7 @@
 package com.kovan.shop.identity.application;
 
+import com.kovan.shop.common.domain.DomainException;
+import com.kovan.shop.common.domain.ErrorCodes;
 import com.kovan.shop.identity.CustomerAccount;
 import com.kovan.shop.identity.CustomerAddress;
 import com.kovan.shop.identity.IdentityApi;
@@ -9,6 +11,7 @@ import com.kovan.shop.identity.infrastructure.AddressRepository;
 import com.kovan.shop.identity.infrastructure.UserRepository;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +34,17 @@ class IdentityApiService implements IdentityApi {
     @Transactional(propagation = Propagation.MANDATORY)
     public CustomerAccount lockCustomer(UUID userId) {
         return customer(accounts.shareLive(userId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public void requirePermission(UUID userId, String permission) {
+        boolean granted = accounts.live(userId).getRoles().stream()
+                .flatMap(role -> role.getPermissions().stream())
+                .anyMatch(held -> held.getCode().equals(permission));
+        if (!granted) {
+            throw new DomainException(ErrorCodes.AUTH_ACCESS_DENIED, HttpStatus.FORBIDDEN);
+        }
     }
 
     @Override

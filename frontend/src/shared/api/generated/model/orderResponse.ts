@@ -7,6 +7,7 @@
 import type { OrderAddressResponse } from './orderAddressResponse';
 import type { OrderItemResponse } from './orderItemResponse';
 import type { OrderPaymentResponse } from './orderPaymentResponse';
+import type { OrderShipmentResponse } from './orderShipmentResponse';
 import type { OrderStatus } from './orderStatus';
 
 export interface OrderResponse {
@@ -27,4 +28,8 @@ export interface OrderResponse {
   billingAddress: OrderAddressResponse;
   customerNote?: string;
   payment: OrderPaymentResponse;
+  /** Only once shipped */
+  shipment?: OrderShipmentResponse;
+  /** Only once delivered */
+  deliveredAt?: string;
 }

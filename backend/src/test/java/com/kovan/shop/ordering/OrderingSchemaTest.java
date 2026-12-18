@@ -10,7 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.dao.DataIntegrityViolationException;
 
-/** V10: the rules the database enforces whatever the code does. */
+/** V10, V14: the rules the database enforces whatever the code does. */
 class OrderingSchemaTest extends OrderingApiTest {
 
     private String number;
@@ -49,6 +49,14 @@ class OrderingSchemaTest extends OrderingApiTest {
             orders_cancelled_at_ck        | cancelled_at = now()
             orders_expired_ck             | status = 'EXPIRED', capture_started_at = now()
             orders_paid_card_last4_ck     | paid_card_last4 = '12a4'
+            orders_shipment_ck            | shipping_carrier = 'Kargo'
+            orders_shipment_ck            | tracking_number = '1'
+            orders_shipped_at_ck          | shipped_at = now()
+            orders_shipped_at_ck          | status = 'SHIPPED', paid_at = now()
+            orders_shipped_at_ck          | status = 'DELIVERED', paid_at = now(), delivered_at = now()
+            orders_delivered_at_ck        | delivered_at = now()
+            orders_delivered_at_ck        | status = 'DELIVERED', paid_at = now(), shipped_at = now()
+            orders_delivered_at_ck        | status = 'REFUNDED', paid_at = now(), shipped_at = now()
             """)
     void refusesImpossibleOrders(String constraint, String change) {
         assertThatThrownBy(() -> jdbc.sql("UPDATE shop.orders SET " + change + " WHERE order_number = :number")

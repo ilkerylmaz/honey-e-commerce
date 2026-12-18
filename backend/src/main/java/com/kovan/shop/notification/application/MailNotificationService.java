@@ -4,6 +4,7 @@ import com.kovan.shop.notification.MailNotSentException;
 import com.kovan.shop.notification.MailRecipient;
 import com.kovan.shop.notification.NotificationApi;
 import com.kovan.shop.notification.OrderConfirmation;
+import com.kovan.shop.notification.OrderProgress;
 import com.kovan.shop.notification.infrastructure.ComposedMail;
 import com.kovan.shop.notification.infrastructure.MailComposer;
 import com.kovan.shop.notification.infrastructure.MailSettings;
@@ -13,6 +14,7 @@ import jakarta.mail.internet.MimeMessage;
 import java.time.Duration;
 import java.util.Map;
 import java.util.StringJoiner;
+import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -21,8 +23,8 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 /**
- * Sends the mails of {@link NotificationApi} over SMTP, each on Spring Boot's {@code applicationTaskExecutor} except the
- * order confirmation, which is sent on the caller's thread.
+ * Sends the mails of {@link NotificationApi} over SMTP, each on Spring Boot's {@code applicationTaskExecutor} except
+ * those about orders, which are sent on the caller's thread.
  *
  * <p>Logs carry the masked recipient and, on failure, only the exception types: SMTP error messages often quote the
  * address, and the mail body holds secret links.
@@ -80,13 +82,31 @@ class MailNotificationService implements NotificationApi {
 
     @Override
     public void sendOrderConfirmation(MailRecipient recipient, OrderConfirmation order) {
+        sendNow(
+                MailTemplate.ORDER_CONFIRMATION,
+                recipient,
+                () -> composer.composeOrderConfirmation(recipient.firstName(), order));
+    }
+
+    @Override
+    public void sendOrderShipped(MailRecipient recipient, OrderProgress order) {
+        sendProgress(MailTemplate.ORDER_SHIPPED, recipient, order);
+    }
+
+    @Override
+    public void sendOrderDelivered(MailRecipient recipient, OrderProgress order) {
+        sendProgress(MailTemplate.ORDER_DELIVERED, recipient, order);
+    }
+
+    private void sendProgress(MailTemplate template, MailRecipient recipient, OrderProgress order) {
+        sendNow(template, recipient, () -> composer.composeOrderProgress(template, recipient.firstName(), order));
+    }
+
+    private void sendNow(MailTemplate template, MailRecipient recipient, Supplier<ComposedMail> mail) {
         try {
-            deliver(
-                    MailTemplate.ORDER_CONFIRMATION,
-                    recipient,
-                    composer.composeOrderConfirmation(recipient.firstName(), order));
+            deliver(template, recipient, mail.get());
         } catch (MessagingException | RuntimeException ex) {
-            throw new MailNotSentException("Mail " + MailTemplate.ORDER_CONFIRMATION + " not sent: " + causes(ex));
+            throw new MailNotSentException("Mail " + template + " not sent: " + causes(ex));
         }
     }
 

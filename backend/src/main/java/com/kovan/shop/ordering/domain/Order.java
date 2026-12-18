@@ -106,6 +106,18 @@ public class Order {
     @Column(name = "cancelled_at")
     private Instant cancelledAt;
 
+    @Column(name = "shipping_carrier", length = Shipment.MAX_LENGTH)
+    private String shippingCarrier;
+
+    @Column(name = "tracking_number", length = Shipment.MAX_LENGTH)
+    private String trackingNumber;
+
+    @Column(name = "shipped_at")
+    private Instant shippedAt;
+
+    @Column(name = "delivered_at")
+    private Instant deliveredAt;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "last_payment_failure", length = 40)
     private PaymentFailure lastPaymentFailure;
@@ -126,9 +138,11 @@ public class Order {
 
     /** Only added to; see the order_status_history table. */
     @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST)
+    @OrderBy("createdAt")
     private List<OrderStatusChange> history = new ArrayList<>();
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST)
+    @OrderBy("documentType")
     private List<LegalAcceptance> legalAcceptances = new ArrayList<>();
 
     protected Order() {}
@@ -267,6 +281,41 @@ public class Order {
         }
     }
 
+    /**
+     * The shop starts to pack the paid order.
+     *
+     * @throws DomainException 409 ORDER_INVALID_TRANSITION, like the steps below, if it is not this order's next step
+     */
+    public void prepare(UUID admin, Instant now) {
+        transitionTo(OrderStatus.PREPARING, null, admin, now);
+    }
+
+    /** The parcel was handed to the carrier. */
+    public void ship(Shipment shipment, UUID admin, Instant now) {
+        transitionTo(OrderStatus.SHIPPED, null, admin, now);
+        shippedAt = now;
+        setShipment(shipment);
+    }
+
+    /** Replaces the carrier and the tracking number while the parcel is on its way; leaves no trace in the history. */
+    public void correctShipment(Shipment shipment) {
+        if (status != OrderStatus.SHIPPED) {
+            throw new DomainException(ErrorCodes.ORDER_INVALID_TRANSITION, HttpStatus.CONFLICT);
+        }
+        setShipment(shipment);
+    }
+
+    /** The customer has the parcel. */
+    public void deliver(UUID admin, Instant now) {
+        transitionTo(OrderStatus.DELIVERED, null, admin, now);
+        deliveredAt = now;
+    }
+
+    private void setShipment(Shipment shipment) {
+        shippingCarrier = shipment.carrier();
+        trackingNumber = shipment.trackingNumber();
+    }
+
     private void requireUnpaid() {
         if (status != OrderStatus.PENDING_PAYMENT) {
             throw new DomainException(ErrorCodes.ORDER_INVALID_TRANSITION, HttpStatus.CONFLICT);
@@ -361,6 +410,21 @@ public class Order {
         return paidAt;
     }
 
+    /** Null until the order is shipped. */
+    public Instant getShippedAt() {
+        return shippedAt;
+    }
+
+    /** Null until the order is delivered. */
+    public Instant getDeliveredAt() {
+        return deliveredAt;
+    }
+
+    /** Empty until the order is shipped, and if the admin entered nothing. */
+    public Shipment getShipment() {
+        return new Shipment(shippingCarrier, trackingNumber);
+    }
+
     /** Why the last attempt failed. Null if none did, or if another one has started since. */
     public PaymentFailure getLastPaymentFailure() {
         return lastPaymentFailure;
@@ -379,5 +443,14 @@ public class Order {
     /** In the order of the cart. */
     public List<OrderItem> getItems() {
         return Collections.unmodifiableList(items);
+    }
+
+    /** Oldest first. */
+    public List<OrderStatusChange> getHistory() {
+        return Collections.unmodifiableList(history);
+    }
+
+    public List<LegalAcceptance> getLegalAcceptances() {
+        return Collections.unmodifiableList(legalAcceptances);
     }
 }

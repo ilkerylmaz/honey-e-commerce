@@ -17,6 +17,16 @@ public interface IdentityApi {
      */
     CustomerAccount lockCustomer(UUID userId);
 
+    /**
+     * Whether the account may do this right now. An access token keeps its permissions for up to 15 minutes after the
+     * account was banned or lost its role (ADR-0003); admin endpoints that change something ask here first (spec F5 §5).
+     *
+     * @param permission one of {@link com.kovan.shop.common.domain.Permissions}
+     * @throws DomainException 401 AUTH_UNAUTHENTICATED if the account is deleted or unknown, 403 AUTH_ACCOUNT_DISABLED
+     *     if it is banned, 403 AUTH_ACCESS_DENIED if none of its roles has the permission any more
+     */
+    void requirePermission(UUID userId, String permission);
+
     /** The customer as stored now, a banned one too; empty if the account is deleted or unknown. Locks nothing. */
     Optional<CustomerAccount> findCustomer(UUID userId);
 

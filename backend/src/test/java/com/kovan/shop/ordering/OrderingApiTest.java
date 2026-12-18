@@ -251,7 +251,8 @@ public abstract class OrderingApiTest extends IntegrationTest {
         return call(HttpMethod.POST, ORDERS + "/" + number + "/cancel", buyer);
     }
 
-    protected String token(UUID user) {
+    /** An access token as AuthService issues it; with a permission it is an admin's. */
+    protected String token(UUID user, String... permissions) {
         Instant now = clock.instant();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("kovan-shop")
@@ -259,8 +260,8 @@ public abstract class OrderingApiTest extends IntegrationTest {
                 .issuedAt(now)
                 .expiresAt(now.plus(Duration.ofMinutes(15)))
                 .claim("sid", UUID.randomUUID().toString())
-                .claim("roles", List.of("CUSTOMER"))
-                .claim("perms", List.of())
+                .claim("roles", List.of(permissions.length == 0 ? "CUSTOMER" : "ADMIN"))
+                .claim("perms", List.of(permissions))
                 .build();
         return jwtEncoder
                 .encode(JwtEncoderParameters.from(

@@ -31,7 +31,9 @@ public record OrderResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) OrderAddressResponse shippingAddress,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) OrderAddressResponse billingAddress,
         String customerNote,
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) OrderPaymentResponse payment) {
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) OrderPaymentResponse payment,
+        @Schema(description = "Only once shipped") OrderShipmentResponse shipment,
+        @Schema(description = "Only once delivered") Instant deliveredAt) {
 
     public static OrderResponse of(OrderView view) {
         Order order = view.order();
@@ -52,7 +54,9 @@ public record OrderResponse(
                 OrderAddressResponse.of(order.getShippingAddress()),
                 OrderAddressResponse.of(order.getBillingAddress()),
                 order.getCustomerNote(),
-                OrderPaymentResponse.of(order));
+                OrderPaymentResponse.of(order),
+                OrderShipmentResponse.of(order),
+                order.getDeliveredAt());
     }
 
     @Override

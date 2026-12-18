@@ -1,15 +1,13 @@
 package com.kovan.shop.payment.domain;
 
+import com.kovan.shop.common.domain.ShopTime;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.YearMonth;
-import java.time.ZoneId;
 import java.util.regex.Pattern;
 
 /** What can be said about a card without asking the bank (spec F4 §5.8). */
 public final class CardRules {
-
-    private static final ZoneId SHOP_ZONE = ZoneId.of("Europe/Istanbul");
 
     private static final Pattern NUMBER = Pattern.compile("[0-9]{13,19}");
     private static final Pattern AMEX = Pattern.compile("3[47][0-9]{13}");
@@ -53,7 +51,7 @@ public final class CardRules {
     public static boolean isExpired(String month, String year, Instant now) {
         try {
             return YearMonth.of(Integer.parseInt(year), Integer.parseInt(month))
-                    .isBefore(YearMonth.from(now.atZone(SHOP_ZONE)));
+                    .isBefore(YearMonth.from(now.atZone(ShopTime.ZONE)));
         } catch (NumberFormatException | DateTimeException ex) {
             // Without the cause: its message has the date.
             throw new IllegalArgumentException("Not a month of a year");

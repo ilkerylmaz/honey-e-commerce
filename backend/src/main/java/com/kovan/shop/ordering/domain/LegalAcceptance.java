@@ -18,7 +18,7 @@ import java.util.UUID;
 /** Legal evidence: the customer accepted this version of this text with the order. Never changed. */
 @Entity
 @Table(name = "legal_acceptances")
-class LegalAcceptance {
+public class LegalAcceptance {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -49,5 +49,17 @@ class LegalAcceptance {
         this.documentVersion = documentVersion;
         this.ip = ip;
         this.acceptedAt = now;
+    }
+
+    public LegalDocumentType getDocumentType() {
+        return documentType;
+    }
+
+    public String getDocumentVersion() {
+        return documentVersion;
+    }
+
+    public Instant getAcceptedAt() {
+        return acceptedAt;
     }
 }

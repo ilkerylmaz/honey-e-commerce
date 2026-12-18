@@ -2,7 +2,7 @@
 
 [(#{mail.order-confirmation.intro})]
 
-[(#{mail.order-confirmation.number(${orderNumber})})]
+[(#{mail.order.number(${orderNumber})})]
 
 [# th:each="line : ${lines}"]- [(${line['name']})], [(#{mail.order-confirmation.quantity(${line['quantity']}, ${line['unitPrice']})})]: [(${line['total']})]
 [/]
@@ -14,7 +14,7 @@
 [(#{mail.order-confirmation.address})]:
 [# th:each="part : ${address}"][(${part})]
 [/]
-[(#{mail.order-confirmation.action})]:
+[(#{mail.order.action})]:
 [(${link})]
 
 --
