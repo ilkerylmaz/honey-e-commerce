@@ -12,7 +12,7 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet } from 'react-router';
-import { ADMIN_USERS_PATH } from '@/shared/admin/paths';
+import { ADMIN_PRODUCTS_PATH, ADMIN_USERS_PATH } from '@/shared/admin/paths';
 import { useCurrentUser } from '@/shared/auth/use-current-user';
 import { ADMIN_ORDERS_PATH } from '@/shared/order/paths';
 import { Button } from '@/shared/ui/button';
@@ -52,13 +52,13 @@ function useMenu(): MenuItem[] {
   const may = (permission: string) => profile?.permissions.includes(permission) ?? false;
 
   return [
-    // /admin leads to the orders for now, so it would be the same entry twice (AdminHomePage).
+    { to: '/admin', end: true, icon: LayoutDashboard, label: t('adminDashboard.nav') },
     ...(may('order:manage')
       ? [{ to: ADMIN_ORDERS_PATH, icon: ReceiptText, label: t('adminOrders.nav') }]
-      : [{ to: '/admin', end: true, icon: LayoutDashboard, label: t('pages.admin.title') }]),
+      : []),
     ...(may('catalog:write')
       ? [
-          { to: '/admin/urunler', icon: Package, label: t('adminCatalog.nav.products') },
+          { to: ADMIN_PRODUCTS_PATH, icon: Package, label: t('adminCatalog.nav.products') },
           { to: '/admin/kategoriler', icon: FolderTree, label: t('adminCatalog.nav.categories') },
         ]
       : []),

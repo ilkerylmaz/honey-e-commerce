@@ -8,6 +8,23 @@ export function formatPrice(amount: string): string {
   return tryFormat.format(Number(amount));
 }
 
+const roundFormat = new Intl.NumberFormat('tr-TR', {
+  style: 'currency',
+  currency: 'TRY',
+  maximumFractionDigits: 0,
+});
+
+const compactFormat = new Intl.NumberFormat('tr-TR', {
+  style: 'currency',
+  currency: 'TRY',
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
+
+/** A round amount on a chart's axis: `₺2.500`, `₺20 B`. */
+export const formatPriceShort = (amount: number): string =>
+  (amount < 10_000 ? roundFormat : compactFormat).format(amount);
+
 /**
  * The discount badge's whole percentage for an old price (spec F2 §3 "Fiyat"), or `null` when
  * there is no old price above the current one. Display only.

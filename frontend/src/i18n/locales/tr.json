@@ -66,9 +66,6 @@
     "account": {
       "title": "Hesabım"
     },
-    "admin": {
-      "title": "Yönetim paneli"
-    },
     "cart": {
       "title": "Sepetim"
     },
@@ -788,6 +785,59 @@
     "dialog": {
       "back": "Vazgeç",
       "busy": "Bekle…"
+    }
+  },
+  "adminDashboard": {
+    "nav": "Özet",
+    "title": "Özet",
+    "lead": "Bekleyen işler, satışlar ve azalan stoklar.",
+    "loadFailed": "Özet yüklenemedi.",
+    "orders": "{{count}} sipariş",
+    "pieces": "{{count}} adet",
+    "attention": {
+      "title": "Seni bekleyenler",
+      "toPrepare": "Hazırlanacak sipariş",
+      "toShip": "Kargolanacak sipariş",
+      "openRefunds": "Sonucu belli olmayan iade"
+    },
+    "periods": {
+      "title": "Satışlar",
+      "today": "Bugün",
+      "last7Days": "Son 7 gün",
+      "last30Days": "Son 30 gün",
+      "average": "ortalama {{amount}}",
+      "hint": "Ödendikleri güne göre, kargo ücreti dahil. İptal ve iade edilen siparişler sayılmaz."
+    },
+    "revenue": {
+      "title": "Son 30 günün cirosu",
+      "empty": "Son 30 günde satış olmadı.",
+      "day": "Gün",
+      "orders": "Sipariş",
+      "amount": "Ciro",
+      "asTable": "Tablo olarak göster"
+    },
+    "statuses": {
+      "title": "Sipariş durumları",
+      "hint": "Son 30 günde verilen siparişler, ödenmeden kapananlar dahil."
+    },
+    "top": {
+      "title": "En çok satanlar",
+      "hint": "Son 30 günde, adete göre.",
+      "empty": "Son 30 günde satış olmadı."
+    },
+    "stock": {
+      "title": "Azalan stoklar",
+      "all": "Satıştaki {{total}} ürün boyutunun stoğu azaldı.",
+      "some": "Satıştaki {{total}} ürün boyutunun stoğu azaldı. Stoğu en az olan {{shown}} tanesi:",
+      "empty": "Satıştaki tüm ürünlerin stoğu yeterli.",
+      "left": "{{count}} adet kaldı",
+      "soldOut": "Tükendi",
+      "threshold": "Uyarı sınırı {{count}}"
+    },
+    "recent": {
+      "title": "Son siparişler",
+      "empty": "Henüz sipariş yok.",
+      "all": "Tüm siparişler"
     }
   },
   "adminOrders": {

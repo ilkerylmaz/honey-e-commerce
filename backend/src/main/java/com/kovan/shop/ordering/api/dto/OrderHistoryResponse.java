@@ -1,7 +1,7 @@
 package com.kovan.shop.ordering.api.dto;
 
+import com.kovan.shop.ordering.OrderStatus;
 import com.kovan.shop.ordering.domain.OrderActor;
-import com.kovan.shop.ordering.domain.OrderStatus;
 import com.kovan.shop.ordering.domain.OrderStatusChange;
 import com.kovan.shop.ordering.domain.OrderStatusReason;
 import io.swagger.v3.oas.annotations.media.Schema;

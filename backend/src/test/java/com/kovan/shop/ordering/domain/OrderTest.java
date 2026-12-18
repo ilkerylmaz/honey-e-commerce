@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import com.kovan.shop.cart.PurchasableLine;
 import com.kovan.shop.common.domain.DomainException;
+import com.kovan.shop.ordering.OrderStatus;
 import com.kovan.shop.ordering.PaidCard;
 import com.kovan.shop.ordering.PaymentFailure;
 import com.kovan.shop.ordering.RefundPurpose;

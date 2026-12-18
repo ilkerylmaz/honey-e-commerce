@@ -194,10 +194,13 @@ describe('routes', () => {
   });
 
   it('renders admin in its own layout for a user with the permission', async () => {
-    server.use(...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read'] }));
+    server.use(
+      ...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read'] }),
+      http.get(`${API}/admin/dashboard`, () => problem(500, 'INTERNAL_ERROR')),
+    );
     renderAt('/admin');
 
-    expect(await heading(tr.pages.admin.title)).toBeInTheDocument();
+    expect(await heading(tr.adminDashboard.title)).toBeInTheDocument();
     expect(menu(tr.nav.adminMenu)).toBeInTheDocument();
     expect(menu(tr.nav.main)).not.toBeInTheDocument();
   });
@@ -224,11 +227,13 @@ describe('routes', () => {
     expect(menu(tr.nav.adminMenu)).toBeInTheDocument();
   });
 
-  it('leads from /admin to the orders with order:manage', async () => {
+  it('shows the orders to an admin with order:manage', async () => {
+    const page = { number: 0, size: 20, totalElements: 0, totalPages: 0 };
     server.use(
       ...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read', 'order:manage'] }),
+      http.get(`${API}/admin/orders`, () => HttpResponse.json({ content: [], page })),
     );
-    renderAt('/admin');
+    renderAt('/admin/siparisler');
 
     expect(await heading(tr.adminOrders.list.title)).toBeInTheDocument();
     expect(menu(tr.nav.adminMenu)).toBeInTheDocument();

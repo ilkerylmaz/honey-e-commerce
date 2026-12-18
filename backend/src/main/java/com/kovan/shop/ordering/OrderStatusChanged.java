@@ -1,6 +1,5 @@
 package com.kovan.shop.ordering;
 
-import com.kovan.shop.ordering.domain.OrderStatus;
 import java.util.UUID;
 
 /**

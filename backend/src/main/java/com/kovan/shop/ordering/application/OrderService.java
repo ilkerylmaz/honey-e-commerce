@@ -2,8 +2,8 @@ package com.kovan.shop.ordering.application;
 
 import com.kovan.shop.common.domain.DomainException;
 import com.kovan.shop.common.domain.ErrorCodes;
+import com.kovan.shop.ordering.OrderStatus;
 import com.kovan.shop.ordering.domain.Order;
-import com.kovan.shop.ordering.domain.OrderStatus;
 import com.kovan.shop.ordering.domain.OrderStatusReason;
 import com.kovan.shop.ordering.domain.OrderSummary;
 import com.kovan.shop.ordering.infrastructure.OrderRepository;

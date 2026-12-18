@@ -1,3 +1,8 @@
+/** Where admins handle the products; the dashboard and the products' own pages link to it. */
+export const ADMIN_PRODUCTS_PATH = '/admin/urunler';
+
+export const adminProductPath = (productId: string) => `${ADMIN_PRODUCTS_PATH}/${productId}`;
+
 /** Where admins handle the accounts; the menu, the orders and the accounts' own pages link to it. */
 export const ADMIN_USERS_PATH = '/admin/uyeler';
 

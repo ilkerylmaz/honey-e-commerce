@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * What the catalog offers to other modules (ADR-0010, spec F3 §8, F4 §8). Every read runs one SQL statement whatever the
+ * What the catalog offers to other modules (ADR-0010, spec F3 §8, F4 §8). Every read by id runs one SQL statement whatever the
  * number of ids, none for no ids. Results come in no particular order and without duplicates; unknown ids are left out.
  */
 public interface CatalogApi {
@@ -20,6 +20,13 @@ public interface CatalogApi {
 
     /** Whether the product is active, in an active category and has an active variant. Stock does not matter. */
     boolean isSellableProduct(UUID productId);
+
+    /**
+     * The variants on sale that are running out (spec F5 §5.6): two SQL statements.
+     *
+     * @param limit the most variants to list
+     */
+    LowStock lowStock(int limit);
 
     /**
      * Takes stock for an order or gives it back (ADR-0005), all of it or nothing: needs the caller's transaction and

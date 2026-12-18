@@ -2,10 +2,12 @@ package com.kovan.shop.catalog.application;
 
 import com.kovan.shop.catalog.CatalogApi;
 import com.kovan.shop.catalog.CatalogImage;
+import com.kovan.shop.catalog.LowStock;
 import com.kovan.shop.catalog.ProductCard;
 import com.kovan.shop.catalog.StockStatus;
 import com.kovan.shop.catalog.VariantSnapshot;
 import com.kovan.shop.catalog.application.StorefrontViews.ProductSummaryView;
+import com.kovan.shop.catalog.infrastructure.LowStockQueries;
 import com.kovan.shop.catalog.infrastructure.StockRepository;
 import com.kovan.shop.catalog.infrastructure.StorefrontQueries;
 import com.kovan.shop.catalog.infrastructure.StorefrontRows.ImageRow;
@@ -34,6 +36,7 @@ class CatalogApiService implements CatalogApi {
     private final CatalogReadService catalog;
     private final ImageUrls imageUrls;
     private final StockRepository stock;
+    private final LowStockQueries lowStock;
     private final Clock clock;
 
     CatalogApiService(
@@ -41,11 +44,13 @@ class CatalogApiService implements CatalogApi {
             CatalogReadService catalog,
             ImageUrls imageUrls,
             StockRepository stock,
+            LowStockQueries lowStock,
             Clock clock) {
         this.queries = queries;
         this.catalog = catalog;
         this.imageUrls = imageUrls;
         this.stock = stock;
+        this.lowStock = lowStock;
         this.clock = clock;
     }
 
@@ -76,6 +81,12 @@ class CatalogApiService implements CatalogApi {
     @Transactional(readOnly = true)
     public boolean isSellableProduct(UUID productId) {
         return queries.existsSellableProduct(productId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public LowStock lowStock(int limit) {
+        return lowStock.find(limit);
     }
 
     @Override

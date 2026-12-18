@@ -1,4 +1,4 @@
-package com.kovan.shop.ordering.domain;
+package com.kovan.shop.ordering;
 
 import java.util.EnumSet;
 import java.util.Set;

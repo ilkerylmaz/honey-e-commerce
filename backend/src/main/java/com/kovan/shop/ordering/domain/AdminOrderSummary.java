@@ -1,5 +1,6 @@
 package com.kovan.shop.ordering.domain;
 
+import com.kovan.shop.ordering.OrderStatus;
 import java.math.BigDecimal;
 import java.time.Instant;
 

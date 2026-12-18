@@ -203,8 +203,8 @@ Siparişin sahibi silinmiş ya da engellenmiş olsa da iptal ve iade çalışır
 | `statusCounts` | Son 30 günde verilen siparişlerin durumlara dağılımı; ödenmeden kapananlar dahil |
 | `attention` | Tüm zamanlar: hazırlanmayı bekleyen (`PAID`), kargolanmayı bekleyen (`PREPARING`), açık iade sayısı |
 | `topVariants` | Son 30 günde ödenen, iptal ve iade edilmemiş siparişlerde en çok adet satan 5 varyant: ad, boyut, adet, tutar. Ad siparişteki en son kopyadır |
-| `lowStock` | Satıştaki varyantlardan stoğu eşiğinde ya da altında olanlar: toplam sayı ve en az stoklu 10'u |
-| `recentOrders` | Son 10 sipariş: numara, zaman, durum, toplam. Müşteri adı yoktur: bu sayfa `order:manage` istemez |
+| `lowStock` | Satıştaki varyantlardan stoğu eşiğinde ya da altında olanlar: toplam sayı ve en az stoklu 10'u (ürünün id'siyle, ürün sayfasına bağlantı için) |
+| `recentOrders` | Son 10 sipariş: numara, zaman, durum, toplam. Filtresiz sipariş listesi gibi (§5.1) hiç ödenmeden kapananlar gelmez. Müşteri adı yoktur: bu sayfa `order:manage` istemez |
 
 ### 5.7 Kargo ayarları
 
@@ -240,7 +240,7 @@ Yeni bağımlılıklar: `payment → identity`, `audit → identity`, `admin →
 | `identity.IdentityApi` | Canlı yetki denetimi (kullanıcı, izin) · birden çok hesabı id ile okuma |
 | `identity.UserBanned` (yeni event) | Engellenen ve engelleyen id |
 | `ordering.OrderingApi` | Numaradan sipariş id'si, yalnızca siparişi kilitle, iade başlat (amaç), iade kesinleşti (yapan, stok dönsün mü), iade olmadı. Hepsi çağıranın transaction'ını ister; üye ve sepet kilitlenmez |
-| `ordering.SalesApi` (yeni) | §5.6'daki satış verileri |
+| `ordering.SalesApi` (yeni) | §5.6'daki satış verileri. `OrderStatus` bu yüzden `domain`'den kök pakete taşındı |
 | `ordering.OrderStatusChanged` (yeni event) | Sipariş id'si ve yeni durum |
 | `catalog.CatalogApi` | Düşük stoklu varyantlar ve sayısı |
 
@@ -275,7 +275,7 @@ Kodlar 2026-12-18'de hata kodu listesinden doğrulandı. İade referansı iptald
 
 ## 9. Frontend
 
-Rotalar (`RequirePermission` ile, istendikçe yüklenir): `/admin` · `/admin/siparisler` · `/admin/siparisler/:no` · `/admin/uyeler` · `/admin/uyeler/:id` · `/admin/islem-kayitlari` · `/admin/ayarlar`. Kod: `features/admin-dashboard`, `admin-orders`, `admin-users`, `admin-audit`, `admin-settings`. `AdminPage` ve `Panel`, `features/admin-catalog`'dan `shared/admin`'e taşınır. Özet sayfası (5.3) gelene kadar `/admin`, `order:manage` izni olanı Siparişler'e yönlendirir.
+Rotalar (`RequirePermission` ile, istendikçe yüklenir): `/admin` · `/admin/siparisler` · `/admin/siparisler/:no` · `/admin/uyeler` · `/admin/uyeler/:id` · `/admin/islem-kayitlari` · `/admin/ayarlar`. Kod: `features/admin-dashboard`, `admin-orders`, `admin-users`, `admin-audit`, `admin-settings`. `AdminPage` ve `Panel`, `features/admin-catalog`'dan `shared/admin`'e taşınır.
 
 - **Menü:** masaüstünde solda sabit; mobilde düğmeyle açılan çekmece (`shared/ui/sheet`). Yalnızca izni olan öğeler görünür. Siparişler'in yanında bekleyen sayı gösterilmez, özet sayfasındadır.
 - **Listeler:** filtre ve sayfa adres çubuğundadır, yenilemede ve geri tuşunda kalır. Mobilde satırlar karta dönüşür.
@@ -283,7 +283,7 @@ Rotalar (`RequirePermission` ile, istendikçe yüklenir): `/admin` · `/admin/si
 - **Açık iade:** sayfanın üstünde uyarı: ne olduğu, iyzico ödeme numarası, "Yeniden dene", "İade edildi olarak işaretle", "İade edilmedi olarak işaretle". `TRY_TOMORROW` "Banka bugün iadeye izin vermedi, yarın yeniden dene" der.
 - **`409`'da** (başka admin önce davranmış) sayfa güncel hâliyle yeniden çekilir ve uyarı gösterilir.
 - **Üye detayı:** bilgiler, son siparişler (`order:manage` varsa), engelle / engeli kaldır, admin yap / rolü al. Kendi hesabında bu düğmeler yoktur.
-- **Özet:** sayılar, 30 günlük çubuk grafik, dağılım, listeler. Grafik SVG'dir; günün değeri fare ve klavye odağıyla görünür, aynı veri ekran okuyucu için tablo olarak da bulunur. Anlam yalnızca renkle verilmez.
+- **Özet:** bekleyen işler, sayılar, 30 günlük çubuk grafik, listeler, dağılım. Grafik SVG'dir; günün değeri fareyle ve klavyeyle (tek durak, ok tuşlarıyla günden güne) görünür, aynı veri "Tablo olarak göster" altında tablodur. Anlam yalnızca renkle verilmez. Siparişlere ve ürünlere bağlantılar yalnızca o sayfaların izni varsa gösterilir.
 - **İşlem kayıtları:** tablo; satır açılınca önceki ve sonraki değerler. İşlem ve alan adları i18n'dendir, bilinmeyen kod olduğu gibi gösterilir. Varlık, sayfası varsa ona bağlanır.
 - **Müşteri tarafı:** sipariş detayında kargo firması, takip numarası, teslim zamanı; iptal ve iadede "₺… kartına iade edildi". `Order` yanıtına `shipment` (`carrier`, `trackingNumber`, `shippedAt`), `deliveredAt`, `refundedAt` eklenir. Süren iade müşteriye gösterilmez.
 - **Vitrin:** üst şerit, ana sayfa ve ürün detayındaki sabit "₺750" metinleri `GET /shipping`'ten gelir. Değer yüklenemezse yazı gösterilmez; eşik 0 ise "Tüm siparişlerde ücretsiz kargo".

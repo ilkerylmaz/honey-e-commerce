@@ -1,8 +1,10 @@
-export const PRODUCTS_PATH = '/admin/urunler';
+import { ADMIN_PRODUCTS_PATH, adminProductPath } from '@/shared/admin/paths';
+
+export const PRODUCTS_PATH = ADMIN_PRODUCTS_PATH;
 export const NEW_PRODUCT_PATH = `${PRODUCTS_PATH}/yeni`;
 export const CATEGORIES_PATH = '/admin/kategoriler';
 
-export const productEditPath = (id: string) => `${PRODUCTS_PATH}/${id}`;
+export const productEditPath = adminProductPath;
 
 /** Navigation state the edit page reads once, right after the product was created. */
 export const CREATED_STATE = { notice: 'productCreated' } as const;
