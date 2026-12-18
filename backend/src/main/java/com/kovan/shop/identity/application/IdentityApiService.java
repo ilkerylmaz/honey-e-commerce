@@ -9,7 +9,9 @@ import com.kovan.shop.identity.domain.User;
 import com.kovan.shop.identity.domain.UserStatus;
 import com.kovan.shop.identity.infrastructure.AddressRepository;
 import com.kovan.shop.identity.infrastructure.UserRepository;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -53,6 +55,15 @@ class IdentityApiService implements IdentityApi {
         return users.findById(userId)
                 .filter(user -> user.getStatus() != UserStatus.DELETED)
                 .map(IdentityApiService::customer);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CustomerAccount> findCustomers(Set<UUID> userIds) {
+        return users.findAllById(userIds).stream()
+                .filter(user -> user.getStatus() != UserStatus.DELETED)
+                .map(IdentityApiService::customer)
+                .toList();
     }
 
     @Override

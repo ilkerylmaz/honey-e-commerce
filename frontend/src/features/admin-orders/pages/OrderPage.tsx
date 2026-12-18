@@ -5,6 +5,7 @@ import type { ActionNotice } from '@/shared/admin/action';
 import { ActionResult } from '@/shared/admin/ActionResult';
 import { AdminPage, Panel, PanelTitle } from '@/shared/admin/AdminPage';
 import { Facts } from '@/shared/admin/Facts';
+import { HistoryLink } from '@/shared/admin/HistoryLink';
 import { adminUserPath } from '@/shared/admin/paths';
 import { ApiError } from '@/shared/api/api-error';
 import { useAdminGetOrder } from '@/shared/api/generated/endpoints/admin-orders/admin-orders';
@@ -91,7 +92,12 @@ function Detail({ order }: { order: AdminOrderResponse }) {
       title={`#${order.number}`}
       lead={`${formatDateTime(order.placedAt)} · ${formatPrice(order.grandTotal)}`}
       back={{ to: ADMIN_ORDERS_PATH, label: t('adminOrders.list.title') }}
-      action={<OrderStatusBadge status={order.status} />}
+      action={
+        <div className="flex flex-wrap items-center gap-4">
+          <HistoryLink type="ORDER" id={order.id} />
+          <OrderStatusBadge status={order.status} />
+        </div>
+      }
     >
       <ActionResult notice={notice} />
       {openRefund && (

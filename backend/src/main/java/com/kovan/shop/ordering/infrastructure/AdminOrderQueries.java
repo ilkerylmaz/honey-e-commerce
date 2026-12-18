@@ -5,7 +5,6 @@ import com.kovan.shop.common.infrastructure.persistence.LikePattern;
 import com.kovan.shop.ordering.OrderStatus;
 import com.kovan.shop.ordering.domain.AdminOrderFilter;
 import com.kovan.shop.ordering.domain.AdminOrderSummary;
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -22,11 +21,6 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public class AdminOrderQueries {
-
-    /** Far enough to hold every order, and near enough for Postgres to take any day in between. */
-    private static final LocalDate FIRST_DAY = LocalDate.of(2000, 1, 1);
-
-    private static final LocalDate LAST_DAY = LocalDate.of(9999, 12, 30);
 
     /** Leaves out the orders that ended without ever being paid. Needs the alias {@code o}. */
     static final String NOT_CLOSED_UNPAID = "(o.status NOT IN ('EXPIRED', 'CANCELLED') OR o.paid_at IS NOT NULL)";
@@ -77,11 +71,11 @@ public class AdminOrderQueries {
         }
         if (filter.from() != null) {
             where.append("\n  AND o.placed_at >= :from");
-            params.put("from", startOf(filter.from()));
+            params.put("from", ShopTime.startOf(filter.from()));
         }
         if (filter.to() != null) {
             where.append("\n  AND o.placed_at < :until");
-            params.put("until", startOf(within(filter.to()).plusDays(1)));
+            params.put("until", ShopTime.endOf(filter.to()));
         }
         if (filter.userId() != null) {
             where.append("\n  AND o.user_id = :userId");
@@ -100,16 +94,5 @@ public class AdminOrderQueries {
             params.put("q", LikePattern.escape(filter.q()));
         }
         return where.toString();
-    }
-
-    private static OffsetDateTime startOf(LocalDate day) {
-        return within(day).atStartOfDay(ShopTime.ZONE).toOffsetDateTime();
-    }
-
-    private static LocalDate within(LocalDate day) {
-        if (day.isBefore(FIRST_DAY)) {
-            return FIRST_DAY;
-        }
-        return day.isAfter(LAST_DAY) ? LAST_DAY : day;
     }
 }

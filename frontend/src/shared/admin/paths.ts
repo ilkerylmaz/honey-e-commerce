@@ -8,3 +8,10 @@ export const ADMIN_USERS_PATH = '/admin/uyeler';
 
 export const adminUserPath = (userId: string) =>
   `${ADMIN_USERS_PATH}/${encodeURIComponent(userId)}`;
+
+/** What admins changed. */
+export const ADMIN_AUDIT_PATH = '/admin/islem-kayitlari';
+
+/** Everything admins ever changed on one entity. */
+export const adminHistoryPath = (entityType: string, entityId: string) =>
+  `${ADMIN_AUDIT_PATH}?${new URLSearchParams({ type: entityType, entity: entityId }).toString()}`;

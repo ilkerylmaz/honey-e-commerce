@@ -11,6 +11,7 @@ import {
   NUMBER,
   order,
   orderApi,
+  ORDER_ID,
   ORDERS_API,
   PAGE,
   payments,
@@ -88,6 +89,8 @@ describe('OrderPage', () => {
     );
     // Only with user:manage.
     expect(screen.queryByRole('link', { name: text.detail.customerPage })).not.toBeInTheDocument();
+    // Only with audit:read.
+    expect(screen.queryByRole('link', { name: tr.admin.history })).not.toBeInTheDocument();
   });
 
   it('links to the account for an admin with user:manage', async () => {
@@ -97,6 +100,16 @@ describe('OrderPage', () => {
     expect(await screen.findByRole('link', { name: text.detail.customerPage })).toHaveAttribute(
       'href',
       `/admin/uyeler/${CUSTOMER_ID}`,
+    );
+  });
+
+  it('links to what admins did with it, only with audit:read', async () => {
+    orderApi(order());
+    renderAdminOrders(PAGE, ['audit:read']);
+
+    expect(await screen.findByRole('link', { name: tr.admin.history })).toHaveAttribute(
+      'href',
+      `/admin/islem-kayitlari?type=ORDER&entity=${ORDER_ID}`,
     );
   });
 

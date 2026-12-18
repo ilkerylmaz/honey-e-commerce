@@ -1,3 +1,4 @@
+import { readDay } from '@/shared/admin/day-param';
 import { readPage } from '@/shared/admin/page-param';
 import { type AdminListOrdersParams, OrderStatus } from '@/shared/api/generated/model';
 import { isUuid } from '@/shared/lib/uuid';
@@ -16,25 +17,16 @@ export type OrderFilters = {
 };
 
 const STATUSES = Object.values(OrderStatus);
-const DAY = /^[1-9]\d{3}-\d{2}-\d{2}$/;
-
-/** A whole day such as `2026-12-18`. A year that is still being typed (`0202`) is none. */
-export const isDay = (value: string): boolean =>
-  DAY.test(value) && !Number.isNaN(Date.parse(value));
 
 /** Reads the filters from the address. What the API would refuse anyway is left out. */
 export function readFilters(params: URLSearchParams): OrderFilters {
-  const day = (name: string) => {
-    const value = params.get(name) ?? '';
-    return isDay(value) ? value : '';
-  };
   const q = (params.get('q') ?? '').trim();
   const user = params.get('user');
   return {
     q: q.length >= 2 ? q.slice(0, 100) : '',
     status: STATUSES.find((status) => status === params.get('status')) ?? '',
-    from: day('from'),
-    to: day('to'),
+    from: readDay(params.get('from')),
+    to: readDay(params.get('to')),
     refundOpen: params.get('refund') === 'open',
     user: isUuid(user) ? user : '',
     page: readPage(params.get('page')),

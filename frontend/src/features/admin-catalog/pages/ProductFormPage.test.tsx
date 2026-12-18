@@ -528,3 +528,22 @@ describe('ProductFormPage: saved product', () => {
     );
   });
 });
+
+describe('ProductFormPage: what admins changed', () => {
+  it('has no link to it without audit:read', async () => {
+    await openEditForm();
+
+    expect(screen.queryByRole('link', { name: tr.admin.history })).not.toBeInTheDocument();
+  });
+
+  it('links to it with audit:read', async () => {
+    categoriesApi();
+    productApi(product());
+    renderAdminCatalog(`/admin/urunler/${product().id}`, ['audit:read']);
+
+    expect(await screen.findByRole('link', { name: tr.admin.history })).toHaveAttribute(
+      'href',
+      `/admin/islem-kayitlari?type=PRODUCT&entity=${product().id}`,
+    );
+  });
+});

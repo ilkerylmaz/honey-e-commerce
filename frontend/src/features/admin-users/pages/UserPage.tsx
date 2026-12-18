@@ -5,6 +5,7 @@ import type { ActionNotice } from '@/shared/admin/action';
 import { ActionResult } from '@/shared/admin/ActionResult';
 import { AdminPage, Panel, PanelTitle } from '@/shared/admin/AdminPage';
 import { Facts } from '@/shared/admin/Facts';
+import { HistoryLink } from '@/shared/admin/HistoryLink';
 import { ADMIN_USERS_PATH } from '@/shared/admin/paths';
 import { ApiError } from '@/shared/api/api-error';
 import { useAdminGetUser } from '@/shared/api/generated/endpoints/admin-users/admin-users';
@@ -77,7 +78,12 @@ function Detail({ user }: { user: AdminUserResponse }) {
       title={name || t('adminUsers.noName')}
       lead={user.email ?? t('adminUsers.noEmail')}
       back={{ to: ADMIN_USERS_PATH, label: t('adminUsers.list.title') }}
-      action={<UserStatusBadge status={user.status} />}
+      action={
+        <div className="flex flex-wrap items-center gap-4">
+          <HistoryLink type="USER" id={user.id} />
+          <UserStatusBadge status={user.status} />
+        </div>
+      }
     >
       <ActionResult notice={notice} />
       {profile?.id === user.id && (

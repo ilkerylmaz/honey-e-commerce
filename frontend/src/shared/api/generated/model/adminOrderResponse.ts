@@ -14,6 +14,8 @@ import type { OrderShipmentResponse } from './orderShipmentResponse';
 import type { OrderStatus } from './orderStatus';
 
 export interface AdminOrderResponse {
+  /** The order in the audit log */
+  id: string;
   number: string;
   status: OrderStatus;
   placedAt: string;
