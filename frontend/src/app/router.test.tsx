@@ -275,6 +275,27 @@ describe('routes', () => {
     },
   );
 
+  it('shows the log only to an admin with audit:read', async () => {
+    const page = { number: 0, size: 20, totalElements: 0, totalPages: 0 };
+    server.use(
+      ...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read', 'audit:read'] }),
+      http.get(`${API}/admin/audit-logs`, () => HttpResponse.json({ content: [], page })),
+    );
+    renderAt('/admin/islem-kayitlari');
+
+    expect(await heading(tr.adminAudit.title)).toBeInTheDocument();
+    expect(menu(tr.nav.adminMenu)).toBeInTheDocument();
+  });
+
+  it('shows no access on the log without audit:read', async () => {
+    server.use(
+      ...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read', 'user:manage'] }),
+    );
+    renderAt('/admin/islem-kayitlari');
+
+    expect(await heading(tr.pages.forbidden.title)).toBeInTheDocument();
+  });
+
   it('shows no access on catalog admin pages without catalog:write', async () => {
     server.use(...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read'] }));
     renderAt('/admin/urunler');

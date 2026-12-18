@@ -1,7 +1,9 @@
 package com.kovan.shop.identity;
 
 import com.kovan.shop.common.domain.DomainException;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /** What identity offers to other modules (ADR-0010, spec F4 §8): the customer of an order and where to send it. */
@@ -29,6 +31,9 @@ public interface IdentityApi {
 
     /** The customer as stored now, a banned one too; empty if the account is deleted or unknown. Locks nothing. */
     Optional<CustomerAccount> findCustomer(UUID userId);
+
+    /** Like {@link #findCustomer} for many accounts at once, in no order; deleted and unknown ones are left out. */
+    List<CustomerAccount> findCustomers(Set<UUID> userIds);
 
     /** The address if it is one of this user's; empty for an unknown one and for another user's. */
     Optional<CustomerAddress> address(UUID userId, UUID addressId);

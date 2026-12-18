@@ -1,6 +1,7 @@
 import { type ComponentType, createElement } from 'react';
 import type { RouteObject } from 'react-router';
 import { accountRoutes } from '@/features/account/routes';
+import { adminAuditRoutes } from '@/features/admin-audit/routes';
 import { adminCatalogRoutes } from '@/features/admin-catalog/routes';
 import { adminDashboardRoutes } from '@/features/admin-dashboard/routes';
 import { adminOrderRoutes } from '@/features/admin-orders/routes';
@@ -129,6 +130,12 @@ export const routes: RouteObject[] = [
                       permission: 'user:manage',
                     }),
                     children: adminUserRoutes,
+                  },
+                  {
+                    element: createElement(RequirePermission, {
+                      permission: 'audit:read',
+                    }),
+                    children: adminAuditRoutes,
                   },
                   {
                     element: createElement(RequirePermission, {

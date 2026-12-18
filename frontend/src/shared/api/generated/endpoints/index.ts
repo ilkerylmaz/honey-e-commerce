@@ -1,4 +1,5 @@
 export * from './addresses/addresses';
+export * from './admin-audit-logs/admin-audit-logs';
 export * from './admin-catalog/admin-catalog';
 export * from './admin-dashboard/admin-dashboard';
 export * from './admin-orders/admin-orders';

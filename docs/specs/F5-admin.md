@@ -190,7 +190,7 @@ Siparişin sahibi silinmiş ya da engellenmiş olsa da iptal ve iade çalışır
 - Kayıt, işlemle aynı transaction'da yazılır: kayıt yazılamazsa işlem de olmaz. Reddedilen istek ve hiçbir şeyi değiştirmeyen istek kayıt bırakmaz.
 - `before` ve `after` yalnızca değişen alanları tutar; ürünün uzun metinleri de değiştiyse kaydedilir. **Kişisel veri yazılmaz:** ad, e-posta, telefon, adres, sipariş notu, engelleme ve iade nedeni. `entity_label` ürün, kategori ya da sipariş için okunur ad ya da numaradır (varyantta SKU ve ürün adı); üyede boştur, üye id'siyle bulunur.
 - `ip`, istekten gelir (`ClientAddress`); istek dışında yazılan kayıtta boştur.
-- **Liste:** en yeni önce; filtreler `entityType`, `entityId`, `action`, `actorUserId`, `from`, `to`. Adminin e-postası okuma anında `identity`'den gelir, hesap silindiyse `null`.
+- **Liste:** en yeni önce; filtreler `entityType`, `entityId`, `action`, `actorUserId`, `from`, `to`. Adminin e-postası okuma anında `identity`'den gelir, hesap silindiyse `null`. `audit` işlem ve tür adlarını tanımadığı için bilinmeyen ad hata değildir, boş liste verir; biçimi bozuk ad `400`.
 
 ### 5.6 Özet
 
@@ -284,7 +284,7 @@ Rotalar (`RequirePermission` ile, istendikçe yüklenir): `/admin` · `/admin/si
 - **`409`'da** (başka admin önce davranmış) sayfa güncel hâliyle yeniden çekilir ve uyarı gösterilir.
 - **Üye detayı:** bilgiler, son siparişler (`order:manage` varsa), engelle / engeli kaldır, admin yap / rolü al. Kendi hesabında bu düğmeler yoktur.
 - **Özet:** bekleyen işler, sayılar, 30 günlük çubuk grafik, listeler, dağılım. Grafik SVG'dir; günün değeri fareyle ve klavyeyle (tek durak, ok tuşlarıyla günden güne) görünür, aynı veri "Tablo olarak göster" altında tablodur. Anlam yalnızca renkle verilmez. Siparişlere ve ürünlere bağlantılar yalnızca o sayfaların izni varsa gösterilir.
-- **İşlem kayıtları:** tablo; satır açılınca önceki ve sonraki değerler. İşlem ve alan adları i18n'dendir, bilinmeyen kod olduğu gibi gösterilir. Varlık, sayfası varsa ona bağlanır.
+- **İşlem kayıtları:** tablo; satır açılınca önceki ve sonraki değerler. İşlem ve alan adları i18n'dendir, bilinmeyen kod olduğu gibi gösterilir. Sipariş, ürün ve üye, sayfasının izni varsa ona bağlanır; varyant ve görselin kaydında ürünün id'si her zaman bulunmadığı için onlarda bağlantı yoktur. Yapana tıklamak ve "Bu kaydın geçmişi" listeyi daraltır.
 - **Müşteri tarafı:** sipariş detayında kargo firması, takip numarası, teslim zamanı; iptal ve iadede "₺… kartına iade edildi". `Order` yanıtına `shipment` (`carrier`, `trackingNumber`, `shippedAt`), `deliveredAt`, `refundedAt` eklenir. Süren iade müşteriye gösterilmez.
 - **Vitrin:** üst şerit, ana sayfa ve ürün detayındaki sabit "₺750" metinleri `GET /shipping`'ten gelir. Değer yüklenemezse yazı gösterilmez; eşik 0 ise "Tüm siparişlerde ücretsiz kargo".
 

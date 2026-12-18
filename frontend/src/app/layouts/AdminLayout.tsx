@@ -1,5 +1,6 @@
 import {
   FolderTree,
+  History,
   LayoutDashboard,
   type LucideIcon,
   Menu,
@@ -12,7 +13,7 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet } from 'react-router';
-import { ADMIN_PRODUCTS_PATH, ADMIN_USERS_PATH } from '@/shared/admin/paths';
+import { ADMIN_AUDIT_PATH, ADMIN_PRODUCTS_PATH, ADMIN_USERS_PATH } from '@/shared/admin/paths';
 import { useCurrentUser } from '@/shared/auth/use-current-user';
 import { ADMIN_ORDERS_PATH } from '@/shared/order/paths';
 import { Button } from '@/shared/ui/button';
@@ -64,6 +65,9 @@ function useMenu(): MenuItem[] {
       : []),
     ...(may('user:manage')
       ? [{ to: ADMIN_USERS_PATH, icon: Users, label: t('adminUsers.nav') }]
+      : []),
+    ...(may('audit:read')
+      ? [{ to: ADMIN_AUDIT_PATH, icon: History, label: t('adminAudit.nav') }]
       : []),
   ];
 }

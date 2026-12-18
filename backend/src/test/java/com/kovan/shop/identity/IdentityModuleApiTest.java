@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.kovan.shop.common.domain.DomainException;
 import com.kovan.shop.common.domain.Permissions;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -71,6 +72,22 @@ class IdentityModuleApiTest extends AuthApiTest {
         markDeleted(deleted);
         assertThat(identity.findCustomer(deleted)).isEmpty();
         assertThat(identity.findCustomer(UUID.randomUUID())).isEmpty();
+    }
+
+    @Test
+    void manyCustomersAreFoundAtOnce() {
+        String email = uniqueEmail();
+        UUID userId = registeredUser(email);
+        UUID banned = registeredUser(uniqueEmail());
+        setStatus(banned, "BANNED");
+        UUID deleted = registeredUser(uniqueEmail());
+        markDeleted(deleted);
+
+        assertThat(identity.findCustomers(Set.of(userId, banned, deleted, UUID.randomUUID())))
+                .contains(new CustomerAccount(userId, "Ayşe", "Yılmaz", email, false))
+                .extracting(CustomerAccount::id)
+                .containsExactlyInAnyOrder(userId, banned);
+        assertThat(identity.findCustomers(Set.of())).isEmpty();
     }
 
     /** Spec F5 §5: what counts is the account as it is now, not the access token. */

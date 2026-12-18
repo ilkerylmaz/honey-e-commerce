@@ -1,14 +1,15 @@
 import { Search } from 'lucide-react';
-import { type FormEvent, useId, useState } from 'react';
+import { type FormEvent, useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DayInput } from '@/shared/admin/DayInput';
 import { OrderStatus } from '@/shared/api/generated/model';
 import { Button } from '@/shared/ui/button';
 import { Checkbox } from '@/shared/ui/checkbox';
-import { type FieldControlProps, FormField } from '@/shared/ui/form-field';
+import { FormField } from '@/shared/ui/form-field';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import { NativeSelect } from '@/shared/ui/native-select';
-import { isDay, type OrderFilters } from '../lib/filters';
+import type { OrderFilters } from '../lib/filters';
 
 const STATUSES = Object.values(OrderStatus);
 
@@ -103,40 +104,5 @@ export function OrderFilterBar({ filters, onChange }: OrderFilterBarProps) {
         <Label htmlFor={refundId}>{t('adminOrders.list.refundOpenOnly')}</Label>
       </div>
     </section>
-  );
-}
-
-type DayInputProps = FieldControlProps & {
-  value: string;
-  min?: string;
-  max?: string;
-  onDay: (day: string) => void;
-};
-
-/** Reports whole days only: while a year is typed, the browser already offers dates like 0202. */
-function DayInput({ value, min, max, onDay, ...control }: DayInputProps) {
-  const [draft, setDraft] = useState(value);
-  const [shown, setShown] = useState(value);
-  // The filter changed elsewhere, such as by "back" or "clear".
-  if (shown !== value) {
-    setShown(value);
-    setDraft(value);
-  }
-
-  return (
-    <Input
-      {...control}
-      type="date"
-      value={draft}
-      min={min || undefined}
-      max={max || undefined}
-      onChange={(event) => {
-        const day = event.target.value;
-        setDraft(day);
-        if (day !== value && (day === '' || isDay(day))) {
-          onDay(day);
-        }
-      }}
-    />
   );
 }

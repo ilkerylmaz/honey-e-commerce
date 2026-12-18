@@ -8,3 +8,6 @@ export const ADMIN_USERS_PATH = '/admin/uyeler';
 
 export const adminUserPath = (userId: string) =>
   `${ADMIN_USERS_PATH}/${encodeURIComponent(userId)}`;
+
+/** What admins changed. */
+export const ADMIN_AUDIT_PATH = '/admin/islem-kayitlari';

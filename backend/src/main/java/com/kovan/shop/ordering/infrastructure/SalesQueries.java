@@ -38,8 +38,8 @@ public class SalesQueries {
                         FROM shop.orders o WHERE
                         """ + SOLD + "GROUP BY 1")
                 .param("zone", ShopTime.ZONE.getId())
-                .param("from", startOf(from))
-                .param("until", startOf(to.plusDays(1)))
+                .param("from", ShopTime.startOf(from))
+                .param("until", ShopTime.endOf(to))
                 .query((rs, row) -> new DailyRevenue(
                         rs.getObject("day", LocalDate.class), rs.getBigDecimal("revenue"), rs.getInt("order_count")))
                 .list();
@@ -51,8 +51,8 @@ public class SalesQueries {
                         SELECT o.status, count(*) AS order_count FROM shop.orders o
                         WHERE o.placed_at >= :from AND o.placed_at < :until GROUP BY o.status
                         """)
-                .param("from", startOf(from))
-                .param("until", startOf(to.plusDays(1)))
+                .param("from", ShopTime.startOf(from))
+                .param("until", ShopTime.endOf(to))
                 .query((rs, row) ->
                         new StatusCount(OrderStatus.valueOf(rs.getString("status")), rs.getInt("order_count")))
                 .list();
@@ -88,8 +88,8 @@ public class SalesQueries {
                             WHERE s.variant_id = t.variant_id ORDER BY s.placed_at DESC, s.id LIMIT 1) latest
                         ORDER BY t.pieces DESC, t.revenue DESC, t.variant_id
                         """)
-                .param("from", startOf(from))
-                .param("until", startOf(to.plusDays(1)))
+                .param("from", ShopTime.startOf(from))
+                .param("until", ShopTime.endOf(to))
                 .param("limit", limit)
                 .query((rs, row) -> {
                     String packaging = rs.getString("packaging");
@@ -116,9 +116,5 @@ public class SalesQueries {
                         OrderStatus.valueOf(rs.getString("status")),
                         rs.getBigDecimal("grand_total")))
                 .list();
-    }
-
-    private static OffsetDateTime startOf(LocalDate day) {
-        return day.atStartOfDay(ShopTime.ZONE).toOffsetDateTime();
     }
 }
