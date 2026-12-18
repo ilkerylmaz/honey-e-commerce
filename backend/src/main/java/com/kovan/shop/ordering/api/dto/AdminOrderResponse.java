@@ -35,6 +35,14 @@ public record AdminOrderResponse(
         @Schema(description = "Only once shipped") OrderShipmentResponse shipment,
         @Schema(description = "Only once delivered") Instant deliveredAt,
 
+        @Schema(description = "Only once its money went back")
+        Instant refundedAt,
+
+        @Schema(
+                requiredMode = Schema.RequiredMode.REQUIRED,
+                description = "The result of a refund is open: the order can not be moved on")
+        boolean refundOpen,
+
         @Schema(description = "Absent if the account was deleted")
         AdminOrderCustomerResponse customer,
 
@@ -65,6 +73,8 @@ public record AdminOrderResponse(
                 OrderPaymentResponse.of(order),
                 OrderShipmentResponse.of(order),
                 order.getDeliveredAt(),
+                order.getRefundedAt(),
+                order.isRefundOpen(),
                 AdminOrderCustomerResponse.of(view.customer()),
                 view.history().stream().map(OrderHistoryResponse::of).toList(),
                 view.legalAcceptances().stream()

@@ -43,4 +43,17 @@ class PaymentTransaction {
         this.providerTransactionId = providerTransactionId;
         this.paidPrice = paidPrice;
     }
+
+    /** Null for shipping. */
+    UUID getOrderItemId() {
+        return orderItemId;
+    }
+
+    String getProviderTransactionId() {
+        return providerTransactionId;
+    }
+
+    BigDecimal getPaidPrice() {
+        return paidPrice;
+    }
 }

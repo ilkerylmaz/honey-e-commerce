@@ -45,7 +45,8 @@ class OrdersTest extends OrderingApiTest {
         clock.advance(Duration.ofSeconds(1));
         String refunded = number(placed(checkout("249.00")));
         markPaid(refunded);
-        jdbc.sql("UPDATE shop.orders SET status = 'CANCELLED', cancelled_at = now() WHERE order_number = :number")
+        jdbc.sql(
+                        "UPDATE shop.orders SET status = 'CANCELLED', cancelled_at = now(), refunded_at = now() WHERE order_number = :number")
                 .param("number", refunded)
                 .update();
         clock.advance(Duration.ofSeconds(1));

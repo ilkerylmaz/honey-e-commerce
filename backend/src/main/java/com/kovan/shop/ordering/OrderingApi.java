@@ -45,4 +45,35 @@ public interface OrderingApi {
      * @param failure what the customer is told; null if there is nothing to tell
      */
     void paymentFailed(UUID orderId, PaymentFailure failure);
+
+    // --- refunds (spec F5 §5.3): they lock the order, neither its customer nor the cart ---
+
+    /**
+     * The order with this number, whosever it is: only for admins. Locks nothing.
+     *
+     * @throws DomainException 404 RESOURCE_NOT_FOUND
+     */
+    UUID orderId(String number);
+
+    /** Locks the order alone. Comes before the payment and the refund. */
+    void lockForRefund(UUID orderId);
+
+    /**
+     * Call it before the provider is told to give the money back. From then on the order can not be moved on, until
+     * {@link #refunded} or {@link #refundFailed}.
+     *
+     * @throws DomainException 409 ORDER_INVALID_TRANSITION if the order is not in a state for this purpose, 409
+     *     REFUND_IN_PROGRESS while another refund is open
+     */
+    void startRefund(UUID orderId, RefundPurpose purpose);
+
+    /**
+     * All the money went back: the order is cancelled or refunded, and the customer gets a mail.
+     *
+     * @param restock whether the ordered pieces go back into stock; locks their variants
+     */
+    void refunded(UUID orderId, UUID admin, boolean restock);
+
+    /** No money went back: the order can be moved on again. */
+    void refundFailed(UUID orderId);
 }

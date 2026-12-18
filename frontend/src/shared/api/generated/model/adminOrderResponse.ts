@@ -35,6 +35,10 @@ export interface AdminOrderResponse {
   shipment?: OrderShipmentResponse;
   /** Only once delivered */
   deliveredAt?: string;
+  /** Only once its money went back */
+  refundedAt?: string;
+  /** The result of a refund is open: the order can not be moved on */
+  refundOpen: boolean;
   /** Absent if the account was deleted */
   customer?: AdminOrderCustomerResponse;
   /** Oldest first */

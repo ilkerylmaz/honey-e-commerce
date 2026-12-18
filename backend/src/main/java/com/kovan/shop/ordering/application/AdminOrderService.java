@@ -29,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Everybody's orders, for admins (spec F5 §5.1, §5.2). Every change first asks whether the admin may still make it, then
  * locks the order and nothing else; of two admins who take the same step, the second gets 409 ORDER_INVALID_TRANSITION.
+ * While a refund is open the order does not move: 409 REFUND_IN_PROGRESS. The payment module cancels and refunds.
  * All of them throw 404 RESOURCE_NOT_FOUND for an unknown number.
  */
 @Service

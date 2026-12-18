@@ -1,7 +1,9 @@
 package com.kovan.shop.payment.infrastructure;
 
 import static com.kovan.shop.payment.infrastructure.IyzicoPaymentGateway.AUTHORIZE_PATH;
+import static com.kovan.shop.payment.infrastructure.IyzicoPaymentGateway.CANCEL_PATH;
 import static com.kovan.shop.payment.infrastructure.IyzicoPaymentGateway.INITIALIZE_PATH;
+import static com.kovan.shop.payment.infrastructure.IyzicoPaymentGateway.REFUND_PATH;
 import static com.kovan.shop.payment.infrastructure.IyzicoPaymentGateway.RETRIEVE_PATH;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -19,8 +21,10 @@ import com.kovan.shop.payment.application.CaptureResult;
 import com.kovan.shop.payment.application.CaptureResult.Captured;
 import com.kovan.shop.payment.application.InitializeResult;
 import com.kovan.shop.payment.application.PaymentGateway;
+import com.kovan.shop.payment.application.RefundResult;
 import com.kovan.shop.payment.application.ThreeDsCallback;
 import com.kovan.shop.payment.domain.CardDetails;
+import com.kovan.shop.payment.domain.RefundFailure;
 import com.kovan.shop.payment.domain.SensitiveText;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -392,5 +396,135 @@ class IyzicoPaymentGatewayTest {
 
         assertThat(gateway.verifyCallback(signed)).isTrue();
         assertThat(gateway.verifyCallback(unsigned)).isFalse();
+    }
+
+    // --- giving money back ---
+
+    private RefundResult cancel() {
+        return gateway.cancel(
+                new PaymentGateway.CancelCommand("KV-2026-000001-R1", "22416032", new BigDecimal("428.80"), "TRY"));
+    }
+
+    private RefundResult refund() {
+        return gateway.refund(new PaymentGateway.RefundCommand(
+                "KV-2026-000001-R1", "22416032", "24", new BigDecimal("379.80"), "TRY"));
+    }
+
+    private static String cancelled() {
+        return """
+                {"status": "success", "locale": "tr", "systemTime": 1685539494559, "paymentId": "22416032",
+                 "conversationId": "KV-2026-000001-R1", "price": 428.8, "currency": "TRY", "authCode": "1",
+                 "hostReference": "h", "cancelHostReference": "c-1"}
+                """;
+    }
+
+    private static String refunded() {
+        return """
+                {"status": "success", "locale": "tr", "systemTime": 1685539494559, "paymentId": "22416032",
+                 "paymentTransactionId": "24", "conversationId": "KV-2026-000001-R1", "price": 379.80,
+                 "currency": "TRY", "hostReference": "h", "refundHostReference": "r-1", "retryable": false,
+                 "signature": "%s"}
+                """.formatted(HmacSha256.hex(SECRET_KEY, "22416032:379.8:TRY:KV-2026-000001-R1"));
+    }
+
+    @Test
+    void whatIsSentToGiveMoneyBack() {
+        server.expect(requestTo(URL + CANCEL_PATH))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(content().json("""
+                        {"locale": "tr", "conversationId": "KV-2026-000001-R1", "paymentId": "22416032"}
+                        """, JsonCompareMode.STRICT))
+                .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo(URL + REFUND_PATH))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(content().json("""
+                        {"locale": "tr", "conversationId": "KV-2026-000001-R1", "paymentTransactionId": "24",
+                         "price": "379.80", "currency": "TRY"}
+                        """, JsonCompareMode.STRICT))
+                .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+
+        cancel();
+        refund();
+
+        server.verify();
+    }
+
+    @Test
+    void moneyThatWentBack() {
+        answer(CANCEL_PATH, cancelled());
+        answer(REFUND_PATH, refunded());
+
+        assertThat(cancel()).isEqualTo(new RefundResult.Refunded("c-1"));
+        assertThat(refund()).isEqualTo(new RefundResult.Refunded("r-1"));
+    }
+
+    /** iyzico does not sign it, so every part has to be what was asked for. Acceptance criterion 18 (spec F5). */
+    @ParameterizedTest
+    @CsvSource({
+        "'\"price\": 428.8', '\"price\": 428.7'",
+        "'\"price\": 428.8,', ''",
+        "22416032, 22416033",
+        "TRY, USD",
+        "000001-R1, 000002-R1"
+    })
+    void aCancellationOfSomethingElseIsNotTrusted(String right, String wrong) {
+        assertThat(cancelled()).contains(right);
+        answer(CANCEL_PATH, cancelled().replace(right, wrong));
+
+        assertThat(cancel()).isEqualTo(new RefundResult.Untrusted());
+    }
+
+    /** Acceptance criterion 18 (spec F5). The signature does not cover the item. */
+    @ParameterizedTest
+    @CsvSource({
+        "'\"price\": 379.80', '\"price\": 379.70'",
+        "22416032, 22416033",
+        "'\"24\"', '\"25\"'",
+        "TRY, USD",
+        "000001-R1, 000002-R1",
+        "'\"signature\"', '\"unsigned\"'"
+    })
+    void aRefundThatDoesNotFitIsNotTrusted(String right, String wrong) {
+        assertThat(refunded()).contains(right);
+        answer(REFUND_PATH, refunded().replace(right, wrong));
+
+        assertThat(refund()).isEqualTo(new RefundResult.Untrusted());
+    }
+
+    /** Rightly signed, but about less money than was asked for. */
+    @Test
+    void aSignedRefundOfAnotherAmountIsNotTrusted() {
+        answer(REFUND_PATH, """
+                {"status": "success", "paymentId": "22416032", "paymentTransactionId": "24", "price": 1.0,
+                 "conversationId": "KV-2026-000001-R1", "currency": "TRY", "signature": "%s"}
+                """.formatted(HmacSha256.hex(SECRET_KEY, "22416032:1:TRY:KV-2026-000001-R1")));
+
+        assertThat(refund()).isEqualTo(new RefundResult.Untrusted());
+    }
+
+    @Test
+    void refusedRefunds() {
+        answer(CANCEL_PATH, failure("10220"));
+        answer(REFUND_PATH, failure("10223"));
+        answer(REFUND_PATH, failure("10245"));
+
+        assertThat(cancel()).isEqualTo(new RefundResult.Refused(RefundFailure.REFUSED, "10220"));
+        assertThat(refund()).isEqualTo(new RefundResult.Refused(RefundFailure.TRY_TOMORROW, "10223"));
+        assertThat(refund()).isEqualTo(new RefundResult.Unclear("error code 10245", "10245"));
+    }
+
+    @Test
+    void noUsableAnswerToARefundIsUnclear() {
+        server.expect(requestTo(URL + CANCEL_PATH))
+                .andRespond(withStatus(HttpStatus.BAD_GATEWAY).body(failure("10220")));
+        answer(CANCEL_PATH, "");
+        answer(CANCEL_PATH, "{\"status\": \"failure\"}");
+        server.expect(requestTo(URL + REFUND_PATH)).andRespond(withException(new SocketTimeoutException("x")));
+
+        assertThat(cancel()).isEqualTo(new RefundResult.Unclear("HTTP 502", null));
+        assertThat(cancel()).isEqualTo(new RefundResult.Unclear("unreadable answer, HTTP 200", null));
+        assertThat(cancel()).isEqualTo(new RefundResult.Unclear("error code null", null));
+        assertThat(refund()).isEqualTo(new RefundResult.Unclear("no answer (SocketTimeoutException)", null));
+        server.verify();
     }
 }

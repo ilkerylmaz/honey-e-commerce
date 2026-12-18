@@ -12,7 +12,9 @@ public enum MailTemplate {
     ACCOUNT_LOCKED("account-locked"),
     ORDER_CONFIRMATION("order-confirmation"),
     ORDER_SHIPPED("order-shipped"),
-    ORDER_DELIVERED("order-delivered");
+    ORDER_DELIVERED("order-delivered"),
+    ORDER_CANCELLED("order-cancelled"),
+    ORDER_REFUNDED("order-refunded");
 
     private final String templateName;
 

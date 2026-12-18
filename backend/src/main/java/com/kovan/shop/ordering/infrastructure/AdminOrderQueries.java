@@ -48,7 +48,7 @@ public class AdminOrderQueries {
                         """
                         SELECT o.order_number, o.placed_at, o.status, o.shipping_address ->> 'fullName' AS recipient_name,
                                (SELECT sum(i.quantity) FROM shop.order_items i WHERE i.order_id = o.id) AS item_count,
-                               o.grand_total
+                               o.grand_total, o.refund_started_at IS NOT NULL AS refund_open
                         FROM shop.orders o
                         """ + where + "\nORDER BY o.placed_at DESC, o.id LIMIT :limit OFFSET :offset")
                 .params(params)
@@ -58,7 +58,8 @@ public class AdminOrderQueries {
                         OrderStatus.valueOf(rs.getString("status")),
                         rs.getString("recipient_name"),
                         rs.getInt("item_count"),
-                        rs.getBigDecimal("grand_total")))
+                        rs.getBigDecimal("grand_total"),
+                        rs.getBoolean("refund_open")))
                 .list();
         return new PageImpl<>(content, page, total);
     }
@@ -82,6 +83,9 @@ public class AdminOrderQueries {
         if (filter.userId() != null) {
             where.append("\n  AND o.user_id = :userId");
             params.put("userId", filter.userId());
+        }
+        if (filter.refundOpen()) {
+            where.append("\n  AND o.refund_started_at IS NOT NULL");
         }
         if (filter.q() != null) {
             // Accents are folded as in the catalog's search: that also makes one letter of I, İ, ı and i.

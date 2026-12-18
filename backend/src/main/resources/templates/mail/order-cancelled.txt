@@ -1,0 +1,13 @@
+[# th:if="${firstName != null}"][(#{mail.greeting(${firstName})})][/][# th:unless="${firstName != null}"][(#{mail.greeting.anonymous})][/]
+
+[(#{mail.order-cancelled.intro})]
+
+[(#{mail.order.number(${orderNumber})})]
+[(${refund})]
+[(#{mail.refund.delay})]
+
+[(#{mail.order.action})]:
+[(${link})]
+
+--
+[(#{mail.footer})]

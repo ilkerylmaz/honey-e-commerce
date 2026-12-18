@@ -10,6 +10,8 @@ import java.util.regex.Pattern;
  *
  * @param threeDSHtmlContent base64
  * @param paymentStatus only of /payment/detail
+ * @param paymentTransactionId only of a refund, like {@code refundHostReference}
+ * @param cancelHostReference only of a cancellation
  */
 record IyzicoResponse(
         String status,
@@ -26,6 +28,9 @@ record IyzicoResponse(
         String cardAssociation,
         String cardFamily,
         List<ItemTransaction> itemTransactions,
+        String paymentTransactionId,
+        String refundHostReference,
+        String cancelHostReference,
         String signature) {
 
     /** Fits payments.provider_error_code and is safe in a log. */
@@ -58,6 +63,11 @@ record IyzicoResponse(
                         signedAmount(paidPrice),
                         signedAmount(price)),
                 signature);
+    }
+
+    boolean isRefundSignedWith(String secretKey) {
+        return HmacSha256.matches(
+                HmacSha256.ofFields(secretKey, paymentId, signedAmount(price), currency, conversationId), signature);
     }
 
     /** iyzico signs amounts without trailing zeros: 50.00 as 50, 10.50 as 10.5. */

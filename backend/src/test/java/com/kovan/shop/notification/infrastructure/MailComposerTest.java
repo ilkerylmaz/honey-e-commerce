@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.kovan.shop.catalog.Packaging;
 import com.kovan.shop.notification.OrderConfirmation;
 import com.kovan.shop.notification.OrderProgress;
+import com.kovan.shop.notification.OrderRefund;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.List;
@@ -205,6 +206,48 @@ class MailComposerTest {
                 .contains("Sipariş no: KV-2026-000001")
                 .contains(LINK)
                 .doesNotContain("Arı Kargo");
+    }
+
+    @Test
+    void cancelledOrder() {
+        ComposedMail mail = composer.composeOrderRefund(
+                MailTemplate.ORDER_CANCELLED,
+                "Ayşe",
+                new OrderRefund("KV-2026-000001", new BigDecimal("1349.90"), "0008", LINK));
+
+        assertThat(mail.subject()).isEqualTo("Siparişiniz iptal edildi: KV-2026-000001");
+        assertThat(mail.text().replace("\r\n", "\n"))
+                .isEqualTo("""
+                        Merhaba Ayşe,
+
+                        Siparişiniz iptal edildi ve ödemeniz iade edildi.
+
+                        Sipariş no: KV-2026-000001
+                        İade edilen tutar: ₺1.349,90, **** 0008 numaralı kartınıza
+                        Tutarın hesabınıza yansıması bankanıza göre birkaç gün sürebilir.
+
+                        Siparişimi görüntüle:
+                        """ + LINK + """
+
+
+                        --
+                        Bu e-posta""" + mail.text().replace("\r\n", "\n").split("Bu e-posta", 2)[1]);
+        assertThat(mail.html()).contains("İade edilen tutar: ₺1.349,90, **** 0008 numaralı kartınıza");
+    }
+
+    @Test
+    void refundedOrder() {
+        ComposedMail mail = composer.composeOrderRefund(
+                MailTemplate.ORDER_REFUNDED,
+                null,
+                new OrderRefund("KV-2026-000001", new BigDecimal("249.00"), null, LINK));
+
+        assertThat(mail.subject()).isEqualTo("Siparişiniz iade edildi: KV-2026-000001");
+        for (String part : List.of(mail.text(), mail.html())) {
+            assertThat(part)
+                    .contains("Siparişinizin iadesi tamamlandı", "İade edilen tutar: ₺249,00", "birkaç gün sürebilir")
+                    .doesNotContain("****", "null");
+        }
     }
 
     /** An admin types them in. */

@@ -5,6 +5,7 @@ import com.kovan.shop.notification.MailRecipient;
 import com.kovan.shop.notification.NotificationApi;
 import com.kovan.shop.notification.OrderConfirmation;
 import com.kovan.shop.notification.OrderProgress;
+import com.kovan.shop.notification.OrderRefund;
 import com.kovan.shop.notification.infrastructure.ComposedMail;
 import com.kovan.shop.notification.infrastructure.MailComposer;
 import com.kovan.shop.notification.infrastructure.MailSettings;
@@ -96,6 +97,20 @@ class MailNotificationService implements NotificationApi {
     @Override
     public void sendOrderDelivered(MailRecipient recipient, OrderProgress order) {
         sendProgress(MailTemplate.ORDER_DELIVERED, recipient, order);
+    }
+
+    @Override
+    public void sendOrderCancelled(MailRecipient recipient, OrderRefund order) {
+        sendRefund(MailTemplate.ORDER_CANCELLED, recipient, order);
+    }
+
+    @Override
+    public void sendOrderRefunded(MailRecipient recipient, OrderRefund order) {
+        sendRefund(MailTemplate.ORDER_REFUNDED, recipient, order);
+    }
+
+    private void sendRefund(MailTemplate template, MailRecipient recipient, OrderRefund order) {
+        sendNow(template, recipient, () -> composer.composeOrderRefund(template, recipient.firstName(), order));
     }
 
     private void sendProgress(MailTemplate template, MailRecipient recipient, OrderProgress order) {

@@ -8,6 +8,8 @@ import type { OrderImageResponse } from './orderImageResponse';
 import type { Packaging } from './packaging';
 
 export interface AdminOrderItemResponse {
+  /** Refunds name their items by it */
+  id: string;
   /** As it was when the order was placed */
   sku: string;
   productName: string;

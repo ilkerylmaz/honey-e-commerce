@@ -14,6 +14,7 @@ import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -186,6 +187,11 @@ public class Payment {
         return orderId;
     }
 
+    /** 1, 2, ... within the order. */
+    public int getAttemptNo() {
+        return attemptNo;
+    }
+
     public PaymentProvider getProvider() {
         return provider;
     }
@@ -223,6 +229,25 @@ public class Payment {
     /** Null unless failed. */
     public FailureCode getFailureCode() {
         return failureCode;
+    }
+
+    /** The provider's own code; null if it gave none. */
+    public String getProviderErrorCode() {
+        return providerErrorCode;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    /** Null until it has succeeded or failed. */
+    public Instant getCompletedAt() {
+        return completedAt;
+    }
+
+    /** What was charged, item by item. Empty unless paid. */
+    List<PaymentTransaction> getTransactions() {
+        return Collections.unmodifiableList(transactions);
     }
 
     /** Null unless the provider was or is told to charge the card. */

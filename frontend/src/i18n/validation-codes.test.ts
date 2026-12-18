@@ -50,7 +50,7 @@ const F4_FIELD_CODES = [
 ];
 
 // errors[].code values the F5 admin endpoints add (spec F5-admin §7).
-const F5_FIELD_CODES = ['SHIPMENT_INVALID_CHARACTERS'];
+const F5_FIELD_CODES = ['SHIPMENT_INVALID_CHARACTERS', 'REASON_INVALID_CHARACTERS'];
 
 describe('field error messages', () => {
   it('has a message for every F1 field code', () => {

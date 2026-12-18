@@ -9,6 +9,8 @@ import com.kovan.shop.catalog.CatalogFixtures.CategoryRow;
 import com.kovan.shop.catalog.CatalogFixtures.ProductRow;
 import com.kovan.shop.catalog.CatalogFixtures.Variant;
 import com.kovan.shop.common.api.ratelimit.RateLimiter;
+import com.kovan.shop.common.domain.Permissions;
+import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -40,6 +42,7 @@ public abstract class OrderingApiTest extends IntegrationTest {
 
     protected static final String CHECKOUT = "/api/v1/checkout";
     protected static final String ORDERS = "/api/v1/orders";
+    protected static final String ADMIN_ORDERS = "/api/v1/admin/orders";
 
     @Autowired
     protected MockMvcTester mvc;
@@ -90,6 +93,15 @@ public abstract class OrderingApiTest extends IntegrationTest {
                 .query(UUID.class)
                 .single();
         return new Buyer(id, address(id, "Çiçek Sokak No 1"));
+    }
+
+    /** An account that really has the role. */
+    protected UUID newAdmin() {
+        UUID id = buyer().id();
+        jdbc.sql("INSERT INTO shop.user_roles (user_id, role_id) SELECT :id, id FROM shop.roles WHERE code = 'ADMIN'")
+                .param("id", id)
+                .update();
+        return id;
     }
 
     protected UUID address(UUID userId, String addressLine) {
@@ -186,6 +198,16 @@ public abstract class OrderingApiTest extends IntegrationTest {
                         """).param("number", number).query(String.class).list();
     }
 
+    /** "ACTION before after" of what was logged about the order, oldest first. */
+    protected List<String> logs(String number) {
+        return jdbc.sql("""
+                        SELECT action || ' ' || before::text || ' ' || after::text FROM shop.audit_logs
+                        WHERE entity_type = 'ORDER' AND entity_label = :number
+                          AND entity_id = (SELECT id FROM shop.orders WHERE order_number = :number)
+                        ORDER BY created_at
+                        """).param("number", number).query(String.class).list();
+    }
+
     /** As after the 3D Secure step, while the bank is asked for the money (spec F4 §5.3). */
     protected void startCapture(String number) {
         jdbc.sql("UPDATE shop.orders SET capture_started_at = now() WHERE order_number = :number")
@@ -239,6 +261,17 @@ public abstract class OrderingApiTest extends IntegrationTest {
         var request = mvc.method(method).uri(path);
         if (who != null) {
             request = request.header(HttpHeaders.AUTHORIZATION, "Bearer " + token(who.id()));
+        }
+        return request.exchange();
+    }
+
+    /** @param path below {@link #ADMIN_ORDERS}, taken as written: query strings are already encoded */
+    protected MvcTestResult asAdmin(UUID who, HttpMethod method, String path, String body) {
+        var request = mvc.method(method)
+                .uri(URI.create(ADMIN_ORDERS + path))
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token(who, Permissions.ORDER_MANAGE));
+        if (body != null) {
+            request = request.contentType(MediaType.APPLICATION_JSON).content(body);
         }
         return request.exchange();
     }

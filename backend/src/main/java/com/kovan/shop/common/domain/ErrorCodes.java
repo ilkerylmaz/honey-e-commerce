@@ -51,5 +51,10 @@ public final class ErrorCodes {
     public static final String PAYMENT_CARD_REJECTED = "PAYMENT_CARD_REJECTED";
     public static final String PAYMENT_PROVIDER_UNAVAILABLE = "PAYMENT_PROVIDER_UNAVAILABLE";
 
+    public static final String REFUND_IN_PROGRESS = "REFUND_IN_PROGRESS";
+    public static final String REFUND_PROVIDER_MISMATCH = "REFUND_PROVIDER_MISMATCH";
+    public static final String REFUND_NOT_OPEN = "REFUND_NOT_OPEN";
+    public static final String REFUND_PARTLY_DONE = "REFUND_PARTLY_DONE";
+
     private ErrorCodes() {}
 }

@@ -1,6 +1,7 @@
 package com.kovan.shop.payment.infrastructure;
 
 import com.kovan.shop.ordering.PaymentFailure;
+import com.kovan.shop.payment.domain.RefundFailure;
 import java.util.Optional;
 import java.util.Set;
 
@@ -13,7 +14,27 @@ final class IyzicoErrors {
      */
     private static final Set<String> UNCLEAR = Set.of("10202", "10204", "10214", "10219", "10240", "10241", "10242");
 
+    /**
+     * Of a refund (spec F5 §5.3): also a system error of iyzico (1, 2), and more refunded than was paid (10245), which
+     * could mean that the money went back before.
+     */
+    private static final Set<String> UNCLEAR_FOR_REFUND = Set.of("1", "2", "10245");
+
     private IyzicoErrors() {}
+
+    /** Empty if the money may have gone back. Any other code, whatever the reason, says that it did not. */
+    static Optional<RefundFailure> refundRefusal(String code) {
+        if (code == null || UNCLEAR.contains(code) || UNCLEAR_FOR_REFUND.contains(code)) {
+            return Optional.empty();
+        }
+        return Optional.of(
+                switch (code) {
+                    // The bank has not closed the day of the payment yet.
+                    case "10223" -> RefundFailure.TRY_TOMORROW;
+                    case "10237" -> RefundFailure.NOT_REFUNDABLE;
+                    default -> RefundFailure.REFUSED;
+                });
+    }
 
     /** Empty unless the code says that the card was surely not charged and that the card is the reason. */
     static Optional<PaymentFailure> refusal(String code) {

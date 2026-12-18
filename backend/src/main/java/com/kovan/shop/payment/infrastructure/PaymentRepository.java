@@ -23,6 +23,8 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
 
     boolean existsByOrderIdAndIdempotencyKey(UUID orderId, UUID idempotencyKey);
 
+    List<Payment> findByOrderIdOrderByAttemptNo(UUID orderId);
+
     @Query("SELECT COALESCE(MAX(p.attemptNo), 0) FROM Payment p WHERE p.orderId = :orderId")
     int lastAttemptNo(@Param("orderId") UUID orderId);
 

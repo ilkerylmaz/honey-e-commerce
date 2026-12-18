@@ -2,6 +2,7 @@ package com.kovan.shop.notification.infrastructure;
 
 import com.kovan.shop.notification.OrderConfirmation;
 import com.kovan.shop.notification.OrderProgress;
+import com.kovan.shop.notification.OrderRefund;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.Duration;
@@ -97,6 +98,23 @@ public class MailComposer {
         variables.put("orderNumber", order.orderNumber());
         variables.put("carrier", singleLine(order.carrier()));
         variables.put("trackingNumber", singleLine(order.trackingNumber()));
+        variables.put("link", order.link());
+        return compose(template, firstName, variables, order.orderNumber());
+    }
+
+    /**
+     * @param template {@link MailTemplate#ORDER_CANCELLED} or {@link MailTemplate#ORDER_REFUNDED}
+     * @param firstName as in {@link #compose}
+     */
+    public ComposedMail composeOrderRefund(MailTemplate template, String firstName, OrderRefund order) {
+        String amount = money(order.amount());
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("orderNumber", order.orderNumber());
+        variables.put(
+                "refund",
+                order.cardLast4() == null
+                        ? text("mail.refund.amount", amount)
+                        : text("mail.refund.amount-to-card", amount, order.cardLast4()));
         variables.put("link", order.link());
         return compose(template, firstName, variables, order.orderNumber());
     }

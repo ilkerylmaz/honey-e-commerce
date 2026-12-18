@@ -74,7 +74,8 @@ class AdminOrderListTest extends AdminOrderApiTest {
     void ordersClosedUnpaidComeOnlyIfAskedFor() {
         String paid = next();
         String refunded = next();
-        jdbc.sql("UPDATE shop.orders SET status = 'CANCELLED', cancelled_at = now() WHERE order_number = :number")
+        jdbc.sql("UPDATE shop.orders SET status = 'CANCELLED', cancelled_at = now(), refunded_at = now()"
+                        + " WHERE order_number = :number")
                 .param("number", refunded)
                 .update();
         String cancelled = unpaid();
@@ -91,6 +92,21 @@ class AdminOrderListTest extends AdminOrderApiTest {
         assertThat(numbers(list("&status=CANCELLED"))).containsExactly(cancelled, refunded);
         assertThat(numbers(list("&status=PAID&status=EXPIRED"))).containsExactly(expired, paid);
         assertThat(numbers(list("&status=PAID,PENDING_PAYMENT"))).containsExactly(pending, paid);
+    }
+
+    @Test
+    void openRefunds() {
+        String done = next();
+        String open = next();
+        jdbc.sql("UPDATE shop.orders SET refund_started_at = now() WHERE order_number = :number")
+                .param("number", open)
+                .update();
+
+        assertThat(numbers(list("&refundOpen=true"))).containsExactly(open);
+        assertThat(numbers(list("&refundOpen=true&status=PREPARING"))).isEmpty();
+        JsonNode all = list("&refundOpen=false").path("content");
+        assertThat(all.findValuesAsString("number")).containsExactly(open, done);
+        assertThat(all.findValuesAsString("refundOpen")).containsExactly("true", "false");
     }
 
     private String unpaid() {

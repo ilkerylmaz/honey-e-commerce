@@ -80,7 +80,7 @@ Bugün `PAID` sonrasına geçmiş sipariş olamaz (uç yok), bu yüzden kısıtl
 
 | Tablo | Kolonlar ve kısıtlar |
 |---|---|
-| `refunds` | `id` PK · `payment_id` FK · `refund_no` (sipariş içinde 1, 2, …; **unique** `(payment_id, refund_no)`) · `purpose` (`CANCELLATION` / `RETURN`) · `method` (`CANCEL` / `REFUND`) · `amount` · `status` (`PENDING` / `SUCCEEDED` / `FAILED`) · `restock` boolean · `reason` varchar(500) · `failure_code` varchar(40) NULL · `provider_error_code` varchar(20) NULL · `provider_ref` varchar(64) NULL · `created_by` FK → `users` · `resolved_by` NULL FK → `users` (sonucu elle işaretleyen) · `created_at` · `last_request_at`, `completed_at` NULL · `version` |
+| `refunds` | `id` PK · `payment_id` FK · `refund_no` (sipariş içinde 1, 2, …; **unique** `(payment_id, refund_no)`) · `purpose` (`CANCELLATION` / `RETURN`) · `method` (`CANCEL` / `REFUND`) · `amount` · `status` (`PENDING` / `SUCCEEDED` / `FAILED`) · `restock` boolean · `reason` varchar(500) · `failure_code` varchar(40) NULL · `provider_error_code` varchar(20) NULL · `provider_ref` varchar(64) NULL · `created_by` FK → `users` · `resolved_by` NULL FK → `users` (sonucu elle işaretleyen) · `created_at` · `last_request_at` · `completed_at` NULL · `version` |
 | `refund_items` | `id` PK · `refund_id` FK · `payment_transaction_id` FK · `amount` · `status` (`PENDING` / `UNCLEAR` / `SUCCEEDED` / `FAILED`) · `provider_ref` NULL · `provider_error_code` NULL. **Unique** `(refund_id, payment_transaction_id)` |
 
 - Kısmi unique indeks: `refunds(payment_id) WHERE status IN ('PENDING', 'SUCCEEDED')`. Aynı ödemenin iki kez iade edilmesini veritabanı da engeller.
@@ -120,7 +120,7 @@ Listeler sayfalıdır: varsayılan 20, en çok 100.
 - **Filtreler:** `status` (birden çok), `from` ve `to` (sipariş günü, ikisi de dahil), `userId`, `refundOpen=true`, `q`.
 - `q` 2–100 karakterdir; sipariş numarasında ya da alıcı adında geçen metni arar, büyük/küçük harf ve Türkçe karakter ayırmaz (ışık = IŞIK = isik). `%` ve `_` düz karakterdir. E-postayla arama üye sayfasındadır.
 - `status` verilmezse hiç ödenmeden kapanan siparişler (`EXPIRED`, ödenmemiş `CANCELLED`) gelmez; istenirse gelir.
-- **Detay:** müşterinin gördüğü `Order` alanları ve ek olarak satırlarda `sku`, `customer` (`id`, ad, e-posta; hesap silindiyse `null`), `history[]` (durumlar, zaman, neden, değiştiren: müşteri / admin / sistem), `legalAcceptances[]` (belge, sürüm, zaman), `refundOpen`.
+- **Detay:** müşterinin gördüğü `Order` alanları ve ek olarak satırlarda `id` (iade kalemleri bununla eşlenir) ve `sku`, `customer` (`id`, ad, e-posta; hesap silindiyse `null`), `history[]` (durumlar, zaman, neden, değiştiren: müşteri / admin / sistem), `legalAcceptances[]` (belge, sürüm, zaman), `refundOpen`.
 - `GET …/payments`: ödeme denemeleri (no, durum, tutar, kartın son dört hanesi, hata kodu, iyzico ödeme numarası, zaman) ve iadeler (§5.3 alanları, kalemleriyle, açan adminin e-postasıyla). iyzico numaraları, adminin kaydı iyzico panelinde bulabilmesi içindir.
 
 ### 5.2 Durumun ilerletilmesi
@@ -133,23 +133,23 @@ Listeler sayfalıdır: varsayılan 20, en çok 100.
 
 ### 5.3 İptal ve iade
 
-Gövde: `cancellation` → `{reason}`, `refund` → `{reason, restock}`. `reason` 3–500 karakterdir, yalnızca panelde görünür.
+Gövde: `cancellation` → `{reason}`, `refund` → `{reason, restock}`. `reason` 3–500 karakter, tek satırdır (`REASON_INVALID_CHARACTERS`), yalnızca panelde görünür. `restock` zorunludur.
 
 **Başlatma** (tek transaction):
 1. Canlı yetki denetimi (§5), sonra sipariş kilitlenir. İptal `PAID` ya da `PREPARING`, iade `DELIVERED` ister; değilse `409 ORDER_INVALID_TRANSITION`. `refund_started_at` doluysa `409 REFUND_IN_PROGRESS`.
 2. Siparişin `SUCCEEDED` ödemesi kilitlenir. Ödemenin sağlayıcısı uygulamada seçili olan değilse (ör. mock ile ödenmiş sipariş, iyzico seçili) `409 REFUND_PROVIDER_MISMATCH`.
 3. Yöntem seçilir: ödeme bugün alındıysa (`paid_at`, İstanbul günü) `CANCEL`, değilse `REFUND`.
-4. `refunds` `PENDING` açılır, `REFUND` ise kalemleriyle; `refund_started_at` dolar. Commit.
+4. `refunds` `PENDING` açılır, `REFUND` ise kalemleriyle; `refund_started_at` dolar. İlk çağrı da burada kaydedilir (`last_request_at`, kalemde `UNCLEAR`). Commit.
 
-**Çağrı** (transaction dışında): `CANCEL` tek çağrıdır. `REFUND`, kalemleri sırayla gönderir; her çağrıdan önce kalem kilit altında yeniden okunur, `SUCCEEDED` ise atlanır. Çağrıdan **önce** `last_request_at` ve kalemde `UNCLEAR` yazılıp commit edilir, sonuç gelince yerine geçer. Böylece uygulama çağrı sırasında kapanırsa kalem "hiç gönderilmemiş" sanılmaz; yapılmış iadeler de kayıtlı kalır. `CANCEL`'da aynı işi dolu `last_request_at` görür.
+**Çağrı** (transaction dışında): `CANCEL` tek çağrıdır. `REFUND`, kalemleri sırayla gönderir; her çağrıdan önce kalem kilit altında yeniden okunur, `SUCCEEDED` ise atlanır. Çağrıdan **önce** `last_request_at` ve kalemde `UNCLEAR` yazılıp commit edilir, sonuç gelince yerine geçer. Böylece uygulama çağrı sırasında kapanırsa kalem "hiç gönderilmemiş" sanılmaz; yapılmış iadeler de kayıtlı kalır. `CANCEL`'da her yeniden deneme, öncekinin belirsiz kaldığını varsayar. Arada başka bir admin yeniden denediyse eski çağrının geç gelen yanıtı yalnızca başarıysa işlenir.
 
 **Sonuç:**
 
 | iyzico'nun yanıtı | İptal (`CANCEL`) ya da kalem |
 |---|---|
 | Başarılı; tutar, para birimi, ödeme numarası ve (iadede) imza doğru | `SUCCEEDED` |
-| Daha önce belirsiz kalmış bir çağrısı yokken açık ret: hata kodu var, belirsiz kodlardan (F4 §5.5) ve `10245`'ten değil | `FAILED` |
-| Zaman aşımı, bağlantı hatası, `5xx`, okunamayan yanıt, belirsiz banka kodları, `10245` | `UNCLEAR` |
+| Daha önce belirsiz kalmış bir çağrısı yokken açık ret: hata kodu var, belirsiz kodlardan (F4 §5.5), iyzico'nun sistem hatalarından (`1`, `2`) ve `10245`'ten değil | `FAILED` |
+| Zaman aşımı, bağlantı hatası, `5xx`, okunamayan yanıt, belirsiz banka kodları, `1`, `2`, `10245` | `UNCLEAR` |
 | Başarılı ama tutar ya da imza tutmuyor | `UNCLEAR`, ERROR loglanır |
 | Sonucu belirsiz kalmış bir çağrının yeniden denemesinde herhangi bir hata | `UNCLEAR`: hata, ilk çağrının başarılı olmasından gelebilir |
 
@@ -228,7 +228,7 @@ Geçişler F4 §6'da tanımlıdır ve `OrderStatus`'ta yazılıdır; bu fazda de
 | `USER_SELF_CHANGE` | 409 | Admin kendi hesabını engelleyemez, kendi rolünü alamaz |
 | `USER_STATUS_CONFLICT` | 409 | Hesabın durumu bu işleme uygun değil |
 
-Var olan kodlar: `ORDER_INVALID_TRANSITION`, `ACCOUNT_LAST_ADMIN` (anlamı engelleme ve rol almayı da kapsar), `AUTH_ACCOUNT_DISABLED`, `AUTH_ACCESS_DENIED`. Alan kodu: `SHIPMENT_INVALID_CHARACTERS`. Kodlar `docs/api-conventions.md` ve `tr.json`'a girdikleri PR'da eklenir.
+Var olan kodlar: `ORDER_INVALID_TRANSITION`, `ACCOUNT_LAST_ADMIN` (anlamı engelleme ve rol almayı da kapsar), `AUTH_ACCOUNT_DISABLED`, `AUTH_ACCESS_DENIED`. Alan kodları: `SHIPMENT_INVALID_CHARACTERS`, `REASON_INVALID_CHARACTERS`. Kodlar `docs/api-conventions.md` ve `tr.json`'a girdikleri PR'da eklenir.
 
 ## 8. Modüller
 
@@ -239,7 +239,7 @@ Yeni bağımlılıklar: `payment → identity`, `audit → identity`, `admin →
 | `common.domain.AdminAction` (yeni, arayüz) | Yapan, işlem, varlık türü, id, etiket, `before`, `after`. `CatalogAdminAction` bunu uygular; `ordering`, `payment`, `identity` ve `cart` kendi kayıtlarıyla uygular. `audit` yalnızca bu arayüzü dinler, hiçbir modülün kaydını tanımaz |
 | `identity.IdentityApi` | Canlı yetki denetimi (kullanıcı, izin) · birden çok hesabı id ile okuma |
 | `identity.UserBanned` (yeni event) | Engellenen ve engelleyen id |
-| `ordering.OrderingApi` | İade başlat (numara, amaç → sipariş id'si), iade kesinleşti (yapan, stok dönsün mü), iade olmadı. Üçü de çağıranın transaction'ını ister; üye ve sepet kilitlenmez |
+| `ordering.OrderingApi` | Numaradan sipariş id'si, yalnızca siparişi kilitle, iade başlat (amaç), iade kesinleşti (yapan, stok dönsün mü), iade olmadı. Hepsi çağıranın transaction'ını ister; üye ve sepet kilitlenmez |
 | `ordering.SalesApi` (yeni) | §5.6'daki satış verileri |
 | `ordering.OrderStatusChanged` (yeni event) | Sipariş id'si ve yeni durum |
 | `catalog.CatalogApi` | Düşük stoklu varyantlar ve sayısı |
@@ -257,13 +257,13 @@ Eklenen iki metot: `cancel` (ödemenin tamamı) ve `refund` (tek ödeme kalemi).
 | İptal | `POST /payment/cancel`, `paymentId`. Tutar almaz, her zaman tamamı. Bankaların çoğunda ödeme günü içinde, gün sonundan önce |
 | İade | `POST /payment/refund`, `paymentTransactionId`, `price`, `currency`. 365 gün içinde, 7/24. `price` kalemin kalan tutarını aşamaz |
 | V2 iade | `POST /v2/payment/refund`, `paymentId` ile. **Kullanılmaz:** iyzico çok ürünlü sepette önermiyor |
-| İmza | İade: `paymentId, price, currency, conversationId` (HMAC-SHA256, F4'teki normalleştirme). **İptal yanıtında imza belgelenmemiş;** ödeme numarası, tutar, para birimi ve `conversationId` karşılaştırılır |
+| İmza | İade: `paymentId, price, currency, conversationId` (HMAC-SHA256, F4'teki normalleştirme). **İptal yanıtında imza yok** (dokümandaki yanıt şeması, 2026-12-18); ödeme numarası, tutar, para birimi ve `conversationId` karşılaştırılır |
 | `conversationId` | `{orderNumber}-R{refundNo}` |
 | Hata kodları | `10223` gün sonu yapılmalı (aynı gün iadede gelebilir) · `10237` banka kartına iade yapılamaz · `10245` iade toplamı kalem tutarını aşıyor · `5086` ödeme bulunamadı |
 | Tekrar | Servislerin çoğu idempotent değil; "zaten iptal edildi" için belgelenmiş kod yok |
 | Test kartı | `5406670000000009`: ödeme başarılı, iptal ve iade başarısız |
 
-`10237` ve `10245`'in tam metni doküman sayfasının uzunluğu nedeniyle özetten alındı; 5.1b'de hata kodu listesinden doğrulanır.
+Kodlar 2026-12-18'de hata kodu listesinden doğrulandı. İade referansı iptalde `cancelHostReference`, iadede `refundHostReference` alanındadır.
 
 **Mock:** aynı sonuçları üretir. `5406670000000009` ödemeyi kabul eder, iptal ve iadeyi reddeder. Uygulama yeniden başlayınca ödemeleri unuttuğu için tanımadığı ödemenin iadesini başarılı sayar.
 
@@ -365,6 +365,6 @@ Sırayla; her biri ayrı PR.
 |---|---|
 | iyzico iptalinin saat sınırı; gece yarısına yakın ödeme | 5.1b, sandbox. Ret gelirse sipariş değişmez, ertesi gün iade denenir |
 | Zaten iptal ya da iade edilmiş ödemeye ikinci isteğin yanıtı | 5.1b, sandbox. Güvenilir bir kod çıkarsa yeniden denemede başarı sayılabilir, spec güncellenir |
-| İptal yanıtında imza gerçekten yok mu | 5.1b, sandbox. Varsa doğrulanır |
+| İptal yanıtında imza gerçekten yok mu | 5.1b, sandbox. Dokümana göre yok; gelirse doğrulanır |
 | İade edilmiş ödemenin `/payment/detail`'de nasıl göründüğü | 5.1b, sandbox. Sonuç oradan okunabiliyorsa açık iadeler için "sonucu sor" eklenmesi ayrıca kararlaştırılır |
 | İşlem kayıtlarının ve IP'nin saklama süresi (KVKK) | Gerçek müşteriyle canlıya çıkarken |

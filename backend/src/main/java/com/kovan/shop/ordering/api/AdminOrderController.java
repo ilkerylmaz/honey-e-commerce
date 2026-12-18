@@ -77,7 +77,7 @@ class AdminOrderController {
     @ApiResponse(responseCode = "401", description = "AUTH_UNAUTHENTICATED")
     @ApiResponse(responseCode = "403", description = DENIED)
     @ApiResponse(responseCode = "404", description = "RESOURCE_NOT_FOUND")
-    @ApiResponse(responseCode = "409", description = "ORDER_INVALID_TRANSITION (not PAID)")
+    @ApiResponse(responseCode = "409", description = "ORDER_INVALID_TRANSITION (not PAID), REFUND_IN_PROGRESS")
     @PostMapping("/{number}/preparation")
     AdminOrderResponse adminPrepareOrder(
             @Parameter(hidden = true) @AuthenticationPrincipal Jwt principal, @PathVariable String number) {
@@ -90,7 +90,7 @@ class AdminOrderController {
     @ApiResponse(responseCode = "401", description = "AUTH_UNAUTHENTICATED")
     @ApiResponse(responseCode = "403", description = DENIED)
     @ApiResponse(responseCode = "404", description = "RESOURCE_NOT_FOUND")
-    @ApiResponse(responseCode = "409", description = "ORDER_INVALID_TRANSITION (not PREPARING)")
+    @ApiResponse(responseCode = "409", description = "ORDER_INVALID_TRANSITION (not PREPARING), REFUND_IN_PROGRESS")
     @PostMapping(path = "/{number}/shipment", consumes = MediaType.APPLICATION_JSON_VALUE)
     AdminOrderResponse adminShipOrder(
             @Parameter(hidden = true) @AuthenticationPrincipal Jwt principal,

@@ -7,9 +7,11 @@ import com.kovan.shop.ordering.PaymentFailure;
 import com.kovan.shop.payment.application.CaptureResult;
 import com.kovan.shop.payment.application.InitializeResult;
 import com.kovan.shop.payment.application.PaymentGateway;
+import com.kovan.shop.payment.application.RefundResult;
 import com.kovan.shop.payment.application.ThreeDsCallback;
 import com.kovan.shop.payment.application.ThreeDsSimulator;
 import com.kovan.shop.payment.domain.PaymentProvider;
+import com.kovan.shop.payment.domain.RefundFailure;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -26,7 +28,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * application ({@link ThreeDsSimulator}); the callback it sends has iyzico's fields and signature.
  *
  * <p>Payments are kept in memory, without card numbers. After a restart the gateway says about an older payment that it
- * was never told to charge it, which is true enough.
+ * was never told to charge it, which is true enough, and gives its money back.
  */
 public final class MockPaymentGateway implements PaymentGateway, ThreeDsSimulator {
 
@@ -35,6 +37,9 @@ public final class MockPaymentGateway implements PaymentGateway, ThreeDsSimulato
 
     /** Protects nothing: whoever runs the simulation can make every payment succeed anyway. */
     private static final String SIGNING_KEY = "mock";
+
+    /** iyzico's code for "not accepted". */
+    private static final String REFUSED = "10220";
 
     private static final String CONVERSATION_DATA = "mock-conversation-data";
 
@@ -137,6 +142,23 @@ public final class MockPaymentGateway implements PaymentGateway, ThreeDsSimulato
                 payment.card.association(),
                 null,
                 items);
+    }
+
+    @Override
+    public RefundResult cancel(CancelCommand command) {
+        return giveBack(command.providerPaymentId(), command.conversationId());
+    }
+
+    @Override
+    public RefundResult refund(RefundCommand command) {
+        return giveBack(command.providerPaymentId(), command.conversationId());
+    }
+
+    private RefundResult giveBack(String providerPaymentId, String reference) {
+        MockPayment payment = payments.getIfPresent(providerPaymentId);
+        return payment != null && payment.card == MockCard.NEVER_REFUNDED
+                ? new RefundResult.Refused(RefundFailure.REFUSED, REFUSED)
+                : new RefundResult.Refunded("mock-" + reference);
     }
 
     private static CaptureResult.Captured.Item charged(

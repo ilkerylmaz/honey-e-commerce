@@ -5,9 +5,13 @@ import com.kovan.shop.catalog.Packaging;
 import com.kovan.shop.ordering.domain.OrderItem;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
+import java.util.UUID;
 
 /** A line of an order for admins: what the customer sees ({@link OrderItemResponse}) and the SKU. */
 public record AdminOrderItemResponse(
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Refunds name their items by it")
+        UUID id,
+
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "As it was when the order was placed")
         String sku,
 
@@ -34,6 +38,7 @@ public record AdminOrderItemResponse(
     /** @param coverImage may be null */
     static AdminOrderItemResponse of(OrderItem item, CatalogImage coverImage) {
         return new AdminOrderItemResponse(
+                item.getId(),
                 item.getSku(),
                 item.getProductName(),
                 item.getProductSlug(),
