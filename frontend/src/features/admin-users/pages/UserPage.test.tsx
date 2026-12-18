@@ -91,6 +91,16 @@ describe('UserPage', () => {
     await waitFor(() => expect(actionButtons()).not.toEqual([]));
     expect(screen.queryByRole('heading', { name: text.orders.title })).not.toBeInTheDocument();
     expect(ordersAsked).toEqual([]);
+    expect(screen.queryByRole('link', { name: tr.admin.history })).not.toBeInTheDocument();
+  });
+
+  it('links to what admins did with the account, only with audit:read', async () => {
+    await open(account(), { permissions: ['audit:read'] });
+
+    expect(await screen.findByRole('link', { name: tr.admin.history })).toHaveAttribute(
+      'href',
+      `/admin/islem-kayitlari?type=USER&entity=${USER_ID}`,
+    );
   });
 
   it('shows why, when and by whom an account was banned', async () => {

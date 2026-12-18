@@ -7,9 +7,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 /** An order for admins: what the customer sees ({@link OrderResponse}), who that is, and what happened when. */
 public record AdminOrderResponse(
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "The order in the audit log")
+        UUID id,
+
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "KV-2026-000123")
         String number,
 
@@ -54,6 +58,7 @@ public record AdminOrderResponse(
     public static AdminOrderResponse of(AdminOrderView view) {
         Order order = view.order().order();
         return new AdminOrderResponse(
+                order.getId(),
                 order.getNumber(),
                 order.getStatus(),
                 order.getPlacedAt(),

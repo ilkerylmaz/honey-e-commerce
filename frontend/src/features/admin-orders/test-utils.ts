@@ -14,6 +14,7 @@ import { adminOrderRoutes } from './routes';
 export const ORDERS_API = `${API}/admin/orders`;
 export const NUMBER = 'KV-2026-000007';
 export const PAGE = `/admin/siparisler/${NUMBER}`;
+export const ORDER_ID = '66666666-7777-8888-9999-000000000000';
 export const CUSTOMER_ID = '11111111-2222-3333-4444-555555555555';
 
 /** The order pages for a signed-in admin, without the app's layout and guards. */
@@ -53,6 +54,7 @@ export function summary(
 
 export function order(overrides: Partial<AdminOrderResponse> = {}): AdminOrderResponse {
   return {
+    id: ORDER_ID,
     number: NUMBER,
     status: 'PAID',
     placedAt: '2026-12-16T11:32:00Z',

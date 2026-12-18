@@ -29,9 +29,12 @@ function Elsewhere({ name }: { name: string }) {
  * Renders the catalog admin pages for a signed-in admin with `catalog:write`, without the app's
  * layouts and guards (router.test.tsx covers those).
  */
-export function renderAdminCatalog(path: string) {
+export function renderAdminCatalog(path: string, permissions: string[] = []) {
   server.use(
-    ...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read', 'catalog:write'] }),
+    ...signedInHandlers({
+      roles: ['ADMIN'],
+      permissions: ['dashboard:read', 'catalog:write', ...permissions],
+    }),
   );
   useAuthStore.setState({ accessToken: 'access-token', status: 'authenticated' });
   return renderRoutes(

@@ -171,6 +171,12 @@ class AdminOrderTest extends AdminOrderApiTest {
             assertThat(order.path(field)).as(field).isEqualTo(seen.path(field));
         }
         assertThat(order.path("payment")).isEqualTo(seen.path("payment"));
+        assertThat(order.path("id").asString())
+                .isEqualTo(jdbc.sql("SELECT id::text FROM shop.orders WHERE order_number = :number")
+                        .param("number", number)
+                        .query(String.class)
+                        .single());
+        assertThat(seen.has("id")).as("the customer knows the number only").isFalse();
         JsonNode item = order.path("items").get(0);
         assertThat(item.path("sku").asString()).isNotEmpty();
         assertThat(item.path("productName").asString()).isEqualTo("Kestane Balı");

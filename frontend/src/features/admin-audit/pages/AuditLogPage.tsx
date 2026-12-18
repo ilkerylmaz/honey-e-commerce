@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { AdminPage } from '@/shared/admin/AdminPage';
 import { Pagination } from '@/shared/admin/Pagination';
+import { adminHistoryPath } from '@/shared/admin/paths';
 import { useAdminListAuditLogs } from '@/shared/api/generated/endpoints/admin-audit-logs/admin-audit-logs';
 import { useCurrentUser } from '@/shared/auth/use-current-user';
 import { Button } from '@/shared/ui/button';
@@ -114,7 +115,7 @@ export function AuditLogPage() {
                     filters.entity
                       ? undefined
                       : // Everything that ever happened to it, whatever the list shows now.
-                        `?${changed(new URLSearchParams(), { type: log.entityType, entity: log.entityId }).toString()}`
+                        adminHistoryPath(log.entityType, log.entityId)
                   }
                 />
               ))}

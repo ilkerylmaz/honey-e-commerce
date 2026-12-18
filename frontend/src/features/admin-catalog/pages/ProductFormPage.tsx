@@ -15,6 +15,7 @@ import { Label } from '@/shared/ui/label';
 import { LoadingScreen } from '@/shared/ui/loading-screen';
 import { Switch } from '@/shared/ui/switch';
 import { AdminPage } from '@/shared/admin/AdminPage';
+import { HistoryLink } from '@/shared/admin/HistoryLink';
 import { ErrorNotice, SuccessNotice } from '@/shared/ui/notice';
 import { ConflictNotice } from '../components/Notice';
 import { ProductEditor, type ProductTab } from '../components/ProductEditor';
@@ -97,6 +98,7 @@ function EditProductPage({ productId }: { productId: string }) {
     <AdminPage
       title={t('adminCatalog.productEdit.title')}
       lead={productTexts(product.data).name}
+      action={<HistoryLink type="PRODUCT" id={productId} />}
       back={back}
     >
       {showCreated && <SuccessNotice>{t('adminCatalog.productEdit.created')}</SuccessNotice>}

@@ -776,6 +776,7 @@
   },
   "admin": {
     "eyebrow": "Kovan / Yönetim",
+    "history": "İşlem geçmişi",
     "pagination": {
       "label": "Sayfalar",
       "previous": "Önceki",
