@@ -11,9 +11,11 @@ import java.util.UUID;
  * @param from first day an order was placed on, in Istanbul; null for no limit
  * @param to last day, included; null for no limit
  * @param userId the customer; null for all
+ * @param refundOpen true for only those with an open refund
  * @param q part of the order number or of the recipient's name; null for all
  */
-public record AdminOrderFilter(Set<OrderStatus> statuses, LocalDate from, LocalDate to, UUID userId, String q) {
+public record AdminOrderFilter(
+        Set<OrderStatus> statuses, LocalDate from, LocalDate to, UUID userId, boolean refundOpen, String q) {
 
     public AdminOrderFilter {
         statuses = Set.copyOf(statuses);
@@ -22,6 +24,7 @@ public record AdminOrderFilter(Set<OrderStatus> statuses, LocalDate from, LocalD
     /** The searched text is usually a name. */
     @Override
     public String toString() {
-        return "AdminOrderFilter[statuses=" + statuses + ", from=" + from + ", to=" + to + ", userId=" + userId + "]";
+        return "AdminOrderFilter[statuses=" + statuses + ", from=" + from + ", to=" + to + ", userId=" + userId
+                + ", refundOpen=" + refundOpen + "]";
     }
 }

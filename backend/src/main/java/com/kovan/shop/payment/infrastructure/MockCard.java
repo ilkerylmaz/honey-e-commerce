@@ -13,6 +13,8 @@ enum MockCard {
     EXPIRED("4125111111111115", "VISA", PaymentFailure.CARD_EXPIRED, "10054"),
     WRONG_CVC("4124111111111116", "VISA", PaymentFailure.CVC_INVALID, "10084"),
     NOT_PERMITTED("4123111111111117", "VISA", PaymentFailure.CARD_NOT_PERMITTED, "10057"),
+    /** Can be charged, but the bank does not give the money back. */
+    NEVER_REFUNDED("5406670000000009", "MASTER_CARD", null, null),
     /** The bank does not recognise the customer, whatever the code. */
     THREEDS_FAILS("4131111111111117", "VISA", null, null);
 

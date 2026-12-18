@@ -1030,6 +1030,7 @@
     "CARD_CVC_INVALID": "Güvenlik kodunu kontrol et.",
     "CARD_HOLDER_INVALID": "Kart üzerindeki ismi kontrol et.",
     "SHIPMENT_INVALID_CHARACTERS": "Satır sonu veya görünmeyen karakterler kullanma.",
+    "REASON_INVALID_CHARACTERS": "Satır sonu veya görünmeyen karakterler kullanma.",
     "INVALID": "Bu alanı kontrol et."
   },
   "paymentFailure": {
@@ -1091,6 +1092,10 @@
     "PAYMENT_ALREADY_STARTED": "Bu ödeme zaten başlatılmış. Kart bilgilerini girip yeniden dene.",
     "PAYMENT_CARD_REJECTED": "Kartın kabul edilmedi. Bilgilerini kontrol et veya başka bir kart dene.",
     "PAYMENT_PROVIDER_UNAVAILABLE": "Ödeme sistemine ulaşılamadı, kartından para çekilmedi. Biraz sonra tekrar dene.",
+    "REFUND_IN_PROGRESS": "Bu siparişin iadesi sürüyor. Sonuçlanmadan işlem yapılamaz; son denemeden sonra en az 1 dakika bekle.",
+    "REFUND_PROVIDER_MISMATCH": "Bu ödeme başka bir ödeme sağlayıcısıyla alınmış, buradan iade edilemez.",
+    "REFUND_NOT_OPEN": "Bu siparişte sonuçlanmamış bir iade yok.",
+    "REFUND_PARTLY_DONE": "Tutarın bir kısmı iade edilmiş. Bu iade “iade edilmedi” olarak işaretlenemez.",
     "UNKNOWN": "İşlem tamamlanamadı. Tekrar dene."
   }
 }

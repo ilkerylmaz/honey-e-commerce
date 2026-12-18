@@ -33,7 +33,10 @@ public record OrderResponse(
         String customerNote,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) OrderPaymentResponse payment,
         @Schema(description = "Only once shipped") OrderShipmentResponse shipment,
-        @Schema(description = "Only once delivered") Instant deliveredAt) {
+        @Schema(description = "Only once delivered") Instant deliveredAt,
+
+        @Schema(description = "Only once the money of a paid order went back")
+        Instant refundedAt) {
 
     public static OrderResponse of(OrderView view) {
         Order order = view.order();
@@ -56,7 +59,8 @@ public record OrderResponse(
                 order.getCustomerNote(),
                 OrderPaymentResponse.of(order),
                 OrderShipmentResponse.of(order),
-                order.getDeliveredAt());
+                order.getDeliveredAt(),
+                order.getRefundedAt());
     }
 
     @Override

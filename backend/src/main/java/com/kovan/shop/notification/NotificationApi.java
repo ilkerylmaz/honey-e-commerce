@@ -53,4 +53,18 @@ public interface NotificationApi {
      * @throws MailNotSentException if the mail server did not take the mail
      */
     void sendOrderDelivered(MailRecipient recipient, OrderProgress order);
+
+    /**
+     * "Your order was cancelled", and its money is on its way back.
+     *
+     * @throws MailNotSentException if the mail server did not take the mail
+     */
+    void sendOrderCancelled(MailRecipient recipient, OrderRefund order);
+
+    /**
+     * "Your order was refunded", after it had been delivered.
+     *
+     * @throws MailNotSentException if the mail server did not take the mail
+     */
+    void sendOrderRefunded(MailRecipient recipient, OrderRefund order);
 }

@@ -15,4 +15,6 @@ export interface AdminOrderSummaryResponse {
   /** Sum of the quantities */
   itemCount: number;
   grandTotal: string;
+  /** The result of a refund is open: the order can not be moved on */
+  refundOpen: boolean;
 }

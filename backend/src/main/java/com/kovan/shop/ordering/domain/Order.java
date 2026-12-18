@@ -5,6 +5,7 @@ import com.kovan.shop.common.domain.DomainException;
 import com.kovan.shop.common.domain.ErrorCodes;
 import com.kovan.shop.ordering.PaidCard;
 import com.kovan.shop.ordering.PaymentFailure;
+import com.kovan.shop.ordering.RefundPurpose;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -117,6 +118,12 @@ public class Order {
 
     @Column(name = "delivered_at")
     private Instant deliveredAt;
+
+    @Column(name = "refund_started_at")
+    private Instant refundStartedAt;
+
+    @Column(name = "refunded_at")
+    private Instant refundedAt;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "last_payment_failure", length = 40)
@@ -284,7 +291,8 @@ public class Order {
     /**
      * The shop starts to pack the paid order.
      *
-     * @throws DomainException 409 ORDER_INVALID_TRANSITION, like the steps below, if it is not this order's next step
+     * @throws DomainException like the steps below: 409 ORDER_INVALID_TRANSITION if it is not this order's next step,
+     *     409 REFUND_IN_PROGRESS while a refund is open
      */
     public void prepare(UUID admin, Instant now) {
         transitionTo(OrderStatus.PREPARING, null, admin, now);
@@ -311,6 +319,56 @@ public class Order {
         deliveredAt = now;
     }
 
+    /**
+     * The money is about to go back: until {@link #finishRefund} or {@link #refundFailed} the order can not be moved on.
+     *
+     * @throws DomainException 409 ORDER_INVALID_TRANSITION if the order is not paid or not in a state for this purpose,
+     *     409 REFUND_IN_PROGRESS while another refund is open
+     */
+    public void startRefund(RefundPurpose purpose, Instant now) {
+        OrderStatus end = switch (purpose) {
+            case CANCELLATION -> OrderStatus.CANCELLED;
+            case RETURN -> OrderStatus.REFUNDED;
+        };
+        // An unpaid order can be cancelled as well, but there is nothing to refund.
+        if (paidAt == null || !status.canTransitionTo(end)) {
+            throw new DomainException(ErrorCodes.ORDER_INVALID_TRANSITION, HttpStatus.CONFLICT);
+        }
+        requireNoRefund();
+        refundStartedAt = now;
+    }
+
+    /** All the money went back, or surely will. Only after {@link #startRefund}. */
+    public void finishRefund(UUID admin, Instant now) {
+        requireRefund();
+        refundStartedAt = null;
+        if (status == OrderStatus.DELIVERED) {
+            transitionTo(OrderStatus.REFUNDED, OrderStatusReason.ADMIN, admin, now);
+        } else {
+            transitionTo(OrderStatus.CANCELLED, OrderStatusReason.ADMIN, admin, now);
+            cancelledAt = now;
+        }
+        refundedAt = now;
+    }
+
+    /** No money went back: the order goes on as if nothing had happened. Only after {@link #startRefund}. */
+    public void refundFailed() {
+        requireRefund();
+        refundStartedAt = null;
+    }
+
+    private void requireRefund() {
+        if (refundStartedAt == null) {
+            throw new IllegalStateException("Order " + number + " has no open refund");
+        }
+    }
+
+    private void requireNoRefund() {
+        if (refundStartedAt != null) {
+            throw new DomainException(ErrorCodes.REFUND_IN_PROGRESS, HttpStatus.CONFLICT);
+        }
+    }
+
     private void setShipment(Shipment shipment) {
         shippingCarrier = shipment.carrier();
         trackingNumber = shipment.trackingNumber();
@@ -329,6 +387,7 @@ public class Order {
         if (!status.canTransitionTo(next)) {
             throw new DomainException(ErrorCodes.ORDER_INVALID_TRANSITION, HttpStatus.CONFLICT);
         }
+        requireNoRefund();
         history.add(new OrderStatusChange(this, status, next, reason, changedBy, now));
         status = next;
     }
@@ -418,6 +477,16 @@ public class Order {
     /** Null until the order is delivered. */
     public Instant getDeliveredAt() {
         return deliveredAt;
+    }
+
+    /** Whether the money is on its way back and nobody knows yet how that ends. Not for the customer. */
+    public boolean isRefundOpen() {
+        return refundStartedAt != null;
+    }
+
+    /** Null unless the money of a paid order went back. */
+    public Instant getRefundedAt() {
+        return refundedAt;
     }
 
     /** Empty until the order is shipped, and if the admin entered nothing. */

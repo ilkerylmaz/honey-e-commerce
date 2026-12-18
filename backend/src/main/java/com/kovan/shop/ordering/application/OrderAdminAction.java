@@ -20,7 +20,10 @@ record OrderAdminAction(
         ORDER_PREPARING,
         ORDER_SHIPPED,
         ORDER_SHIPMENT_CORRECTED,
-        ORDER_DELIVERED
+        ORDER_DELIVERED,
+        /** A paid order, after its money went back. */
+        ORDER_CANCELLED,
+        ORDER_REFUNDED
     }
 
     enum EntityType {

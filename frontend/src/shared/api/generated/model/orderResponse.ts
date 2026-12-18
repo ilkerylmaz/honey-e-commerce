@@ -32,4 +32,6 @@ export interface OrderResponse {
   shipment?: OrderShipmentResponse;
   /** Only once delivered */
   deliveredAt?: string;
+  /** Only once the money of a paid order went back */
+  refundedAt?: string;
 }

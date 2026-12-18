@@ -19,6 +19,8 @@ export type AdminListOrdersParams = {
   to?: string;
   /** The customer */
   userId?: string;
+  /** true for only those with an open refund; default all */
+  refundOpen?: boolean;
   /**
    * Part of the order number or of the recipient's name
    * @minLength 2

@@ -8,6 +8,7 @@ import java.time.Instant;
  *
  * @param recipientName of the shipping address
  * @param itemCount sum of the quantities
+ * @param refundOpen whether its money is on its way back and the result is open
  */
 public record AdminOrderSummary(
         String number,
@@ -15,7 +16,8 @@ public record AdminOrderSummary(
         OrderStatus status,
         String recipientName,
         int itemCount,
-        BigDecimal grandTotal) {
+        BigDecimal grandTotal,
+        boolean refundOpen) {
 
     /** No personal data in logs. */
     @Override

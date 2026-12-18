@@ -35,6 +35,12 @@ public interface PaymentGateway {
     /** Asks for the result of a payment that {@link #authorize} left open. Charges nothing. */
     CaptureResult retrieve(String conversationId, String providerPaymentId);
 
+    /** Gives a whole payment back. Banks only do that on the day of the payment (spec F5 §5.3). */
+    RefundResult cancel(CancelCommand command);
+
+    /** Gives back what was charged for one item of a payment. */
+    RefundResult refund(RefundCommand command);
+
     /**
      * @param conversationId identifies the payment in every later step
      * @param order its number is the basket id, its total the price
@@ -52,6 +58,25 @@ public interface PaymentGateway {
             String providerPaymentId,
             String conversationData,
             String orderNumber,
+            BigDecimal amount,
+            String currency) {}
+
+    /**
+     * @param conversationId identifies the refund, not the payment
+     * @param amount of the whole payment; the provider is not told, but has to say the same
+     */
+    record CancelCommand(String conversationId, String providerPaymentId, BigDecimal amount, String currency) {}
+
+    /**
+     * @param conversationId identifies the refund, the same one for all its items
+     * @param providerPaymentId the provider is not told, but has to say the same
+     * @param providerTransactionId what was charged for the item
+     * @param amount all that was charged for the item
+     */
+    record RefundCommand(
+            String conversationId,
+            String providerPaymentId,
+            String providerTransactionId,
             BigDecimal amount,
             String currency) {}
 }

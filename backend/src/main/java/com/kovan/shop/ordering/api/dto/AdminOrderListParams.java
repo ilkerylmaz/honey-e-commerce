@@ -28,6 +28,9 @@ public record AdminOrderListParams(
 
         @Parameter(description = "The customer") UUID userId,
 
+        @Parameter(description = "true for only those with an open refund; default all")
+        Boolean refundOpen,
+
         @Parameter(description = "Part of the order number or of the recipient's name")
         @Size(min = 2, max = 100)
         @Pattern(regexp = CheckoutRequest.PLAIN_TEXT)
@@ -53,7 +56,7 @@ public record AdminOrderListParams(
         if (status != null) {
             status.stream().filter(Objects::nonNull).forEach(statuses::add);
         }
-        return new AdminOrderFilter(statuses, from, to, userId, q);
+        return new AdminOrderFilter(statuses, from, to, userId, Boolean.TRUE.equals(refundOpen), q);
     }
 
     public int pageOrDefault() {

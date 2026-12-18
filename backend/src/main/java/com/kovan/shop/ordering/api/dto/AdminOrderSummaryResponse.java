@@ -18,7 +18,12 @@ public record AdminOrderSummaryResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Sum of the quantities")
         int itemCount,
 
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) BigDecimal grandTotal) {
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) BigDecimal grandTotal,
+
+        @Schema(
+                requiredMode = Schema.RequiredMode.REQUIRED,
+                description = "The result of a refund is open: the order can not be moved on")
+        boolean refundOpen) {
 
     public static AdminOrderSummaryResponse of(AdminOrderSummary order) {
         return new AdminOrderSummaryResponse(
@@ -27,7 +32,8 @@ public record AdminOrderSummaryResponse(
                 order.status(),
                 order.recipientName(),
                 order.itemCount(),
-                order.grandTotal());
+                order.grandTotal(),
+                order.refundOpen());
     }
 
     @Override

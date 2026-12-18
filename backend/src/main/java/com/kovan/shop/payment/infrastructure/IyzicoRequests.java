@@ -185,6 +185,27 @@ final class IyzicoRequests {
         }
     }
 
+    /** POST /payment/cancel */
+    record Cancel(String locale, String conversationId, String paymentId) {
+
+        static Cancel of(PaymentGateway.CancelCommand command) {
+            return new Cancel(LOCALE, command.conversationId(), command.providerPaymentId());
+        }
+    }
+
+    /** POST /payment/refund */
+    record Refund(String locale, String conversationId, String paymentTransactionId, String price, String currency) {
+
+        static Refund of(PaymentGateway.RefundCommand command) {
+            return new Refund(
+                    LOCALE,
+                    command.conversationId(),
+                    command.providerTransactionId(),
+                    command.amount().toPlainString(),
+                    command.currency());
+        }
+    }
+
     private static String street(PayableOrder.Address address) {
         return address.addressLine() + " " + address.districtName();
     }

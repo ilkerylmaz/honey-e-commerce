@@ -12,4 +12,5 @@ export const OrderStatusReason = {
   CUSTOMER: 'CUSTOMER',
   REPLACED: 'REPLACED',
   ACCOUNT_DELETED: 'ACCOUNT_DELETED',
+  ADMIN: 'ADMIN',
 } as const;

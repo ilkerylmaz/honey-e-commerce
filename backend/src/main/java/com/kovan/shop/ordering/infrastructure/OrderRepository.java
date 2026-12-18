@@ -35,6 +35,10 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
     /** Anybody's order: only for admins. */
     Optional<Order> findByNumber(String number);
 
+    /** Anybody's order: only for admins. */
+    @Query("SELECT o.id FROM Order o WHERE o.number = :number")
+    Optional<UUID> findId(@Param("number") String number);
+
     /** Whose order it is, which never changes: needed to lock the cart before the order. */
     @Query("SELECT o.userId FROM Order o WHERE o.id = :id")
     Optional<UUID> findUserId(@Param("id") UUID id);

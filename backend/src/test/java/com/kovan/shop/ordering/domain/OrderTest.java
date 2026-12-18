@@ -9,6 +9,7 @@ import com.kovan.shop.cart.PurchasableLine;
 import com.kovan.shop.common.domain.DomainException;
 import com.kovan.shop.ordering.PaidCard;
 import com.kovan.shop.ordering.PaymentFailure;
+import com.kovan.shop.ordering.RefundPurpose;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
@@ -203,6 +204,79 @@ class OrderTest {
         order.prepare(userId, NOW);
 
         assertThat(order.getHistory().getLast().actor()).isEqualTo(OrderActor.ADMIN);
+    }
+
+    private Order paid() {
+        Order order = order();
+        order.startCapture(NOW);
+        order.markPaid(new PaidCard("0008", "MASTER_CARD"), NOW);
+        return order;
+    }
+
+    private Order delivered() {
+        Order order = paid();
+        order.prepare(userId, NOW);
+        order.ship(new Shipment(null, null), userId, NOW);
+        order.deliver(userId, NOW);
+        return order;
+    }
+
+    /** A paid order does not move while its money may be on its way back (spec F5 §5.3). */
+    @Test
+    void anOrderBeingRefundedStaysAsItIs() {
+        Order order = paid();
+        order.startRefund(RefundPurpose.CANCELLATION, NOW);
+
+        assertThat(order.isRefundOpen()).isTrue();
+        assertRefused("REFUND_IN_PROGRESS", () -> order.prepare(userId, NOW));
+        assertRefused("REFUND_IN_PROGRESS", () -> order.startRefund(RefundPurpose.CANCELLATION, NOW));
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.PAID);
+
+        order.refundFailed();
+        order.prepare(userId, NOW);
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.PREPARING);
+        assertThat(order.getRefundedAt()).isNull();
+    }
+
+    @Test
+    void theMoneyWentBack() {
+        Order cancelled = paid();
+        cancelled.startRefund(RefundPurpose.CANCELLATION, NOW);
+        cancelled.finishRefund(userId, LATE);
+        Order returned = delivered();
+        returned.startRefund(RefundPurpose.RETURN, NOW);
+        returned.finishRefund(userId, LATE);
+
+        assertThat(cancelled.getStatus()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(returned.getStatus()).isEqualTo(OrderStatus.REFUNDED);
+        for (Order order : List.of(cancelled, returned)) {
+            assertThat(order.getRefundedAt()).isEqualTo(LATE);
+            assertThat(order.isRefundOpen()).isFalse();
+            assertThat(order.paymentState()).isEqualTo(PaymentState.PAID);
+            assertRefused("ORDER_INVALID_TRANSITION", () -> order.startRefund(RefundPurpose.CANCELLATION, NOW));
+            assertRefused("ORDER_INVALID_TRANSITION", () -> order.startRefund(RefundPurpose.RETURN, NOW));
+        }
+    }
+
+    @Test
+    void onlyAStartedRefundEnds() {
+        assertThatIllegalStateException().isThrownBy(() -> paid().finishRefund(userId, NOW));
+        assertThatIllegalStateException().isThrownBy(() -> paid().refundFailed());
+    }
+
+    /** Cancelled before the parcel leaves, returned after it has arrived, and nothing while it is on its way. */
+    @Test
+    void thePurposeHasToFitTheOrder() {
+        Order shipped = paid();
+        shipped.prepare(userId, NOW);
+        shipped.ship(new Shipment(null, null), userId, NOW);
+
+        assertRefused("ORDER_INVALID_TRANSITION", () -> order().startRefund(RefundPurpose.CANCELLATION, NOW));
+        assertRefused("ORDER_INVALID_TRANSITION", () -> paid().startRefund(RefundPurpose.RETURN, NOW));
+        assertRefused("ORDER_INVALID_TRANSITION", () -> delivered().startRefund(RefundPurpose.CANCELLATION, NOW));
+        for (RefundPurpose purpose : RefundPurpose.values()) {
+            assertRefused("ORDER_INVALID_TRANSITION", () -> shipped.startRefund(purpose, NOW));
+        }
     }
 
     private static void assertRefused(String code, Runnable action) {
