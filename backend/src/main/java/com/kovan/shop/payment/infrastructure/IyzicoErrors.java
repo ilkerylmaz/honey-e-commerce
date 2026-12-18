@@ -14,17 +14,26 @@ final class IyzicoErrors {
      */
     private static final Set<String> UNCLEAR = Set.of("10202", "10204", "10214", "10219", "10240", "10241", "10242");
 
-    /**
-     * Of a refund (spec F5 §5.3): also a system error of iyzico (1, 2), and more refunded than was paid (10245), which
-     * could mean that the money went back before.
-     */
-    private static final Set<String> UNCLEAR_FOR_REFUND = Set.of("1", "2", "10245");
+    /** More refunded than was paid: the money may have gone back before. */
+    private static final String REFUNDED_TOO_MUCH = "10245";
+
+    /** There is no such payment, so this request gave nothing back. */
+    private static final String UNKNOWN_PAYMENT = "5086";
+
+    private static final String BANK_ANSWER = "10\\d{3}";
 
     private IyzicoErrors() {}
 
-    /** Empty if the money may have gone back. Any other code, whatever the reason, says that it did not. */
+    /**
+     * Empty unless the code surely says that no money went back (spec F5 §5.3): the order goes on after a refusal. A code
+     * nobody knows is none. If the money went back before, such as in iyzico's own panel, the sandbox answers with codes
+     * that are not documented: 8514, 5088 or 5093.
+     */
     static Optional<RefundFailure> refundRefusal(String code) {
-        if (code == null || UNCLEAR.contains(code) || UNCLEAR_FOR_REFUND.contains(code)) {
+        if (code == null || UNCLEAR.contains(code) || code.equals(REFUNDED_TOO_MUCH)) {
+            return Optional.empty();
+        }
+        if (!code.equals(UNKNOWN_PAYMENT) && !code.matches(BANK_ANSWER)) {
             return Optional.empty();
         }
         return Optional.of(
@@ -54,7 +63,7 @@ final class IyzicoErrors {
             // The bank does not even start 3D Secure for the card.
             case "5099" -> Optional.of(PaymentFailure.THREEDS_FAILED);
             // Any other answer of a bank. Lost, stolen or suspected of fraud: the customer is not told.
-            default -> code.matches("10\\d{3}") ? Optional.of(PaymentFailure.CARD_DECLINED) : Optional.empty();
+            default -> code.matches(BANK_ANSWER) ? Optional.of(PaymentFailure.CARD_DECLINED) : Optional.empty();
         };
     }
 }

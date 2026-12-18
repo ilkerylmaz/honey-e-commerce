@@ -148,8 +148,8 @@ Gövde: `cancellation` → `{reason}`, `refund` → `{reason, restock}`. `reason
 | iyzico'nun yanıtı | İptal (`CANCEL`) ya da kalem |
 |---|---|
 | Başarılı; tutar, para birimi, ödeme numarası ve (iadede) imza doğru | `SUCCEEDED` |
-| Daha önce belirsiz kalmış bir çağrısı yokken açık ret: hata kodu var, belirsiz kodlardan (F4 §5.5), iyzico'nun sistem hatalarından (`1`, `2`) ve `10245`'ten değil | `FAILED` |
-| Zaman aşımı, bağlantı hatası, `5xx`, okunamayan yanıt, belirsiz banka kodları, `1`, `2`, `10245` | `UNCLEAR` |
+| Daha önce belirsiz kalmış bir çağrısı yokken açık ret: bankanın ret kodu (`10xxx`; F4 §5.5'teki belirsiz kodlar ve `10245` hariç) ya da `5086` | `FAILED` |
+| Zaman aşımı, bağlantı hatası, `5xx`, okunamayan yanıt, belirsiz banka kodları, `10245` ve tanınmayan her kod (`1`, `2`, `8514`, `5088`, `5093` dahil) | `UNCLEAR` |
 | Başarılı ama tutar ya da imza tutmuyor | `UNCLEAR`, ERROR loglanır |
 | Sonucu belirsiz kalmış bir çağrının yeniden denemesinde herhangi bir hata | `UNCLEAR`: hata, ilk çağrının başarılı olmasından gelebilir |
 
@@ -260,7 +260,7 @@ Eklenen iki metot: `cancel` (ödemenin tamamı) ve `refund` (tek ödeme kalemi).
 | İmza | İade: `paymentId, price, currency, conversationId` (HMAC-SHA256, F4'teki normalleştirme). **İptal yanıtında imza yok** (dokümandaki yanıt şeması, 2026-12-18); ödeme numarası, tutar, para birimi ve `conversationId` karşılaştırılır |
 | `conversationId` | `{orderNumber}-R{refundNo}` |
 | Hata kodları | `10223` gün sonu yapılmalı (aynı gün iadede gelebilir) · `10237` banka kartına iade yapılamaz · `10245` iade toplamı kalem tutarını aşıyor · `5086` ödeme bulunamadı |
-| Tekrar | Servislerin çoğu idempotent değil; "zaten iptal edildi" için belgelenmiş kod yok |
+| Tekrar | Servislerin çoğu idempotent değil; "zaten iptal edildi" için belgelenmiş kod yok. Sandbox'ta (2026-12-18) iptal ya da iade edilmiş ödemeye yeni istek `8514`, `5088` ya da `5093` döndü. Para iyzico panelinden iade edilmiş olabileceği için bunlar ret sayılmaz; admin sonucu elle işaretler |
 | Test kartı | `5406670000000009`: ödeme başarılı, iptal ve iade başarısız |
 
 Kodlar 2026-12-18'de hata kodu listesinden doğrulandı. İade referansı iptalde `cancelHostReference`, iadede `refundHostReference` alanındadır.
@@ -363,8 +363,8 @@ Sırayla; her biri ayrı PR.
 
 | Konu | Ne zaman |
 |---|---|
-| iyzico iptalinin saat sınırı; gece yarısına yakın ödeme | 5.1b, sandbox. Ret gelirse sipariş değişmez, ertesi gün iade denenir |
-| Zaten iptal ya da iade edilmiş ödemeye ikinci isteğin yanıtı | 5.1b, sandbox. Güvenilir bir kod çıkarsa yeniden denemede başarı sayılabilir, spec güncellenir |
-| İptal yanıtında imza gerçekten yok mu | 5.1b, sandbox. Dokümana göre yok; gelirse doğrulanır |
-| İade edilmiş ödemenin `/payment/detail`'de nasıl göründüğü | 5.1b, sandbox. Sonuç oradan okunabiliyorsa açık iadeler için "sonucu sor" eklenmesi ayrıca kararlaştırılır |
+| iyzico iptalinin saat sınırı; gece yarısına yakın ödeme | 5.6, elle. Ret gelirse sipariş değişmez, ertesi gün iade denenir. Sandbox aynı gün iadeye de izin verdi (`10223` gelmedi) |
+| `8514`, `5088`, `5093` yeniden denemede başarı sayılsın mı | Şimdilik hayır: belgelenmemiş kodlar, sonucu admin işaretler |
+| İptal yanıtında imza gerçekten yok mu | Dokümana göre yok. 5.1b denemesinde yanıtın kendisine bakılmadı |
+| İade edilmiş ödemenin `/payment/detail`'de nasıl göründüğü | Denenmedi. Sonuç oradan okunabiliyorsa açık iadeler için "sonucu sor" eklenmesi ayrıca kararlaştırılır |
 | İşlem kayıtlarının ve IP'nin saklama süresi (KVKK) | Gerçek müşteriyle canlıya çıkarken |

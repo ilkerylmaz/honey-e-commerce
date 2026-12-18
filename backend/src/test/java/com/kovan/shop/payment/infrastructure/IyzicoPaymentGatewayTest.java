@@ -513,6 +513,18 @@ class IyzicoPaymentGatewayTest {
         assertThat(refund()).isEqualTo(new RefundResult.Unclear("error code 10245", "10245"));
     }
 
+    /** The sandbox's answers, 2026-12-18. The order must not go on as if it were paid. */
+    @Test
+    void moneyThatWentBackBeforeIsNoRefusal() {
+        answer(CANCEL_PATH, failure("8514"));
+        answer(CANCEL_PATH, failure("5088"));
+        answer(REFUND_PATH, failure("5093"));
+
+        assertThat(cancel()).isEqualTo(new RefundResult.Unclear("error code 8514", "8514"));
+        assertThat(cancel()).isEqualTo(new RefundResult.Unclear("error code 5088", "5088"));
+        assertThat(refund()).isEqualTo(new RefundResult.Unclear("error code 5093", "5093"));
+    }
+
     @Test
     void noUsableAnswerToARefundIsUnclear() {
         server.expect(requestTo(URL + CANCEL_PATH))

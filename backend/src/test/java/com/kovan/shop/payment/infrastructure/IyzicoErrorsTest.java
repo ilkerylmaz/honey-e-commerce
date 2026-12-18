@@ -34,22 +34,19 @@ class IyzicoErrorsTest {
     }
 
     @ParameterizedTest
-    @CsvSource({
-        "10223, TRY_TOMORROW",
-        "10237, NOT_REFUNDABLE",
-        "10220, REFUSED",
-        "10246, REFUSED",
-        "5086, REFUSED",
-        "11, REFUSED"
-    })
+    @CsvSource({"10223, TRY_TOMORROW", "10237, NOT_REFUNDABLE", "10220, REFUSED", "10246, REFUSED", "5086, REFUSED"})
     void refundRefusals(String code, RefundFailure failure) {
         assertThat(IyzicoErrors.refundRefusal(code)).contains(failure);
     }
 
-    /** The money may have gone back, by this request or by an earlier one. */
+    /** The money may have gone back, by this request or by an earlier one (8514, 5088, 5093). Or nobody knows the code. */
     @ParameterizedTest
     @NullSource
-    @ValueSource(strings = {"10202", "10204", "10214", "10219", "10240", "10241", "10242", "10245", "1", "2"})
+    @ValueSource(
+            strings = {
+                "10202", "10204", "10214", "10219", "10240", "10241", "10242", "10245", "8514", "5088", "5093", "1",
+                "2", "11", "99999", "100510"
+            })
     void unclearRefunds(String code) {
         assertThat(IyzicoErrors.refundRefusal(code)).isEmpty();
     }
