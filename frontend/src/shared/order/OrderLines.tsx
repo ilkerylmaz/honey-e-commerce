@@ -19,7 +19,10 @@ export type OrderLine = Pick<
   | 'originRegion'
   | 'quantity'
   | 'lineTotal'
->;
+> & {
+  /** Only admins need it, to pack the right one. */
+  sku?: string;
+};
 
 type OrderLinesProps = {
   lines: OrderLine[];
@@ -76,6 +79,11 @@ export function OrderLines({ lines, size = 'sm' }: OrderLinesProps) {
                 {line.productName}
               </Link>
               <p className="text-sm text-muted-foreground">{details}</p>
+              {line.sku && (
+                <p className="text-sm break-all text-muted-foreground">
+                  {t('adminOrders.detail.sku', { sku: line.sku })}
+                </p>
+              )}
             </div>
             <p
               className={cn(

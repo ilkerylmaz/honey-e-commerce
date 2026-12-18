@@ -275,7 +275,7 @@ Kodlar 2026-12-18'de hata kodu listesinden doğrulandı. İade referansı iptald
 
 ## 9. Frontend
 
-Rotalar (`RequirePermission` ile, istendikçe yüklenir): `/admin` · `/admin/siparisler` · `/admin/siparisler/:no` · `/admin/uyeler` · `/admin/uyeler/:id` · `/admin/islem-kayitlari` · `/admin/ayarlar`. Kod: `features/admin-dashboard`, `admin-orders`, `admin-users`, `admin-audit`, `admin-settings`. `AdminPage` ve `Panel`, `features/admin-catalog`'dan `shared/admin`'e taşınır.
+Rotalar (`RequirePermission` ile, istendikçe yüklenir): `/admin` · `/admin/siparisler` · `/admin/siparisler/:no` · `/admin/uyeler` · `/admin/uyeler/:id` · `/admin/islem-kayitlari` · `/admin/ayarlar`. Kod: `features/admin-dashboard`, `admin-orders`, `admin-users`, `admin-audit`, `admin-settings`. `AdminPage` ve `Panel`, `features/admin-catalog`'dan `shared/admin`'e taşınır. Özet sayfası (5.3) gelene kadar `/admin`, `order:manage` izni olanı Siparişler'e yönlendirir.
 
 - **Menü:** masaüstünde solda sabit; mobilde düğmeyle açılan çekmece (`shared/ui/sheet`). Yalnızca izni olan öğeler görünür. Siparişler'in yanında bekleyen sayı gösterilmez, özet sayfasındadır.
 - **Listeler:** filtre ve sayfa adres çubuğundadır, yenilemede ve geri tuşunda kalır. Mobilde satırlar karta dönüşür.

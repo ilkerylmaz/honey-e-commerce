@@ -13,7 +13,7 @@ type AdminPageProps = {
   children?: ReactNode;
 };
 
-/** A catalog admin page: document title, heading with lead text and an optional action. */
+/** An admin page: document title, heading with lead text and an optional action. */
 export function AdminPage({ title, lead, action, back, children }: AdminPageProps) {
   const { t } = useTranslation();
 
@@ -33,7 +33,7 @@ export function AdminPage({ title, lead, action, back, children }: AdminPageProp
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-1">
             <p className="eyebrow" lang="tr">
-              {t('adminCatalog.eyebrow')}
+              {t('admin.eyebrow')}
             </p>
             <h1 className="text-[2.25rem] leading-[1.1] tracking-[-0.015em] break-words text-ink md:text-section">
               {title}

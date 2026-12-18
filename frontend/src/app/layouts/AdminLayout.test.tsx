@@ -1,4 +1,5 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import tr from '@/i18n/locales/tr.json';
 import { useAuthStore } from '@/shared/auth/auth-store';
@@ -53,5 +54,30 @@ describe('AdminLayout', () => {
     // The profile has arrived once the panel link is there; the catalog links stay away.
     expect(within(menu()).queryByRole('link', { name: tr.adminCatalog.nav.products })).toBeNull();
     expect(within(menu()).queryByRole('link', { name: tr.adminCatalog.nav.categories })).toBeNull();
+    expect(within(menu()).queryByRole('link', { name: tr.adminOrders.nav })).toBeNull();
+  });
+
+  it('offers the orders to an admin with order:manage', async () => {
+    renderAdmin('/admin/urunler', ['dashboard:read', 'order:manage']);
+
+    expect(await within(menu()).findByRole('link', { name: tr.adminOrders.nav })).toHaveAttribute(
+      'href',
+      '/admin/siparisler',
+    );
+    // /admin only leads to the orders for now.
+    expect(within(menu()).queryByRole('link', { name: tr.pages.admin.title })).toBeNull();
+  });
+
+  it('opens the same menu in a drawer, which closes after a choice', async () => {
+    const user = userEvent.setup();
+    renderAdmin('/admin', ['dashboard:read', 'catalog:write']);
+    await within(menu()).findByRole('link', { name: tr.adminCatalog.nav.products });
+
+    await user.click(screen.getByRole('button', { name: tr.nav.openMenu }));
+    const drawer = await screen.findByRole('dialog', { name: tr.nav.admin });
+    await user.click(within(drawer).getByRole('link', { name: tr.adminCatalog.nav.products }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByRole('heading', { name: 'products' })).toBeInTheDocument();
   });
 });

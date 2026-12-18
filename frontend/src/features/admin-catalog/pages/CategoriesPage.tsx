@@ -22,9 +22,9 @@ import {
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { LoadingScreen } from '@/shared/ui/loading-screen';
-import { AdminPage } from '../components/AdminPage';
+import { AdminPage } from '@/shared/admin/AdminPage';
 import { CategoryDialog } from '../components/CategoryDialog';
-import { ErrorNotice, SuccessNotice } from '../components/Notice';
+import { ErrorNotice, SuccessNotice } from '@/shared/ui/notice';
 import { categoryTexts } from '../lib/translations';
 
 const DELETE_NOTE_ID = 'category-delete-note';
@@ -110,7 +110,7 @@ export function CategoriesPage() {
               {t('adminCatalog.categories.deleteDisabled')}
             </p>
           )}
-          <div className="overflow-x-auto rounded-card border border-line bg-surface">
+          <div className="relative overflow-x-auto rounded-card border border-line bg-surface">
             <table className="w-full min-w-[42rem] text-left text-sm">
               <caption className="sr-only">{t('adminCatalog.categories.title')}</caption>
               <thead className="border-b border-line bg-cream/50 text-label font-semibold text-muted-foreground">

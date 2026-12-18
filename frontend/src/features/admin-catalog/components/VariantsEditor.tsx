@@ -52,8 +52,9 @@ import {
   type VariantUpdateOutput,
   variantUpdateSchema,
 } from '../schemas';
-import { ConflictNotice, ErrorNotice, SuccessNotice } from './Notice';
-import { PanelTitle } from './AdminPage';
+import { ErrorNotice, SuccessNotice } from '@/shared/ui/notice';
+import { ConflictNotice } from './Notice';
+import { PanelTitle } from '@/shared/admin/AdminPage';
 import { VariantFields } from './VariantFields';
 
 type VariantsEditorProps = {

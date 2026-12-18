@@ -4,6 +4,9 @@ export const ORDERS_PATH = '/hesabim/siparisler';
 export const orderPath = (orderNumber: string) =>
   `${ORDERS_PATH}/${encodeURIComponent(orderNumber)}`;
 
+/** Where admins handle the orders; the panel's menu and the orders' own pages link to it. */
+export const ADMIN_ORDERS_PATH = '/admin/siparisler';
+
 export const cardPath = (orderNumber: string) => `/odeme/kart/${encodeURIComponent(orderNumber)}`;
 
 /**
