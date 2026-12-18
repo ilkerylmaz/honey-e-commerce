@@ -17,9 +17,12 @@ export const PAGE = `/admin/siparisler/${NUMBER}`;
 export const CUSTOMER_ID = '11111111-2222-3333-4444-555555555555';
 
 /** The order pages for a signed-in admin, without the app's layout and guards. */
-export function renderAdminOrders(path: string) {
+export function renderAdminOrders(path: string, permissions: string[] = []) {
   server.use(
-    ...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read', 'order:manage'] }),
+    ...signedInHandlers({
+      roles: ['ADMIN'],
+      permissions: ['dashboard:read', 'order:manage', ...permissions],
+    }),
   );
   useAuthStore.setState({ accessToken: 'access-token', status: 'authenticated' });
   return renderRoutes([{ path: '/admin', children: adminOrderRoutes }], path);

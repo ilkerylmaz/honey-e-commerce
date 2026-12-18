@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Facts } from '@/shared/admin/Facts';
 import { Panel, PanelTitle } from '@/shared/admin/AdminPage';
 import type {
   AdminOrderPaymentsResponse,
@@ -9,7 +10,6 @@ import type {
 import { formatDateTime } from '@/shared/lib/date';
 import { formatPrice } from '@/shared/lib/money';
 import { cardLabel } from '@/shared/order/card-label';
-import { Facts } from './Facts';
 
 type PaymentsPanelProps = {
   order: AdminOrderResponse;

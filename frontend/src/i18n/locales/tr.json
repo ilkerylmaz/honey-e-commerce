@@ -784,15 +784,15 @@
       "previous": "Önceki",
       "next": "Sonraki",
       "pageOf": "Sayfa {{page}} / {{total}}"
+    },
+    "dialog": {
+      "back": "Vazgeç",
+      "busy": "Bekle…"
     }
   },
   "adminOrders": {
     "nav": "Siparişler",
     "reloaded": "Siparişin güncel hâli yüklendi.",
-    "dialog": {
-      "back": "Vazgeç",
-      "busy": "Bekle…"
-    },
     "list": {
       "title": "Siparişler",
       "lead": "Siparişleri ara, filtrele ve durumlarını ilerlet.",
@@ -831,6 +831,7 @@
       "items": "Ürünler",
       "sku": "Stok kodu: {{sku}}",
       "customer": "Müşteri",
+      "customerPage": "Üye sayfası",
       "customerOrders": "Bu üyenin siparişleri",
       "customerDeleted": "Bu siparişi veren üye hesabını silmiş.",
       "note": "Sipariş notu",
@@ -1000,7 +1001,8 @@
         "RESERVATION_EXPIRED": "Ödeme süresi doldu",
         "CUSTOMER": "Müşteri vazgeçti",
         "REPLACED": "Müşteri yeni bir sipariş verdi",
-        "ACCOUNT_DELETED": "Üye hesabını sildi"
+        "ACCOUNT_DELETED": "Üye hesabını sildi",
+        "ACCOUNT_BANNED": "Üye engellendi"
       }
     },
     "legal": {
@@ -1008,6 +1010,104 @@
       "PRE_INFO_FORM": "Ön bilgilendirme formu",
       "DISTANCE_SALES": "Mesafeli satış sözleşmesi",
       "accepted": "Sürüm {{version}}, {{date}}"
+    }
+  },
+  "adminUsers": {
+    "nav": "Üyeler",
+    "reloaded": "Üyenin güncel hâli yüklendi.",
+    "noName": "Adı girilmemiş",
+    "noEmail": "E-posta silinmiş",
+    "status": {
+      "ACTIVE": "Etkin",
+      "PENDING_VERIFICATION": "E-postası doğrulanmadı",
+      "BANNED": "Engelli",
+      "DELETED": "Silinmiş"
+    },
+    "role": {
+      "ADMIN": "Yönetici",
+      "CUSTOMER": "Müşteri"
+    },
+    "list": {
+      "title": "Üyeler",
+      "lead": "Üyeleri ara, engelle ya da yönetici yap.",
+      "filters": "Üye filtreleri",
+      "searchLabel": "Ad, soyad veya e-posta",
+      "searchPlaceholder": "Örn. Deniz Kaya",
+      "search": "Ara",
+      "status": "Durum",
+      "anyStatus": "Silinmemiş olanlar",
+      "role": "Rol",
+      "anyRole": "Hepsi",
+      "loadFailed": "Üyeler yüklenemedi.",
+      "noResults": "Bu filtrelere uyan üye yok.",
+      "clearFilters": "Filtreleri temizle",
+      "count": "{{count}} üye",
+      "column": {
+        "name": "Ad soyad",
+        "email": "E-posta",
+        "role": "Rol",
+        "status": "Durum",
+        "createdAt": "Üyelik tarihi"
+      }
+    },
+    "detail": {
+      "title": "Üye",
+      "notFoundTitle": "Üye bulunamadı",
+      "notFound": "Bu adreste bir üye yok. Adresi kontrol et.",
+      "loadFailed": "Üye yüklenemedi.",
+      "actions": "Üye işlemleri",
+      "own": "Bu senin hesabın. Kendini engelleyemez, kendi yönetici rolünü alamazsın.",
+      "account": "Hesap bilgileri",
+      "phone": "Telefon",
+      "roles": "Rol",
+      "createdAt": "Üyelik tarihi",
+      "emailVerifiedAt": "E-posta doğrulaması",
+      "notVerified": "Doğrulanmadı",
+      "lockedUntil": "Giriş kilidinin bitişi",
+      "commercialMessages": "Ticari ileti izni",
+      "yes": "Var",
+      "no": "Yok",
+      "ban": "Engel bilgisi",
+      "banReason": "Neden",
+      "bannedAt": "Engellenme zamanı",
+      "bannedBy": "Engelleyen",
+      "adminDeleted": "Hesabı silinmiş bir yönetici"
+    },
+    "orders": {
+      "title": "Son siparişler",
+      "loadFailed": "Siparişler yüklenemedi.",
+      "empty": "Gösterilecek sipariş yok.",
+      "all": "Bu üyenin tüm siparişleri ({{count}})"
+    },
+    "ban": {
+      "button": "Üyeyi engelle",
+      "title": "Üyeyi engelle",
+      "text": "Üyenin oturumları kapanır ve yeniden giriş yapamaz. Ödenmemiş siparişi iptal olur, ödenmiş siparişleri sürer. Üyeye e-posta gitmez.",
+      "confirm": "Engelle",
+      "reason": "Neden",
+      "reasonHint": "3–500 karakter. Yalnızca yönetim panelinde görünür, üyeye gösterilmez.",
+      "done": "Üye engellendi."
+    },
+    "unban": {
+      "button": "Engeli kaldır",
+      "title": "Engel kaldırılsın mı?",
+      "text": "Üye yeniden giriş yapabilir. Yönetici rolü varsa geri kazanır. İptal edilen siparişi geri gelmez.",
+      "confirm": "Engeli kaldır",
+      "done": "Engel kaldırıldı."
+    },
+    "grantAdmin": {
+      "button": "Yönetici yap",
+      "title": "Üye yönetici olsun mu?",
+      "text": "Yönetim panelinin tamamına erişir: siparişler, ürünler, üyeler ve ayarlar. Açık oturumunda yetkisi en geç 15 dakika içinde gelir.",
+      "confirm": "Yönetici yap",
+      "done": "Üye artık yönetici."
+    },
+    "revokeAdmin": {
+      "button": "Yönetici rolünü al",
+      "title": "Yönetici rolü alınsın mı?",
+      "text": "Yönetim paneline erişemez ve oturumları kapanır. Hesabı müşteri olarak kalır.",
+      "confirm": "Rolü al",
+      "done": "Yönetici rolü alındı."
     }
   },
   "adminCatalog": {
@@ -1300,7 +1400,9 @@
     "AUTH_TOKEN_INVALID": "Bu bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste.",
     "AUTH_EMAIL_ALREADY_VERIFIED": "E-posta adresin zaten doğrulanmış.",
     "AUTH_CURRENT_PASSWORD_INCORRECT": "Mevcut şifren hatalı.",
-    "ACCOUNT_LAST_ADMIN": "Sistemdeki son yönetici hesabı silinemez.",
+    "ACCOUNT_LAST_ADMIN": "Sistemdeki son yönetici silinemez, engellenemez ve yönetici rolü alınamaz.",
+    "USER_SELF_CHANGE": "Kendi hesabını engelleyemez, kendi yönetici rolünü alamazsın.",
+    "USER_STATUS_CONFLICT": "Hesabın durumu bu işleme uygun değil.",
     "ADDRESS_LIMIT_REACHED": "En fazla 10 adres kaydedebilirsin.",
     "PRODUCT_SLUG_TAKEN": "Bu ürün adresi başka bir üründe kullanılıyor. Farklı bir adres seç.",
     "CATEGORY_SLUG_TAKEN": "Bu kategori adresi başka bir kategoride kullanılıyor. Farklı bir adres seç.",

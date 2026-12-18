@@ -3,6 +3,7 @@ import type { RouteObject } from 'react-router';
 import { accountRoutes } from '@/features/account/routes';
 import { adminCatalogRoutes } from '@/features/admin-catalog/routes';
 import { adminOrderRoutes } from '@/features/admin-orders/routes';
+import { adminUserRoutes } from '@/features/admin-users/routes';
 import { cartRoutes } from '@/features/cart/routes';
 import { catalogRoutes } from '@/features/catalog/routes';
 import { checkoutRoutes, legalRoutes } from '@/features/checkout/routes';
@@ -126,6 +127,12 @@ export const routes: RouteObject[] = [
                       permission: 'order:manage',
                     }),
                     children: adminOrderRoutes,
+                  },
+                  {
+                    element: createElement(RequirePermission, {
+                      permission: 'user:manage',
+                    }),
+                    children: adminUserRoutes,
                   },
                   {
                     element: createElement(RequirePermission, {

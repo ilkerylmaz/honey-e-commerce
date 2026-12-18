@@ -1,15 +1,9 @@
 import { useTranslation } from 'react-i18next';
+import type { ActionNotice } from '@/shared/admin/action';
 import { ApiError } from '@/shared/api/api-error';
 import type { RefundResponse } from '@/shared/api/generated/model';
 import { useFailureMessage } from '@/shared/api/use-failure-message';
 import { formatPrice } from '@/shared/lib/money';
-
-/** What the page says after an action. */
-export type ActionNotice = { tone: 'success' | 'error'; text: string };
-
-/** Another admin was faster, or a refund is open: the order is not what the page showed. */
-export const isConflict = (error: unknown): error is ApiError =>
-  error instanceof ApiError && error.status === 409;
 
 /** No answer, or a broken one: the request may have been carried out all the same. */
 export const isUncertain = (error: unknown): boolean =>

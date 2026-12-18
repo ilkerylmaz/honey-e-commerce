@@ -11,6 +11,18 @@ const MAX_PASSWORD_BYTES = 72;
 
 const utf8Length = (value: string) => new TextEncoder().encode(value).length;
 
+/** One line: no control and no invisible format characters, as in the backend. */
+export const PLAIN_TEXT = /^[^\p{Cc}\p{Cf}]*$/u;
+
+/** Why an admin did something, for the other admins (spec F5 §5.3, §5.4). */
+export const adminReason = z
+  .string()
+  .trim()
+  .min(1, 'NotBlank')
+  .min(3, 'Size')
+  .max(500, 'Size')
+  .regex(PLAIN_TEXT, 'REASON_INVALID_CHARACTERS');
+
 /** A password the policy accepts. The blacklist is checked by the backend only. */
 export const newPassword = z
   .string()

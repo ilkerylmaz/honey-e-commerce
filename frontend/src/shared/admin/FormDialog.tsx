@@ -54,11 +54,11 @@ export function FormDialog({
           <DialogFooter className="mx-0 mb-0 rounded-none border-0 bg-transparent p-0">
             <DialogClose asChild>
               <Button type="button" variant="outline" disabled={busy}>
-                {t('adminOrders.dialog.back')}
+                {t('admin.dialog.back')}
               </Button>
             </DialogClose>
             <Button type="submit" variant={danger ? 'danger' : 'default'} disabled={busy}>
-              {busy ? t('adminOrders.dialog.busy') : confirm}
+              {busy ? t('admin.dialog.busy') : confirm}
             </Button>
           </DialogFooter>
         </form>

@@ -2,6 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { type ActionNotice, isConflict } from '@/shared/admin/action';
+import { FormDialog } from '@/shared/admin/FormDialog';
 import { applyFieldErrors } from '@/shared/api/field-errors';
 import {
   useAdminCorrectShipment,
@@ -12,10 +14,9 @@ import { useFailureMessage } from '@/shared/api/use-failure-message';
 import { useFieldErrorText } from '@/shared/forms/field-error';
 import { FormField } from '@/shared/ui/form-field';
 import { Input } from '@/shared/ui/input';
-import { type ActionNotice, isConflict, useActionMessages } from '../lib/messages';
+import { useActionMessages } from '../lib/messages';
 import { useRefreshOrder } from '../lib/use-refresh-order';
 import { type ShipmentForm, shipmentSchema } from '../schemas';
-import { FormDialog } from './FormDialog';
 
 type ShipmentDialogProps = {
   number: string;
