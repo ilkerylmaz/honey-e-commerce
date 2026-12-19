@@ -19,7 +19,7 @@
 
     <properties>
         <java.version>25</java.version>
-        <springdoc.version>3.2.1</springdoc.version>
+        <springdoc.version>3.3.0</springdoc.version>
         <spring-modulith.version>2.2.0</spring-modulith.version>
         <!-- Same version as the ArchUnit that Spring Modulith brings in. -->
         <archunit.version>1.5.1</archunit.version>
