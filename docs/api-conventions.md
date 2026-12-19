@@ -23,6 +23,9 @@ Varsayılan `no-store`'dur (Spring Security). İstisnalar (F6 spec §5.2):
 
 Hata yanıtları hiçbir uçta saklanmaz. Kullanıcıya özel bir yanıta `Cache-Control` yazma.
 
+## İstek kimliği
+Her yanıt `X-Request-Id` taşır (hata yanıtları dahil). Aynı kimlik, isteğin ve başlattığı e-postaların log satırlarında `requestId` olarak bulunur. Kimliği sunucu üretir; istemcinin gönderdiği `X-Request-Id` yok sayılır. İstek başına bir satır yazılır (yöntem, yol, durum, süre); bu satıra sorgu dizesi, başlık, gövde, IP ya da kullanıcı bilgisi ekleme. Yol loglandığı için kişisel veri ya da token'ı yola koyma.
+
 ## Idempotency
 `POST /checkout` ve `POST /orders/{number}/payments` için `Idempotency-Key` başlığı (uuid) zorunlu (F4 spec §5).
 - Checkout, aynı anahtar + aynı gövde: yeni sipariş oluşmaz, aynı siparişin güncel hâli döner. Farklı gövde: `422`.

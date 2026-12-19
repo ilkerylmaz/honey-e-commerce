@@ -28,7 +28,12 @@ final class SecurityPaths {
                     .map(name -> (RequestMatcher) pathPattern(HttpMethod.POST, AUTH + "/" + name))
                     .toList());
 
-    static final RequestMatcher HEALTH = pathPattern(HttpMethod.GET, "/actuator/health");
+    /** Only these exact paths: a deeper one, such as {@code /actuator/health/readiness/db}, names a component. */
+    static final RequestMatcher HEALTH = new OrRequestMatcher(
+            pathPattern(HttpMethod.GET, "/actuator/health"),
+            pathPattern(HttpMethod.GET, "/actuator/health/liveness"),
+            pathPattern(HttpMethod.GET, "/actuator/health/readiness"));
+
     /** Public too, and like PUBLIC_AUTH it ignores any Authorization header. */
     static final RequestMatcher LOCATIONS = pathPattern(HttpMethod.GET, "/api/v1/locations/**");
 

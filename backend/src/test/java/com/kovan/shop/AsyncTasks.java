@@ -5,8 +5,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.core.task.TaskDecorator;
 
 /**
- * Counts the tasks submitted to Spring Boot's applicationTaskExecutor that have not finished yet. Boot applies a unique
- * TaskDecorator bean to that executor, and the decorator runs on submission, in the submitting thread: when a request
+ * Counts the tasks submitted to Spring Boot's applicationTaskExecutor that have not finished yet. Boot applies every
+ * TaskDecorator bean to that executor, and a decorator runs on submission, in the submitting thread: when a request
  * has returned, its after-commit mails are already counted. So {@link #awaitIdle()} makes "no mail was sent" checkable
  * without sleeping.
  */

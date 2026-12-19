@@ -18,6 +18,9 @@ public class TestProbeController {
     /** An ordinary authenticated endpoint without annotations. */
     public static final String AUTHENTICATED = "/api/v1/test-probe";
 
+    /** Fails in a way nobody expected. */
+    public static final String FAILING = "/api/v1/test-failure";
+
     @GetMapping(ADMIN)
     @PreAuthorize("hasAuthority('dashboard:read')")
     String admin() {
@@ -27,6 +30,11 @@ public class TestProbeController {
     @GetMapping(ADMIN_UNANNOTATED)
     String adminUnannotated() {
         return "ok";
+    }
+
+    @GetMapping(FAILING)
+    String failing() {
+        throw new IllegalStateException("test failure");
     }
 
     @GetMapping(AUTHENTICATED)

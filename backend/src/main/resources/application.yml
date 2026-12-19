@@ -67,6 +67,10 @@ spring:
       resolve-lazily: true
 
 logging:
+  pattern:
+    # The id of the request a line belongs to (RequestLogFilter), "-" outside of requests. prod logs JSON, where it is a
+    # field of its own.
+    correlation: "[%X{requestId:--}] "
   level:
     # Reports at INFO, several lines every few minutes, that no publication is stale.
     org.springframework.modulith.events.core.DefaultEventPublicationRegistry: warn
@@ -96,6 +100,12 @@ management:
     health:
       access: read-only
       show-details: never
+      group:
+        # /actuator/health/readiness: can this instance answer requests? Not without the database. The payment provider,
+        # SMTP and the image storage stay out: the shop is open without them. /actuator/health/liveness only says that the
+        # application itself works, so that nobody restarts it because the database is away.
+        readiness:
+          include: readinessState,db
   # An unreachable SMTP server must not mark the application as down; failed mails are logged instead.
   health:
     mail:

@@ -1,5 +1,6 @@
 package com.kovan.shop.common.api.security;
 
+import com.kovan.shop.common.api.RequestLogFilter;
 import com.kovan.shop.common.domain.AccessTokenClaims;
 import com.kovan.shop.common.domain.Permissions;
 import jakarta.servlet.DispatcherType;
@@ -148,7 +149,7 @@ public class SecurityConfig {
                 HttpHeaders.ACCEPT_LANGUAGE,
                 XRequestedWithFilter.HEADER,
                 "Idempotency-Key"));
-        config.setExposedHeaders(List.of(HttpHeaders.LOCATION, HttpHeaders.RETRY_AFTER));
+        config.setExposedHeaders(List.of(HttpHeaders.LOCATION, HttpHeaders.RETRY_AFTER, RequestLogFilter.HEADER));
         config.setAllowCredentials(allowCredentials);
         config.setMaxAge(Duration.ofHours(1));
         return config;

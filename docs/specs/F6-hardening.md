@@ -162,6 +162,11 @@ Bu paketin sonunda akış **iyzico sandbox'ında elle** denenir. Aynı oturumda 
 - **İstek logu:** istek başına bir satır: yöntem, yol, durum, süre. Sorgu dizesi, gövde, başlık, IP ve kullanıcı bilgisi **yazılmaz**. Sağlık istekleri loglanmaz.
 - **Biçim:** prod'daki yapılandırılmış log (ECS) sürer, `requestId` ayrı alan olur. Yerelde satırın başında görünür.
 - **Sağlık:** `/actuator/health/liveness` (uygulama ayakta) ve `/actuator/health/readiness` (veritabanı dahil, istek alabilir) açılır. Ayrıntı göstermezler. iyzico, SMTP ve Supabase Storage sağlığa katılmaz: onların kesintisi vitrini kapatmamalıdır.
+- **Sonuç (6.4, 2026-12-19):**
+  - Kimlik yerelde satırın başındaki sütunlarda, mesajdan önce durur; istek dışındaki satırlarda yerine `-` yazılır.
+  - Bir filtreden kaçan hatayı da istek filtresi loglar ve `500` döner; sunucuya bırakılsaydı satırı kimliksiz kalırdı.
+  - Tomcat'in uygulamaya hiç iletmediği bozuk adresli istekler (ör. `/%00`) kimlik ve log satırı almaz.
+  - Zamanlanmış işlerin satırlarında kimlik yoktur; ilk denemede gidemeyip sonradan yeniden gönderilen sipariş e-postası da bunlardandır.
 
 ## 8. Genel inceleme (6.5)
 
@@ -225,4 +230,5 @@ Sırayla; her biri ayrı PR.
 | Konu | Ne zaman |
 |---|---|
 | Gerçekten ertesi güne kalmış bir ödemenin iadesi | 2026-12-20, sandbox'ta elle |
+| Veritabanı kapalıyken `readiness` yanıtı, bağlantı havuzunun bekleme süresi (30 saniye) kadar gecikebilir. Platformun yoklama süresiyle birlikte ayarlanmalı | Faz 7 |
 | Ürün fotoğrafları: yerel katalog yer tutucu görsellerle geliyor, ekran görüntülerinde zayıf durur | 6.6 başında kullanıcıya sorulur |
