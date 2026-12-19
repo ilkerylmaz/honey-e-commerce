@@ -12,6 +12,8 @@ import com.kovan.shop.catalog.infrastructure.ProductRepository;
 import com.kovan.shop.common.domain.DomainException;
 import com.kovan.shop.common.domain.ErrorCodes;
 import com.kovan.shop.common.domain.FieldValidationException;
+import com.kovan.shop.common.domain.Permissions;
+import com.kovan.shop.identity.IdentityApi;
 import com.kovan.shop.storage.FileStorage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -70,6 +72,7 @@ public class ProductImageService {
     private final ProductImageRepository images;
     private final ProductRepository products;
     private final FileStorage storage;
+    private final IdentityApi identity;
     private final ApplicationEventPublisher events;
     private final Clock clock;
     private final TransactionTemplate transaction;
@@ -78,12 +81,14 @@ public class ProductImageService {
             ProductImageRepository images,
             ProductRepository products,
             FileStorage storage,
+            IdentityApi identity,
             ApplicationEventPublisher events,
             Clock clock,
             PlatformTransactionManager transactionManager) {
         this.images = images;
         this.products = products;
         this.storage = storage;
+        this.identity = identity;
         this.events = events;
         this.clock = clock;
         this.transaction = new TransactionTemplate(transactionManager);
@@ -218,8 +223,14 @@ public class ProductImageService {
         return ImageView.of(image, storage);
     }
 
+    /**
+     * The file does not come back, so the token alone is not enough.
+     *
+     * @throws DomainException 401 or 403 if the admin may not do this any more, see {@link IdentityApi#requirePermission}
+     */
     @Transactional
     public void delete(UUID actorUserId, UUID imageId) {
+        identity.requirePermission(actorUserId, Permissions.CATALOG_WRITE);
         ProductImage image = lockedImage(imageId);
         UUID productId = image.getProduct().getId();
         List<ProductImage> remaining = images.findAllOfProduct(productId).stream()

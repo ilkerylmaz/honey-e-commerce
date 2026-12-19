@@ -76,7 +76,7 @@ class ProductImageServiceTest extends IntegrationTest {
         String key = image.url().substring(InMemoryFileStorage.BASE_URL.length());
 
         transaction.executeWithoutResult(status -> {
-            service.delete(TestUsers.insert(jdbc), image.id());
+            service.delete(TestUsers.insertAdmin(jdbc), image.id());
             assertThat(files.contains(key)).isTrue();
             status.setRollbackOnly();
         });

@@ -23,4 +23,30 @@ public final class TestUsers {
                 .param("email", "user-" + id + "@example.com")
                 .update();
     }
+
+    /** With the role, for writes that ask the database whether the admin still is one. */
+    public static UUID insertAdmin(JdbcClient jdbc) {
+        UUID id = UUID.randomUUID();
+        insertAdmin(jdbc, id);
+        return id;
+    }
+
+    public static void insertAdmin(JdbcClient jdbc, UUID id) {
+        insert(jdbc, id);
+        jdbc.sql("INSERT INTO shop.user_roles (user_id, role_id) SELECT :id, id FROM shop.roles WHERE code = 'ADMIN'")
+                .param("id", id)
+                .update();
+    }
+
+    public static void ban(JdbcClient jdbc, UUID id) {
+        jdbc.sql("UPDATE shop.users SET status = 'BANNED' WHERE id = :id")
+                .param("id", id)
+                .update();
+    }
+
+    public static void removeRoles(JdbcClient jdbc, UUID id) {
+        jdbc.sql("DELETE FROM shop.user_roles WHERE user_id = :id")
+                .param("id", id)
+                .update();
+    }
 }

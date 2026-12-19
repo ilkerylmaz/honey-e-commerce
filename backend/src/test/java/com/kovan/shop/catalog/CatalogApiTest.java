@@ -66,7 +66,7 @@ abstract class CatalogApiTest extends IntegrationTest {
     void prepareCatalogTest() {
         rateLimiter.reset();
         fixtures = new CatalogFixtures(jdbc);
-        TestUsers.insert(jdbc, adminId);
+        TestUsers.insertAdmin(jdbc, adminId);
     }
 
     @AfterEach

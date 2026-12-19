@@ -27,7 +27,7 @@ Durum: VAR (3.1 ve 3.2'de yazılmıştı), YENİ (3.3'te eklendi), KISMİ, EKSİ
 | 17 | FavoriteTest#favoritesAreListedNewestFirst; CartConcurrencyTest#sameFavoriteTwiceAtOnceIsOneRow; shared/favorites/FavoriteButton.test.tsx "adds the product and takes it away again"; listenin başında: app/favorites-flow.test.tsx | VAR + YENİ |
 | 18 | Parçalar: FavoriteButton "sends a guest to sign in, with the way back and the product", features/auth/pages/LoginPage.test.tsx "adds the product before going back". Tek akış: app/favorites-flow.test.tsx | VAR + YENİ |
 | 19 | FavoriteTest#favoriteNotOnSaleIsHiddenButKept | VAR |
-| 20 | CartAccountDeletionTest#deletingTheAccountRemovesCartAndFavorites, #deletionThatIsRolledBackKeepsThem | VAR |
+| 20 | CartAccountDeletionTest#deletingTheAccountRemovesCartAndFavorites, #deletionThatIsRolledBackKeepsThem, #anOldTokenBringsNeitherBack | VAR |
 | 21 | CartQueryCountTest#cartAndPreviewCostTheSameForAnyNumberOfLines, #favoritesCostTheSameForAnyNumber | VAR |
 | 22 | CartPage.test.tsx (adet, tükenen, boş, misafir ve hesap düğmesi); cart-flow "closes the drawer with Escape and on navigation" (odak dahil); PurchaseControls.test.tsx | VAR |
 | 23 | shared/product/ProductCard.test.tsx; `singleVariantId`: catalog/StorefrontTest, catalog/CatalogModuleApiTest#productCardHasTheFactsOfTheStorefrontList | VAR |

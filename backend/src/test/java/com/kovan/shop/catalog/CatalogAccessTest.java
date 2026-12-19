@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import com.kovan.shop.IntegrationTest;
 import com.kovan.shop.MutableClock;
+import com.kovan.shop.TestUsers;
 import com.kovan.shop.common.domain.Permissions;
 import java.net.URI;
 import java.time.Duration;
@@ -20,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -68,6 +70,9 @@ class CatalogAccessTest extends IntegrationTest {
 
     @Autowired
     private JsonMapper jsonMapper;
+
+    @Autowired
+    private JdbcClient jdbc;
 
     /** Every admin catalog endpoint with a body that passes validation. */
     record Endpoint(HttpMethod method, String path, String json, boolean multipart) {
@@ -133,12 +138,13 @@ class CatalogAccessTest extends IntegrationTest {
 
     /**
      * The positive control: with catalog:write security lets the request through. What the handler then answers (a
-     * business error for the made-up ids, or success) is up to the implementation tests.
+     * business error for the made-up ids, or success) is up to the implementation tests. The admin exists: deletions
+     * look the account up.
      */
     @ParameterizedTest(name = "{0}")
     @MethodSource("adminEndpoints")
     void catalogWriteReachesTheHandler(Endpoint endpoint) {
-        assertThat(call(endpoint, token(Permissions.CATALOG_WRITE))
+        assertThat(call(endpoint, token(TestUsers.insertAdmin(jdbc), Permissions.CATALOG_WRITE))
                         .getResponse()
                         .getStatus())
                 .isNotIn(401, 403);
@@ -535,10 +541,14 @@ class CatalogAccessTest extends IntegrationTest {
 
     /** An access token as AuthService issues it, with the given permissions. The user need not exist. */
     private String token(String... permissions) {
+        return token(UUID.randomUUID(), permissions);
+    }
+
+    private String token(UUID userId, String... permissions) {
         Instant now = clock.instant();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("kovan-shop")
-                .subject(UUID.randomUUID().toString())
+                .subject(userId.toString())
                 .issuedAt(now)
                 .expiresAt(now.plus(Duration.ofMinutes(15)))
                 .claim("sid", UUID.randomUUID().toString())

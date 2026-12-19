@@ -110,7 +110,7 @@ Hepsi `/api/v1` altında. Para alanları string. İzin `@PreAuthorize` ile denet
 | `GET /admin/settings/shipping` · `PUT /admin/settings/shipping` | `settings:write` | cart |
 | `GET /shipping` | public | cart |
 
-**Canlı yetki denetimi.** Engellenen ya da rolü alınan adminin access token'ı 15 dakikaya kadar eski izinleri taşır (ADR-0003, F1 §2). Bu tablodaki **her yazma ucu**, işlemden önce hesabın engellenmemiş olduğunu ve izni hâlâ taşıdığını veritabanından okur: silinmiş hesap `401`, engelli `403 AUTH_ACCOUNT_DISABLED`, izni kalmamış `403 AUTH_ACCESS_DENIED`. Okuma uçları ve katalog uçları token'a güvenir: ilki 15 dakikalık okumadır, ikincisi geri alınabilir.
+**Canlı yetki denetimi.** Engellenen ya da rolü alınan adminin access token'ı 15 dakikaya kadar eski izinleri taşır (ADR-0003, F1 §2). Bu tablodaki **her yazma ucu**, işlemden önce hesabın engellenmemiş olduğunu ve izni hâlâ taşıdığını veritabanından okur: silinmiş hesap `401`, engelli `403 AUTH_ACCOUNT_DISABLED`, izni kalmamış `403 AUTH_ACCESS_DENIED`. Görsel ve kategori silme uçları (F2 §6) da aynı denetimi yapar: silinen dosya geri gelmez (6.5'te eklendi). Okuma uçları ve diğer katalog uçları token'a güvenir: ilki 15 dakikalık okumadır, ikincisi geri alınabilir.
 
 Listeler sayfalıdır: varsayılan 20, en çok 100.
 

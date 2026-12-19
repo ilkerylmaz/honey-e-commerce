@@ -172,6 +172,15 @@ Bu paketin sonunda akış **iyzico sandbox'ında elle** denenir. Aynı oturumda 
 
 `security-reviewer` tek oturumda şunlara bakar: PLAN §12 kontrol listesinin tamamı (her madde kanıtıyla işaretlenir), Faz 6'nın değişiklikleri, modüller arası akışlar (oturum ve sepet birleşmesi, engelleme ve açık sipariş, ödeme geri dönüşü ve iade), CI ve bağımlılıklar. F1 için alınan "düzeltilmeyecek" kararları incelemeciye verilir. Bulgular kullanıcıya listelenir; hangilerinin düzeltileceğine kullanıcı karar verir.
 
+**Sonuç (6.5, 2026-12-19).** Kritik, yüksek ya da orta bulgu yok. Kullanıcı aşağıdakilerin hepsinin düzeltilmesini istedi. Testler ve kontrol listesinin kanıtları: [F6-hardening-test-matrix.md](F6-hardening-test-matrix.md).
+
+| Önem | Bulgu | Düzeltme |
+|---|---|---|
+| Düşük | Silinmiş hesabın eski token'ı 15 dakikaya kadar yeni sepet ve favori oluşturabiliyordu | Satır oluşturan uçlar önce hesabı kilitler (F3 §8) |
+| Düşük | Engellenen ya da rolü alınan adminin eski token'ı görsel ve kategori silebiliyordu | İki silme ucu izni veritabanından okur (F5 §5) |
+| Düşük | Claude Code'un `.env` okuma yasağı yalnızca çalışılan klasörün dosyalarını adıyla sayıyordu; worktree'lerdeki kopyalar dışarıda kalıyordu | Yasak diskteki bütün `.env` dosyalarını kapsar |
+| Zamanlama | Ödeme süresi dolarken gelen yanıt müşteriyi bankaya götürebiliyordu; `CardPage` testi CI'da bu yüzden ara sıra düşüyordu | İstek, form ekrandan kalkarken iptal edilir (`useLayoutEffect`) |
+
 ## 9. Sunum (6.6)
 
 - `README.md` (İngilizce) ve `README.tr.md`: projenin ne olduğu, ekran görüntüleri, öne çıkan kararlar (3DS ve stok rezervasyonu, iade, modül sınırları, testler), yığın, tek sayfada yerel kurulum, deneme kartları ve örnek hesap. Ödemenin yalnızca sandbox'ta çalıştığı en üstte yazar.

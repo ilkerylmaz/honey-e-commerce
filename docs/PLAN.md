@@ -549,22 +549,24 @@ Bugün ve son 7 / 30 günün ciro ve sipariş sayısı, durumlara göre sipariş
 
 ## 12. Güvenlik kontrol listesi
 
-- [ ] Gizli bilgiler (secret) sadece ortam değişkeninde. `.env` dosyaları gitignore'da. `.env.example` güncel. Claude Code'un `.env` okuması deny kuralıyla engelli
-- [ ] JWT özel anahtarı, iyzico anahtarları, Supabase secret key ve DB şifresi yalnızca backend ortamında
-- [ ] Supabase: `shop` şeması Data API'ye kapalı, RLS açık, policy yok
-- [ ] Şifreler bcrypt ile hash'leniyor. Token'ların sadece hash'leri saklanıyor
-- [ ] Rate limit: login, register, forgot-password, ödeme uçları
-- [ ] Hesap kilitleme ve kullanıcı keşfine (user enumeration) karşı koruma
-- [ ] CORS allowlist. Cookie `httpOnly`, `Secure`, `SameSite=Strict`
-- [ ] Tüm girdiler Bean Validation ile doğrulanıyor. Sorgular parametreli (JPA). Native SQL'de string birleştirme yok
-- [ ] Ürün açıklaması markdown olarak tutuluyor ve sanitize edilerek render ediliyor. `dangerouslySetInnerHTML` kullanılmıyor; 3DS HTML'inden yalnızca form alanları okunuyor (F6 spec §6.1)
-- [ ] Görsel yükleme: boyut sınırı (5 MB), içerik tipi kontrolü (magic bytes), dosya adı sunucuda üretiliyor
-- [ ] Kart verisi saklanmıyor ve loglanmıyor (bunu doğrulayan test var)
-- [ ] Admin uçları izin bazlı korunuyor. Her admin işlemi audit log'a yazılıyor
-- [ ] Başka kullanıcının kaynağına erişim (IDOR) testleri: başka birinin siparişi veya adresi → 404
-- [ ] Güvenlik başlıkları: CSP, HSTS, X-Content-Type-Options, Referrer-Policy (frontend host'unda ve API'de)
-- [ ] Dependabot ve `mvn`/`npm audit` CI'da
-- [ ] Actuator uçları dışarıya kapalı (sadece `health` açık)
+Faz 6.5'te denetlendi (2026-12-19); kanıtlar `docs/specs/F6-hardening-test-matrix.md` §2'de. İşaretli bir maddenin "Faz 7" notu, yayınla birlikte yapılacak kısmıdır.
+
+- [x] Gizli bilgiler (secret) sadece ortam değişkeninde. `.env` dosyaları gitignore'da. `.env.example` güncel. Claude Code'un `.env` okuması deny kuralıyla engelli
+- [x] JWT özel anahtarı, iyzico anahtarları, Supabase secret key ve DB şifresi yalnızca backend ortamında
+- [x] Supabase: `shop` şeması Data API'ye kapalı, RLS açık, policy yok (Faz 7: `anon` ve `authenticated` için `REVOKE`, Data API ayarı)
+- [x] Şifreler bcrypt ile hash'leniyor. Token'ların sadece hash'leri saklanıyor
+- [x] Rate limit: login, register, forgot-password, ödeme uçları (Faz 7: proxy arkasında gerçek istemci IP'si)
+- [x] Hesap kilitleme ve kullanıcı keşfine (user enumeration) karşı koruma
+- [x] CORS allowlist. Cookie `httpOnly`, `Secure`, `SameSite=Strict` (Faz 7: prod adresleri)
+- [x] Tüm girdiler Bean Validation ile doğrulanıyor. Sorgular parametreli (JPA). Native SQL'e kullanıcı girdisi birleştirilmiyor, yalnızca sabit parçalar birleşir
+- [x] Ürün açıklaması markdown olarak tutuluyor ve sanitize edilerek render ediliyor. `dangerouslySetInnerHTML` kullanılmıyor; 3DS HTML'inden yalnızca form alanları okunuyor (F6 spec §6.1)
+- [x] Görsel yükleme: boyut sınırı (5 MB), içerik tipi kontrolü (magic bytes), dosya adı sunucuda üretiliyor (Faz 7: EXIF temizliği)
+- [x] Kart verisi saklanmıyor ve loglanmıyor (bunu doğrulayan test var)
+- [x] Admin uçları izin bazlı korunuyor. Her admin işlemi audit log'a yazılıyor
+- [x] Başka kullanıcının kaynağına erişim (IDOR) testleri: başka birinin siparişi veya adresi → 404
+- [x] Güvenlik başlıkları: API'de CSP, X-Content-Type-Options, Referrer-Policy; frontend'de CSP ve Referrer-Policy meta etiketiyle (Faz 7: HSTS, frontend host'unda `frame-ancestors` ve X-Content-Type-Options)
+- [x] Dependabot ve `npm audit` CI'da (Faz 7: backend CVE taraması)
+- [x] Actuator uçları dışarıya kapalı (sadece `health` açık)
 
 ---
 

@@ -80,7 +80,7 @@ class ProductImageApiTest extends IntegrationTest {
     @BeforeEach
     void setUp() {
         productId = insertProduct(jdbc);
-        TestUsers.insert(jdbc, adminId);
+        TestUsers.insertAdmin(jdbc, adminId);
         token = ImageFixtures.token(jwtEncoder, clock, adminId, Permissions.CATALOG_WRITE);
     }
 
@@ -366,6 +366,21 @@ class ProductImageApiTest extends IntegrationTest {
 
         assertThat(delete(b)).hasStatus(204);
         assertThat(imageIds(jdbc, productId)).containsExactly(a);
+    }
+
+    /** The access token still has the permission, the account has not: a deleted file does not come back. */
+    @Test
+    void anOldTokenDeletesNothing() {
+        UUID image = id(upload(productId, file("a.png", "image/png", ImageFixtures.png()), null));
+        String key = storageKey(image);
+
+        TestUsers.removeRoles(jdbc, adminId);
+        assertProblem(delete(image), 403, "AUTH_ACCESS_DENIED");
+        TestUsers.ban(jdbc, adminId);
+        assertProblem(delete(image), 403, "AUTH_ACCOUNT_DISABLED");
+
+        assertThat(imageIds(jdbc, productId)).containsExactly(image);
+        assertThat(files.contains(key)).isTrue();
     }
 
     /** Spec §6: if the file cannot be deleted the row stays deleted (204); the key is logged at WARN for cleanup. */

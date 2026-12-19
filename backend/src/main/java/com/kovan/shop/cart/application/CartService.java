@@ -13,6 +13,7 @@ import com.kovan.shop.cart.infrastructure.CartRepository.ItemRow;
 import com.kovan.shop.catalog.VariantSnapshot;
 import com.kovan.shop.common.domain.DomainException;
 import com.kovan.shop.common.domain.ErrorCodes;
+import com.kovan.shop.identity.IdentityApi;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -43,14 +44,21 @@ public class CartService {
     private final CartRepository carts;
     private final CartVariants variants;
     private final ShippingApi shipping;
+    private final IdentityApi identity;
     private final CartProperties properties;
     private final Clock clock;
 
     CartService(
-            CartRepository carts, CartVariants variants, ShippingApi shipping, CartProperties properties, Clock clock) {
+            CartRepository carts,
+            CartVariants variants,
+            ShippingApi shipping,
+            IdentityApi identity,
+            CartProperties properties,
+            Clock clock) {
         this.carts = carts;
         this.variants = variants;
         this.shipping = shipping;
+        this.identity = identity;
         this.properties = properties;
         this.clock = clock;
     }
@@ -70,7 +78,8 @@ public class CartService {
     /**
      * Adds to the quantity of a line, or a new line at the end.
      *
-     * @throws DomainException 409 CART_ITEM_UNAVAILABLE, CART_ITEM_OUT_OF_STOCK or CART_LINE_LIMIT_REACHED
+     * @throws DomainException 409 CART_ITEM_UNAVAILABLE, CART_ITEM_OUT_OF_STOCK or CART_LINE_LIMIT_REACHED; 401 or 403 if
+     *     the account is deleted or banned, see {@link IdentityApi#lockCustomer}
      */
     @Transactional
     public CartView add(UUID userId, CartLine added) {
@@ -128,6 +137,8 @@ public class CartService {
     /**
      * Merges a guest cart (spec §5.2). The same {@code mergeId} twice in a row merges once; the second call answers
      * like {@link #get}.
+     *
+     * @throws DomainException 401 or 403 if the account is deleted or banned, see {@link IdentityApi#lockCustomer}
      */
     @Transactional
     public CartView merge(UUID userId, UUID mergeId, List<CartLine> guest) {
@@ -195,11 +206,14 @@ public class CartService {
         return carts.lock(userId).map(row -> new StoredCart(row, carts.items(row.id())));
     }
 
+    /**
+     * Only for an account that still is one: an access token outlives its account by up to 15 minutes (ADR-0003), and a
+     * cart created then would never be deleted. The lock keeps the account, and with it the cart, until the end.
+     */
     private StoredCart storedOrCreated(UUID userId) {
+        identity.lockCustomer(userId);
         carts.createIfMissing(userId, clock.instant());
-        // Only deleting the account removes a cart; it can do so between the two statements.
-        return stored(userId)
-                .orElseThrow(() -> new DomainException(ErrorCodes.AUTH_UNAUTHENTICATED, HttpStatus.UNAUTHORIZED));
+        return stored(userId).orElseThrow();
     }
 
     private record StoredCart(CartRow row, List<ItemRow> items) {
