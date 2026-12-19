@@ -265,6 +265,7 @@
       "cancel": "Vazgeç",
       "redirectNote": "Öde’ye bastığında 3D Secure doğrulaması için bankanın sayfasına yönlendirileceksin. Kart bilgilerin Kovan’da saklanmaz.",
       "failedTitle": "Ödeme alınamadı, kartından para çekilmedi",
+      "notStarted": "Ödeme başlatılamadı. Tekrar dene.",
       "backToSummary": "Özete dön",
       "cancelTitle": "Siparişten vazgeçilsin mi?",
       "cancelText": "Siparişin iptal edilir, ayırdığımız ürünler stoğa döner. Sepetin olduğu gibi kalır.",

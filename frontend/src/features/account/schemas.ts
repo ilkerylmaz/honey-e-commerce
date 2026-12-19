@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/shared/forms/zod';
 import { currentPassword, newPassword, personName } from '@/shared/forms/schemas';
 import { toE164Phone } from '@/shared/lib/phone';
 

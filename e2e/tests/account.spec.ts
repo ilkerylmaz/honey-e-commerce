@@ -11,6 +11,8 @@ test('a forgotten password is replaced over the link in the mail', async ({
 
   await page.goto('/giris');
   await page.getByRole('link', { name: 'Şifremi unuttum' }).click();
+  // Until the page has changed, the field with this label is still the one of the sign-in form.
+  await expect(page.getByRole('heading', { level: 1, name: 'Şifreni mi unuttun?' })).toBeVisible();
   await page.getByLabel('E-posta', { exact: true }).fill(customer.email);
   await page.getByRole('button', { name: 'Sıfırlama bağlantısı gönder' }).click();
   await expect(page.getByRole('heading', { name: 'Gelen kutunu kontrol et' })).toBeVisible();

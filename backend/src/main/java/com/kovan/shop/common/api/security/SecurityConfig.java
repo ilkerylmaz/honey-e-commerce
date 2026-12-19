@@ -23,6 +23,13 @@ import org.springframework.security.oauth2.server.resource.web.BearerTokenResolv
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.header.HeaderWriter;
+import org.springframework.security.web.header.writers.CompositeHeaderWriter;
+import org.springframework.security.web.header.writers.ContentSecurityPolicyHeaderWriter;
+import org.springframework.security.web.header.writers.DelegatingRequestMatcherHeaderWriter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+import org.springframework.security.web.util.matcher.NegatedRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -39,6 +46,9 @@ public class SecurityConfig {
     /** Cookie-authenticated endpoints live here; the refresh cookie's Path. */
     public static final String AUTH_PATH = SecurityPaths.AUTH;
 
+    /** The API answers with data: should a browser ever show it as a page, it loads, runs and frames nothing. */
+    private static final String DATA_CSP = "default-src 'none'; frame-ancestors 'none'";
+
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
@@ -52,6 +62,8 @@ public class SecurityConfig {
                 .requestCache(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .cors(cors -> {})
+                // In addition to the defaults (nosniff, X-Frame-Options: DENY, no-store).
+                .headers(headers -> headers.addHeaderWriter(dataHeaders()))
                 .authorizeHttpRequests(authorize -> {
                     // Error dispatches render an error that has already been decided.
                     authorize.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
@@ -83,6 +95,15 @@ public class SecurityConfig {
                         exceptions.authenticationEntryPoint(problems).accessDeniedHandler(problems))
                 .addFilterBefore(new XRequestedWithFilter(problems), BearerTokenAuthenticationFilter.class);
         return http.build();
+    }
+
+    /** Set only where missing: the files under /media have a stricter policy. */
+    private static HeaderWriter dataHeaders() {
+        return new DelegatingRequestMatcherHeaderWriter(
+                new NegatedRequestMatcher(SecurityPaths.SCRIPTED_PAGES),
+                new CompositeHeaderWriter(List.of(
+                        new ContentSecurityPolicyHeaderWriter(DATA_CSP),
+                        new ReferrerPolicyHeaderWriter(ReferrerPolicy.NO_REFERRER))));
     }
 
     /**

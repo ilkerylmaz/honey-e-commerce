@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/shared/forms/zod';
 
 /*
  * What can be said about a card without asking the bank (spec F4 §5.8); the backend's CardRules say

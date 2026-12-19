@@ -13,6 +13,8 @@ test('a product the admin adds appears in the shop', async ({ adminPage: admin, 
   await test.step('fill in the product and its variant', async () => {
     await admin.goto('/admin/urunler');
     await admin.getByRole('link', { name: 'Yeni ürün' }).click();
+    // Until the page has changed, the first label also matches the search field of the list.
+    await expect(admin.getByRole('heading', { level: 1, name: 'Yeni ürün' })).toBeVisible();
     await admin.getByLabel('Ürün adı').fill(name);
     await admin.getByLabel('Kategori').selectOption('Bal');
     await admin.getByLabel('Ürün tipi').selectOption('Bal');

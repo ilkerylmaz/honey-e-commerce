@@ -54,12 +54,16 @@ export async function placeOrder(page: Page, product: Product): Promise<string> 
   return number!;
 }
 
-/** Fills in the card form and answers the bank's 3D Secure page; ends on the shop's result page. */
-export async function payWith(page: Page, card: string, code = BANK_CODE): Promise<void> {
+export async function fillInCard(page: Page, card: string): Promise<void> {
   await page.getByLabel('Kart üzerindeki ad soyad').fill('DENIZ KAYA');
   await page.getByLabel('Kart numarası').fill(card);
   await page.getByLabel('Son kullanma').fill('12/30');
   await page.getByLabel('CVC').fill('123');
+}
+
+/** Fills in the card form and answers the bank's 3D Secure page; ends on the shop's result page. */
+export async function payWith(page: Page, card: string, code = BANK_CODE): Promise<void> {
+  await fillInCard(page, card);
   await page.getByRole('button', { name: /^Öde · / }).click();
   await page.getByLabel('SMS kodu').fill(code);
   await page.getByRole('button', { name: 'Onayla' }).click();

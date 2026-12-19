@@ -124,6 +124,7 @@ form-action 'self' <API kökeni> https://sandbox-api.iyzipay.com; base-uri 'none
 - `style-src 'unsafe-inline'`: açılır pencerelerin kaydırma kilidi çalışma anında `<style>` ekler. Betikler için satır içi izin yoktur.
 - `form-action`'daki API kökeni, taklit banka sayfası içindir ve yalnızca `e2e` derlemesinde bulunur.
 - Görsel kökeni yeni `VITE_MEDIA_ORIGIN` değişkeninden gelir (prod'da Supabase), boşsa API kökenidir.
+- `zod` denetimlerini `new Function` ile derlemez (`jitless`); bu yüzden yalnızca `src/shared/forms/zod.ts`'ten import edilir, ESLint denetler.
 - Meta etiketi `frame-ancestors`'ı desteklemez; çerçeve yasağı Faz 7'de başlıkla gelir.
 - **API yanıtları:** Spring Security'nin varsayılanları (`nosniff`, `X-Frame-Options: DENY`) korunur; JSON yanıtlarına `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` ve `Referrer-Policy: no-referrer` eklenir. Taklit banka sayfası ve Swagger kendi betiklerini çalıştırabilmelidir; onlara bu CSP verilmez.
 

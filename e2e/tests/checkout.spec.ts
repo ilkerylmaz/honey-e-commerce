@@ -1,7 +1,14 @@
 import { createProduct } from '../support/api.ts';
 import { expect, test } from '../support/fixtures.ts';
 import { mailText } from '../support/mailpit.ts';
-import { CARDS, expectOrderStatus, expectPaid, payWith, placeOrder } from '../support/shop.ts';
+import {
+  CARDS,
+  expectOrderStatus,
+  expectPaid,
+  fillInCard,
+  payWith,
+  placeOrder,
+} from '../support/shop.ts';
 
 test(
   'a customer orders and pays with 3D Secure',
@@ -41,6 +48,24 @@ test('a refused card leaves the order open for another one', async ({
 
   await expectPaid(page);
   await expectOrderStatus(page, number, 'Ödendi');
+});
+
+test('going back from the bank’s page allows another try', async ({
+  customerPage: page,
+  request,
+}) => {
+  const product = await createProduct(request, { stock: 5 });
+  await placeOrder(page, product);
+  await fillInCard(page, CARDS.good);
+  await page.getByRole('button', { name: /^Öde · / }).click();
+  await expect(page.getByLabel('SMS kodu')).toBeVisible();
+
+  await page.goBack();
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Kartla öde' })).toBeVisible();
+  await expect(page.getByLabel('Kart numarası')).toHaveValue('');
+  await payWith(page, CARDS.good);
+  await expectPaid(page);
 });
 
 test('a wrong 3D Secure code charges nothing and can be repeated', async ({

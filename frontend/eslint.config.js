@@ -38,6 +38,11 @@ const packageCn = {
   message: "Import cn from '@/shared/lib/utils': it knows the design's text sizes and radii.",
 };
 
+const packageZod = {
+  name: 'zod',
+  message: "Import z from '@/shared/forms/zod': it keeps to the Content Security Policy.",
+};
+
 const ADMIN_TEXTS = 'Only the admin panel loads the texts of tr-admin.json (src/i18n/admin.ts).';
 
 export default defineConfig([
@@ -59,7 +64,7 @@ export default defineConfig([
     },
     rules: {
       'import/no-restricted-paths': ['error', { zones: boundaryZones }],
-      'no-restricted-imports': ['error', { paths: [packageCn] }],
+      'no-restricted-imports': ['error', { paths: [packageCn, packageZod] }],
     },
   },
   {
@@ -76,7 +81,7 @@ export default defineConfig([
       'no-restricted-imports': [
         'error',
         {
-          paths: [packageCn],
+          paths: [packageCn, packageZod],
           patterns: [{ group: ['**/i18n/admin', '**/tr-admin.json'], message: ADMIN_TEXTS }],
         },
       ],
@@ -89,6 +94,10 @@ export default defineConfig([
         },
       ],
     },
+  },
+  {
+    files: ['src/shared/forms/zod.ts'],
+    rules: { 'no-restricted-imports': 'off' },
   },
   prettier,
 ]);
