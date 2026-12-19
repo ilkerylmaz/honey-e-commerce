@@ -31,18 +31,28 @@ class CartAccountDeletionTest extends CartApiTest {
         fill(userId);
         UUID bystander = customer();
         fill(bystander);
-        jdbc.sql("UPDATE shop.users SET password_hash = :hash WHERE id = :id")
-                .param("hash", passwordEncoder.encode(PASSWORD))
-                .param("id", userId)
-                .update();
 
-        assertThat(call(HttpMethod.POST, "/api/v1/me/deletion", userId, "{\"password\":\"" + PASSWORD + "\"}"))
-                .hasStatus(204);
+        deleteAccount();
 
         assertThat(count("carts", userId)).isZero();
         assertThat(count("favorites", userId)).isZero();
         assertThat(count("carts", bystander)).isEqualTo(1);
         assertThat(count("favorites", bystander)).isEqualTo(1);
+    }
+
+    /** Another device may hold an access token for up to 15 minutes more (ADR-0003). */
+    @Test
+    void anOldTokenBringsNeitherBack() {
+        ProductRow product = product("10.00", 10);
+        UUID variantId = product.variantIds().getFirst();
+        deleteAccount();
+
+        assertProblem(add(variantId, 1), 401, "AUTH_UNAUTHENTICATED");
+        assertProblem(merge(UUID.randomUUID(), item(variantId, 1)), 401, "AUTH_UNAUTHENTICATED");
+        assertProblem(call(HttpMethod.PUT, FAVORITES + "/" + product.id(), userId, null), 401, "AUTH_UNAUTHENTICATED");
+
+        assertThat(count("carts", userId)).isZero();
+        assertThat(count("favorites", userId)).isZero();
     }
 
     @Test
@@ -57,6 +67,15 @@ class CartAccountDeletionTest extends CartApiTest {
 
         assertThat(count("carts", userId)).isEqualTo(1);
         assertThat(count("favorites", userId)).isEqualTo(1);
+    }
+
+    private void deleteAccount() {
+        jdbc.sql("UPDATE shop.users SET password_hash = :hash WHERE id = :id")
+                .param("hash", passwordEncoder.encode(PASSWORD))
+                .param("id", userId)
+                .update();
+        assertThat(call(HttpMethod.POST, "/api/v1/me/deletion", userId, "{\"password\":\"" + PASSWORD + "\"}"))
+                .hasStatus(204);
     }
 
     private void fill(UUID user) {

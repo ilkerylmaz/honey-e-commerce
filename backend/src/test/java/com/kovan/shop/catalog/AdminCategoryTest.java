@@ -3,6 +3,7 @@ package com.kovan.shop.catalog;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
+import com.kovan.shop.TestUsers;
 import com.kovan.shop.catalog.CatalogAdminAction.Action;
 import com.kovan.shop.catalog.CatalogAdminAction.EntityType;
 import java.util.List;
@@ -128,6 +129,23 @@ class AdminCategoryTest extends CatalogApiTest {
         assertThat(adminPut("/categories/" + id, update.formatted(slug, 1))).hasStatusOk();
         assertProblem(
                 adminPut("/categories/" + UUID.randomUUID(), update.formatted(slug, 0)), 404, "RESOURCE_NOT_FOUND");
+    }
+
+    /** The access token still has the permission, the account has not. */
+    @Test
+    void anOldTokenDeletesNothing() {
+        UUID id = createCategory();
+
+        TestUsers.removeRoles(jdbc, adminId);
+        assertProblem(adminDelete("/categories/" + id), 403, "AUTH_ACCESS_DENIED");
+        TestUsers.ban(jdbc, adminId);
+        assertProblem(adminDelete("/categories/" + id), 403, "AUTH_ACCOUNT_DISABLED");
+
+        assertThat(jdbc.sql("SELECT count(*) FROM shop.categories WHERE id = :id")
+                        .param("id", id)
+                        .query(Integer.class)
+                        .single())
+                .isEqualTo(1);
     }
 
     @Test

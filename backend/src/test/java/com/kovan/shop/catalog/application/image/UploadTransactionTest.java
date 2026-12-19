@@ -9,6 +9,7 @@ import com.kovan.shop.TestUsers;
 import com.kovan.shop.catalog.CatalogAdminAction;
 import com.kovan.shop.catalog.infrastructure.ProductImageRepository;
 import com.kovan.shop.catalog.infrastructure.ProductRepository;
+import com.kovan.shop.identity.IdentityApi;
 import com.kovan.shop.storage.FileStorage;
 import com.kovan.shop.storage.FileStorageException;
 import java.io.InputStream;
@@ -41,6 +42,9 @@ class UploadTransactionTest extends IntegrationTest {
 
     @Autowired
     private InMemoryFileStorage files;
+
+    @Autowired
+    private IdentityApi identity;
 
     @Autowired
     private Clock clock;
@@ -89,7 +93,7 @@ class UploadTransactionTest extends IntegrationTest {
     }
 
     private ProductImageService service(RecordingStorage storage, ApplicationEventPublisher publisher) {
-        return new ProductImageService(images, products, storage, publisher, clock, transactionManager);
+        return new ProductImageService(images, products, storage, identity, publisher, clock, transactionManager);
     }
 
     private static ImageUploadCommand png() {

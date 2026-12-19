@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { CreditCard, Lock, TriangleAlert } from 'lucide-react';
-import { type ChangeEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ChangeEvent, type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/shared/api/api-error';
@@ -86,8 +86,9 @@ export function CardForm({ order, cancel }: CardFormProps) {
   const { lastFailure } = order.payment;
   const shownFailure = failure ?? (lastFailure && t(`paymentFailure.${lastFailure}`));
 
-  // Whoever has left the page must not be taken to the bank by a late answer.
-  useEffect(() => () => request.current?.abort(), []);
+  // Whoever has left the page must not be taken to the bank by a late answer. A layout effect ends with the form; a
+  // plain one only a moment later, in which the answer could still arrive.
+  useLayoutEffect(() => () => request.current?.abort(), []);
 
   const pay = async ({ cardHolderName, cardNumber, expiry, cvc }: typeof EMPTY) => {
     const { month, year } = parseExpiry(expiry)!;

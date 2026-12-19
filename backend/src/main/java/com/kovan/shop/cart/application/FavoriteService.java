@@ -5,6 +5,7 @@ import com.kovan.shop.catalog.CatalogApi;
 import com.kovan.shop.catalog.ProductCard;
 import com.kovan.shop.common.domain.DomainException;
 import com.kovan.shop.common.domain.ErrorCodes;
+import com.kovan.shop.identity.IdentityApi;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
@@ -30,11 +31,13 @@ public class FavoriteService {
 
     private final FavoriteRepository favorites;
     private final CatalogApi catalog;
+    private final IdentityApi identity;
     private final Clock clock;
 
-    FavoriteService(FavoriteRepository favorites, CatalogApi catalog, Clock clock) {
+    FavoriteService(FavoriteRepository favorites, CatalogApi catalog, IdentityApi identity, Clock clock) {
         this.favorites = favorites;
         this.catalog = catalog;
+        this.identity = identity;
         this.clock = clock;
     }
 
@@ -64,10 +67,13 @@ public class FavoriteService {
     /**
      * Fine if it is a favorite already.
      *
-     * @throws DomainException 404 RESOURCE_NOT_FOUND for a product that is not on sale, 409 FAVORITE_LIMIT_REACHED
+     * @throws DomainException 404 RESOURCE_NOT_FOUND for a product that is not on sale, 409 FAVORITE_LIMIT_REACHED; 401 or
+     *     403 if the account is deleted or banned, see {@link IdentityApi#lockCustomer}
      */
     @Transactional
     public void add(UUID userId, UUID productId) {
+        // An access token outlives its account; what it adds then would never be deleted (as in CartService).
+        identity.lockCustomer(userId);
         favorites.lockAdditions(userId);
         List<UUID> productIds = favorites.productIds(userId);
         if (productIds.contains(productId)) {

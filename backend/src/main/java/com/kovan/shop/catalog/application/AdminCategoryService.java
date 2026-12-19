@@ -12,8 +12,11 @@ import com.kovan.shop.catalog.domain.CategoryTranslation;
 import com.kovan.shop.catalog.infrastructure.CategoryRepository;
 import com.kovan.shop.catalog.infrastructure.ProductRepository;
 import com.kovan.shop.catalog.infrastructure.StorefrontQueries;
+import com.kovan.shop.common.domain.DomainException;
 import com.kovan.shop.common.domain.ErrorCodes;
 import com.kovan.shop.common.domain.FieldValidationException;
+import com.kovan.shop.common.domain.Permissions;
+import com.kovan.shop.identity.IdentityApi;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.HashMap;
@@ -42,12 +45,19 @@ public class AdminCategoryService {
     private final CategoryRepository categories;
     private final ProductRepository products;
     private final AdminWrites writes;
+    private final IdentityApi identity;
     private final Clock clock;
 
-    AdminCategoryService(CategoryRepository categories, ProductRepository products, AdminWrites writes, Clock clock) {
+    AdminCategoryService(
+            CategoryRepository categories,
+            ProductRepository products,
+            AdminWrites writes,
+            IdentityApi identity,
+            Clock clock) {
         this.categories = categories;
         this.products = products;
         this.writes = writes;
+        this.identity = identity;
         this.clock = clock;
     }
 
@@ -122,9 +132,14 @@ public class AdminCategoryService {
         return AdminCategoryView.of(category, products.countByCategory(categoryId));
     }
 
-    /** Only an empty category; its translations go with it. */
+    /**
+     * Only an empty category; its translations go with it. Cannot be undone, so the token alone is not enough.
+     *
+     * @throws DomainException 401 or 403 if the admin may not do this any more, see {@link IdentityApi#requirePermission}
+     */
     @Transactional
     public void delete(UUID actor, UUID categoryId) {
+        identity.requirePermission(actor, Permissions.CATALOG_WRITE);
         Category category = categories.findById(categoryId).orElseThrow(AdminWrites::notFound);
         if (products.countByCategory(categoryId) > 0) {
             throw AdminWrites.conflict(ErrorCodes.CATEGORY_NOT_EMPTY);
