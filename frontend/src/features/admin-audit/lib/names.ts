@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { trAdmin } from '@/i18n/admin';
 import tr from '@/i18n/locales/tr.json';
 import { formatPrice } from '@/shared/lib/money';
 
@@ -7,7 +8,7 @@ import { formatPrice } from '@/shared/lib/money';
  * without a text here is shown as it is (spec F5 §9), so a new one never breaks the page.
  */
 
-const texts = tr.adminAudit;
+const texts = trAdmin.adminAudit;
 
 const has = <T extends object>(names: T, code: string): code is Extract<keyof T, string> =>
   Object.hasOwn(names, code);
@@ -102,18 +103,18 @@ function codeText(t: TFunction, entityType: string, field: string, value: string
       if (entityType === 'ORDER' && has(tr.order.status, value)) {
         return t(`order.status.${value}`);
       }
-      if (entityType === 'USER' && has(tr.adminUsers.status, value)) {
+      if (entityType === 'USER' && has(trAdmin.adminUsers.status, value)) {
         return t(`adminUsers.status.${value}`);
       }
       return value;
     case 'roles':
-      return has(tr.adminUsers.role, value) ? t(`adminUsers.role.${value}`) : value;
+      return has(trAdmin.adminUsers.role, value) ? t(`adminUsers.role.${value}`) : value;
     case 'refundStatus':
-      return has(tr.adminOrders.refund.status, value)
+      return has(trAdmin.adminOrders.refund.status, value)
         ? t(`adminOrders.refund.status.${value}`)
         : value;
     case 'failureCode':
-      return has(tr.adminOrders.refund.failure, value)
+      return has(trAdmin.adminOrders.refund.failure, value)
         ? t(`adminOrders.refund.failure.${value}`)
         : value;
     case 'purpose':

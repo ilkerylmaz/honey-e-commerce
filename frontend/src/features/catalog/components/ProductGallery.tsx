@@ -32,7 +32,15 @@ export function ProductGallery({ images, name }: { images: ImageResponse[]; name
     <section aria-label={t('catalog.product.gallery')} className="flex flex-col gap-3">
       <div className="aspect-[4/3] overflow-hidden rounded-card border border-black/10 bg-cream">
         {current ? (
-          <img src={current.src} alt={current.alt} className="size-full object-cover" />
+          <img
+            src={current.src}
+            alt={current.alt}
+            width={800}
+            height={600}
+            // What the page is about, and the largest thing on it: before the other downloads.
+            fetchPriority="high"
+            className="size-full object-cover"
+          />
         ) : (
           <ImagePlaceholder />
         )}
@@ -51,7 +59,14 @@ export function ProductGallery({ images, name }: { images: ImageResponse[]; name
                   image === current ? 'border-honey' : 'border-transparent hover:border-line',
                 )}
               >
-                <img src={image.src} alt="" className="size-full object-cover" />
+                <img
+                  src={image.src}
+                  alt=""
+                  width={72}
+                  height={72}
+                  loading="lazy"
+                  className="size-full object-cover"
+                />
               </button>
             </li>
           ))}

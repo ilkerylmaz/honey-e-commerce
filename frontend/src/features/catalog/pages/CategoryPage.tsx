@@ -107,7 +107,11 @@ function CategoryHeader({ slug, name, description }: CategoryHeaderProps) {
         src={image.src}
         srcSet={image.srcSet}
         sizes="(min-width: 768px) 460px, 100vw"
+        width={image.width}
+        height={image.height}
         alt=""
+        // Hidden on phones, which then do not download it.
+        loading="lazy"
         className="hidden size-full object-cover md:block md:min-h-[172px]"
       />
     </section>

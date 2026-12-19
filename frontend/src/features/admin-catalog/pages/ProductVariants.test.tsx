@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { trAdmin } from '@/i18n/admin';
 import tr from '@/i18n/locales/tr.json';
 import { getAdminGetProductQueryKey } from '@/shared/api/generated/endpoints/admin-catalog/admin-catalog';
 import type {
@@ -28,7 +29,7 @@ import {
 // the first test does not spend its time budget on that.
 import './ProductFormPage';
 
-const text = tr.adminCatalog.variants;
+const text = trAdmin.adminCatalog.variants;
 
 /** Opens a saved product on its variants tab. */
 async function openVariants(value: AdminProductResponse) {
@@ -37,7 +38,7 @@ async function openVariants(value: AdminProductResponse) {
   productApi(value);
   renderAdminCatalog(`/admin/urunler/${value.id}`);
   await user.click(
-    await screen.findByRole('tab', { name: tr.adminCatalog.productForm.tabs.variants }),
+    await screen.findByRole('tab', { name: trAdmin.adminCatalog.productForm.tabs.variants }),
   );
   return user;
 }
@@ -155,7 +156,7 @@ describe('ProductFormPage: variants of a saved product', () => {
     productApi(product());
     const { queryClient } = renderAdminCatalog('/admin/urunler/p1');
     await user.click(
-      await screen.findByRole('tab', { name: tr.adminCatalog.productForm.tabs.variants }),
+      await screen.findByRole('tab', { name: trAdmin.adminCatalog.productForm.tabs.variants }),
     );
     // Another admin changed the variant; a refetch brings their copy into the cache.
     productApi(product({ variants: [variant({ price: '399.90', version: 4 })] }));
@@ -202,7 +203,7 @@ describe('ProductFormPage: variants of a saved product', () => {
 
     const dialog = await screen.findByRole('alertdialog', { name: text.lastActiveTitle });
     expect(dialog).toHaveTextContent(text.lastActiveText);
-    await user.click(within(dialog).getByRole('button', { name: tr.adminCatalog.cancel }));
+    await user.click(within(dialog).getByRole('button', { name: trAdmin.adminCatalog.cancel }));
     expect(calls.update).toEqual([]);
 
     await user.click(within(glass).getByRole('button', { name: text.save }));
@@ -268,7 +269,9 @@ describe('ProductFormPage: variants of a saved product', () => {
 
     const alert = await within(glass).findByRole('alert');
     expect(alert).toHaveTextContent(tr.errors.CONCURRENT_MODIFICATION);
-    expect(within(alert).getByRole('button', { name: tr.adminCatalog.reload })).toBeInTheDocument();
+    expect(
+      within(alert).getByRole('button', { name: trAdmin.adminCatalog.reload }),
+    ).toBeInTheDocument();
   });
 
   it('adds a variant at the end and maps its field errors', async () => {

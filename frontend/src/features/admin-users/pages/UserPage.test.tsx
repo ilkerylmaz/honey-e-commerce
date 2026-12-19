@@ -2,13 +2,14 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { trAdmin } from '@/i18n/admin';
 import tr from '@/i18n/locales/tr.json';
 import type { AdminOrderSummaryResponse, AdminUserResponse } from '@/shared/api/generated/model';
 import { API, problem } from '@/test/auth';
 import { server } from '@/test/server';
 import { account, PAGE, renderAdminUsers, USER_ID, userApi, USERS_API } from '../test-utils';
 
-const text = tr.adminUsers;
+const text = trAdmin.adminUsers;
 const ONE = `${USERS_API}/${USER_ID}`;
 const ban = {
   bannedAt: '2026-12-17T09:00:00Z',
@@ -91,13 +92,13 @@ describe('UserPage', () => {
     await waitFor(() => expect(actionButtons()).not.toEqual([]));
     expect(screen.queryByRole('heading', { name: text.orders.title })).not.toBeInTheDocument();
     expect(ordersAsked).toEqual([]);
-    expect(screen.queryByRole('link', { name: tr.admin.history })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: trAdmin.admin.history })).not.toBeInTheDocument();
   });
 
   it('links to what admins did with the account, only with audit:read', async () => {
     await open(account(), { permissions: ['audit:read'] });
 
-    expect(await screen.findByRole('link', { name: tr.admin.history })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: trAdmin.admin.history })).toHaveAttribute(
       'href',
       `/admin/islem-kayitlari?type=USER&entity=${USER_ID}`,
     );

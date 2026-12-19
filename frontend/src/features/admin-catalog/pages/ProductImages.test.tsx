@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { trAdmin } from '@/i18n/admin';
 import tr from '@/i18n/locales/tr.json';
 import type {
   AdminImageResponse,
@@ -26,7 +27,7 @@ import {
 // the first test does not spend its time budget on that.
 import './ProductFormPage';
 
-const text = tr.adminCatalog.images;
+const text = trAdmin.adminCatalog.images;
 
 const first = image();
 const second = image({
@@ -43,7 +44,7 @@ async function openImages(value: AdminProductResponse) {
   productApi(value);
   renderAdminCatalog(`/admin/urunler/${value.id}`);
   await user.click(
-    await screen.findByRole('tab', { name: tr.adminCatalog.productForm.tabs.images }),
+    await screen.findByRole('tab', { name: trAdmin.adminCatalog.productForm.tabs.images }),
   );
   return user;
 }

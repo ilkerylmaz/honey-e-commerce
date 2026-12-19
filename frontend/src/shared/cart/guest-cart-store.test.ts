@@ -31,7 +31,14 @@ describe('guest cart store', () => {
   });
 
   it.each([
+    ['nothing', null],
     ['another shape', { items: 'x' }],
+    ['an item that is no object', { mergeId: V1, items: [null] }],
+    ['a merge id that is no uuid', { mergeId: 'x', items: [{ variantId: V1, quantity: 1 }] }],
+    ['a missing merge id', { items: [{ variantId: V1, quantity: 1 }] }],
+    ['a quantity of zero', { mergeId: V1, items: [{ variantId: V1, quantity: 0 }] }],
+    ['a part of a piece', { mergeId: V1, items: [{ variantId: V1, quantity: 1.5 }] }],
+    ['a quantity that is text', { mergeId: V1, items: [{ variantId: V1, quantity: '2' }] }],
     ['a quantity above the limit', { mergeId: V1, items: [{ variantId: V1, quantity: 11 }] }],
     ['an id that is no uuid', { mergeId: V1, items: [{ variantId: 'x', quantity: 1 }] }],
     [
@@ -42,6 +49,13 @@ describe('guest cart store', () => {
     save(state);
     await useGuestCartStore.persist.rehydrate();
     expect(store().items).toEqual([]);
+  });
+
+  it('drops fields it does not know', async () => {
+    save({ mergeId: V1, items: [{ variantId: V2, quantity: 3, price: '1.00' }], admin: true });
+    await useGuestCartStore.persist.rehydrate();
+    expect(store().items).toEqual([{ variantId: V2, quantity: 3 }]);
+    expect(store()).not.toHaveProperty('admin');
   });
 
   it('follows a change made in another tab', () => {

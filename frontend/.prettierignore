@@ -2,3 +2,4 @@ dist
 coverage
 package-lock.json
 src/shared/api/generated
+src/shared/lib/cn-tables.ts

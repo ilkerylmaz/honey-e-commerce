@@ -42,6 +42,8 @@ export function AuthLayout() {
               width={660}
               height={442}
               alt=""
+              // Hidden on narrow screens, which then do not download it.
+              loading="lazy"
               className="aspect-[660/442] w-full object-cover"
             />
             <div className="flex flex-1 flex-col gap-3 px-9 py-10">

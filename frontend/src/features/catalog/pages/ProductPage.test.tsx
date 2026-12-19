@@ -216,7 +216,11 @@ describe('ProductPage', () => {
     const user = userEvent.setup();
 
     const gallery = await screen.findByRole('region', { name: texts.gallery });
-    expect(within(gallery).getByRole('img', { name: 'Kapak' })).toBeInTheDocument();
+    // The picture the page is about comes before the other downloads (spec F6 §5.3).
+    expect(within(gallery).getByRole('img', { name: 'Kapak' })).toHaveAttribute(
+      'fetchpriority',
+      'high',
+    );
     const second = within(gallery).getByRole('button', {
       name: texts.showImage.replace('{{index}}', '2'),
     });

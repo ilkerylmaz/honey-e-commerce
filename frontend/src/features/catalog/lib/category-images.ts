@@ -8,14 +8,28 @@ import honey920 from '@/assets/brand/category-honey-920.webp';
 export interface CategoryImage {
   src: string;
   srcSet: string;
+  width: number;
+  height: number;
 }
 
-const honey: CategoryImage = { src: honey460, srcSet: `${honey460} 460w, ${honey920} 920w` };
+const honey: CategoryImage = {
+  src: honey460,
+  srcSet: `${honey460} 460w, ${honey920} 920w`,
+  width: 920,
+  height: 518,
+};
 const beeProducts: CategoryImage = {
   src: beeProducts460,
   srcSet: `${beeProducts460} 460w, ${beeProducts920} 920w`,
+  width: 920,
+  height: 518,
 };
-const apiary: CategoryImage = { src: apiary660, srcSet: `${apiary660} 660w, ${apiary1146} 1146w` };
+const apiary: CategoryImage = {
+  src: apiary660,
+  srcSet: `${apiary660} 660w, ${apiary1146} 1146w`,
+  width: 1146,
+  height: 768,
+};
 
 /** Categories carry no picture in the API; known slugs get the Figma photo, others the apiary. */
 const BY_SLUG: Record<string, CategoryImage> = {

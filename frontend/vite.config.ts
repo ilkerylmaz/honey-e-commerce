@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { cn } from 'cn/vite';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 
@@ -30,7 +31,14 @@ export default defineConfig(({ command, mode }) => {
   }
 
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      // The rules of `cn` (src/shared/lib/utils.ts) with the sizes and radii of index.css. The result is
+      // committed, so that the type check works without a build. `full` keeps the rules of every class
+      // and not only of those in use.
+      cn({ full: true, css: 'src/index.css', out: 'src/shared/lib/cn-tables.ts' }),
+    ],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

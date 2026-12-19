@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { trAdmin } from '@/i18n/admin';
 import tr from '@/i18n/locales/tr.json';
 import { getAdminGetProductQueryKey } from '@/shared/api/generated/endpoints/admin-catalog/admin-catalog';
 import type {
@@ -27,8 +28,8 @@ import {
 // the first test does not spend its time budget on that.
 import './ProductFormPage';
 
-const form = tr.adminCatalog.productForm;
-const variantText = tr.adminCatalog.variants;
+const form = trAdmin.adminCatalog.productForm;
+const variantText = trAdmin.adminCatalog.variants;
 
 const field = (name: string) => screen.getByRole('textbox', { name });
 const select = (name: string) => screen.getByRole('combobox', { name });
@@ -60,7 +61,7 @@ describe('ProductFormPage: new product', () => {
     await openNewForm();
 
     expect(
-      screen.getByRole('heading', { level: 1, name: tr.adminCatalog.productNew.title }),
+      screen.getByRole('heading', { level: 1, name: trAdmin.adminCatalog.productNew.title }),
     ).toBeInTheDocument();
     await fill(user, field(form.name), 'Çiçek Balı');
     expect(field(form.slug)).toHaveValue('cicek-bali');
@@ -231,7 +232,7 @@ describe('ProductFormPage: new product', () => {
       ],
     });
     // The new product opens on its images, the next step before publishing.
-    expect(await screen.findByText(tr.adminCatalog.productEdit.created)).toBeInTheDocument();
+    expect(await screen.findByText(trAdmin.adminCatalog.productEdit.created)).toBeInTheDocument();
     expect(tab(form.tabs.images)).toHaveAttribute('aria-selected', 'true');
   });
 
@@ -313,7 +314,7 @@ describe('ProductFormPage: saved product', () => {
     await openEditForm();
 
     expect(
-      screen.getByRole('heading', { level: 1, name: tr.adminCatalog.productEdit.title }),
+      screen.getByRole('heading', { level: 1, name: trAdmin.adminCatalog.productEdit.title }),
     ).toBeInTheDocument();
     expect(field(form.slug)).toHaveValue('kestane-bali');
     expect(select(form.taxRate)).toHaveValue('1');
@@ -348,7 +349,7 @@ describe('ProductFormPage: saved product', () => {
     await user.clear(field(form.description));
     await user.click(save(form.submitUpdate));
 
-    expect(await screen.findByText(tr.adminCatalog.productEdit.saved)).toBeInTheDocument();
+    expect(await screen.findByText(trAdmin.adminCatalog.productEdit.saved)).toBeInTheDocument();
     expect(sent).toEqual({
       categoryId: 'c1',
       productType: 'HONEY',
@@ -400,7 +401,7 @@ describe('ProductFormPage: saved product', () => {
     expect(screen.queryByDisplayValue('null')).not.toBeInTheDocument();
     await user.click(save(form.submitUpdate));
 
-    expect(await screen.findByText(tr.adminCatalog.productEdit.saved)).toBeInTheDocument();
+    expect(await screen.findByText(trAdmin.adminCatalog.productEdit.saved)).toBeInTheDocument();
     expect(sent).toEqual({
       categoryId: 'c1',
       productType: 'HONEY',
@@ -437,7 +438,9 @@ describe('ProductFormPage: saved product', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(tr.errors.CONCURRENT_MODIFICATION);
-    expect(within(alert).getByRole('button', { name: tr.adminCatalog.reload })).toBeInTheDocument();
+    expect(
+      within(alert).getByRole('button', { name: trAdmin.adminCatalog.reload }),
+    ).toBeInTheDocument();
     expect(sent?.version).toBe(7);
     expect(sent?.translations.tr?.name).toBe('Kestane Balı 2');
   });
@@ -481,7 +484,7 @@ describe('ProductFormPage: saved product', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(tr.errors.CONCURRENT_MODIFICATION);
-    await user.click(within(alert).getByRole('button', { name: tr.adminCatalog.reload }));
+    await user.click(within(alert).getByRole('button', { name: trAdmin.adminCatalog.reload }));
 
     expect(await screen.findByDisplayValue('Başkası Değiştirdi')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -499,14 +502,14 @@ describe('ProductFormPage: saved product', () => {
       }),
     );
     await openEditForm();
-    const active = screen.getByRole('switch', { name: tr.adminCatalog.productEdit.active });
+    const active = screen.getByRole('switch', { name: trAdmin.adminCatalog.productEdit.active });
 
     await user.click(active);
     expect(await screen.findByRole('alert')).toHaveTextContent(tr.errors.PRODUCT_NO_ACTIVE_VARIANT);
     expect(active).not.toBeChecked();
 
     await user.click(active);
-    expect(await screen.findByText(tr.adminCatalog.productEdit.activated)).toBeInTheDocument();
+    expect(await screen.findByText(trAdmin.adminCatalog.productEdit.activated)).toBeInTheDocument();
     expect(active).toBeChecked();
     expect(sent).toEqual([
       { isActive: true, version: 7 },
@@ -520,7 +523,7 @@ describe('ProductFormPage: saved product', () => {
     renderAdminCatalog('/admin/urunler/nope');
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      tr.adminCatalog.productEdit.notFound,
+      trAdmin.adminCatalog.productEdit.notFound,
     );
     expect(screen.getByRole('link', { name: form.backToList })).toHaveAttribute(
       'href',
@@ -533,7 +536,7 @@ describe('ProductFormPage: what admins changed', () => {
   it('has no link to it without audit:read', async () => {
     await openEditForm();
 
-    expect(screen.queryByRole('link', { name: tr.admin.history })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: trAdmin.admin.history })).not.toBeInTheDocument();
   });
 
   it('links to it with audit:read', async () => {
@@ -541,7 +544,7 @@ describe('ProductFormPage: what admins changed', () => {
     productApi(product());
     renderAdminCatalog(`/admin/urunler/${product().id}`, ['audit:read']);
 
-    expect(await screen.findByRole('link', { name: tr.admin.history })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: trAdmin.admin.history })).toHaveAttribute(
       'href',
       `/admin/islem-kayitlari?type=PRODUCT&entity=${product().id}`,
     );

@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { trAdmin } from '@/i18n/admin';
 import tr from '@/i18n/locales/tr.json';
 import type { AuditLogResponse } from '@/shared/api/generated/model';
 import { useAuthStore } from '@/shared/auth/auth-store';
@@ -10,7 +11,7 @@ import { renderRoutes } from '@/test/render';
 import { server } from '@/test/server';
 import { adminAuditRoutes } from '../routes';
 
-const text = tr.adminAudit;
+const text = trAdmin.adminAudit;
 const LOGS_API = `${API}/admin/audit-logs`;
 const PAGE = '/admin/islem-kayitlari';
 const ADMIN_ID = '99999999-0000-0000-0000-000000000000';
@@ -155,12 +156,12 @@ describe('AuditLogPage', () => {
     await open(user!);
     const roles = within(user!).getByText(text.field.roles).closest('li');
     expect(roles).toHaveTextContent(text.emptyValue);
-    expect(roles).toHaveTextContent(tr.adminUsers.role.ADMIN);
-    expect(user).toHaveTextContent(tr.adminUsers.status.BANNED);
+    expect(roles).toHaveTextContent(trAdmin.adminUsers.role.ADMIN);
+    expect(user).toHaveTextContent(trAdmin.adminUsers.status.BANNED);
 
     await open(refund!);
-    expect(refund).toHaveTextContent(tr.adminOrders.refund.status.FAILED);
-    expect(refund).toHaveTextContent(tr.adminOrders.refund.failure.MARKED_NOT_REFUNDED);
+    expect(refund).toHaveTextContent(trAdmin.adminOrders.refund.status.FAILED);
+    expect(refund).toHaveTextContent(trAdmin.adminOrders.refund.failure.MARKED_NOT_REFUNDED);
     expect(refund).toHaveTextContent('₺249,00');
   });
 
@@ -277,7 +278,7 @@ describe('AuditLogPage', () => {
     await waitFor(() => expect(search()).toEqual({ type: 'ORDER' }));
     await user.selectOptions(screen.getByLabelText(text.actionLabel), 'REFUND_FAILED');
     await waitFor(() => expect(search()).toEqual({ type: 'ORDER', action: 'REFUND_FAILED' }));
-    await user.click(await screen.findByRole('button', { name: tr.admin.pagination.next }));
+    await user.click(await screen.findByRole('button', { name: trAdmin.admin.pagination.next }));
     await waitFor(() => expect(search()).toMatchObject({ action: 'REFUND_FAILED', page: '2' }));
     // An order has no product action: the list would stay empty.
     await user.selectOptions(screen.getByLabelText(text.entityTypeLabel), 'PRODUCT');

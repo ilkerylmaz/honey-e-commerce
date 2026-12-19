@@ -97,6 +97,7 @@ Var olan özelliklerin birlikte çalıştığı gerçek bir tarayıcıda, her PR
 - zod ana paketten çıkar; misafir sepeti ve favori kontrolü onsuz yapılır ya da sonradan yüklenir.
 - Admin metinleri `tr.json`'dan ayrılır ve yalnızca admin sayfalarında yüklenir. Anahtarların tip denetimi korunur.
 - Hedef: ana paket **en çok 180 kB gzip**. CI'da bir betik sınırı denetler. Hedefe bu iki adımla ulaşılamazsa PR'da ölçümle yazılır, sınır birlikte kararlaştırılır.
+- **Sonuç (6.2b, 2026-12-19):** ana paket 214 kB'den 178 kB'ye indi (Vite'ın raporu; denetim betiği aynı dosyayı 176 kB ölçer). zod ve admin metinleri 183 kB'de bıraktı. Kalanı, `cn`'in (sınıf birleştirme) kurallarını tarayıcı yerine derlemede üretmek sağladı: `cn-tables.ts`, `index.css`'ten üretilir ve repoda durur. Denetim, giriş dosyasıyla birlikte onun baştan istediği bütün dosyaları toplar (`npm run size`).
 - Vitrindeki görseller `width`, `height` ve ekran dışındakiler için `loading="lazy"` taşır; ürün sayfasının ana görseli önceliklidir.
 
 ## 6. Güvenlik, sayfalar ve erişilebilirlik (6.3)

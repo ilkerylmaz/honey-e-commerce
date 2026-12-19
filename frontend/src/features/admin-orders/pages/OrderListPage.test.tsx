@@ -2,13 +2,14 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { trAdmin } from '@/i18n/admin';
 import tr from '@/i18n/locales/tr.json';
 import type { AdminOrderSummaryResponse } from '@/shared/api/generated/model';
 import { problem } from '@/test/auth';
 import { server } from '@/test/server';
 import { CUSTOMER_ID, NUMBER, ORDERS_API, renderAdminOrders, summary } from '../test-utils';
 
-const text = tr.adminOrders.list;
+const text = trAdmin.adminOrders.list;
 const LIST = '/admin/siparisler';
 
 describe('OrderListPage', () => {
@@ -99,7 +100,7 @@ describe('OrderListPage', () => {
     await waitFor(() => expect(search()).toEqual({ status: 'PAID', q: 'kaya' }));
     await user.click(screen.getByLabelText(text.refundOpenOnly));
     await waitFor(() => expect(search()).toEqual({ status: 'PAID', q: 'kaya', refund: 'open' }));
-    await user.click(screen.getByRole('button', { name: tr.admin.pagination.next }));
+    await user.click(screen.getByRole('button', { name: trAdmin.admin.pagination.next }));
     await waitFor(() => expect(search()).toMatchObject({ status: 'PAID', page: '2' }));
     await waitFor(() =>
       expect(lastAsked()).toEqual({

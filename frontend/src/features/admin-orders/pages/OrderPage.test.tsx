@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { trAdmin } from '@/i18n/admin';
 import tr from '@/i18n/locales/tr.json';
 import type { AdminOrderResponse, RefundResponse } from '@/shared/api/generated/model';
 import { problem } from '@/test/auth';
@@ -19,7 +20,7 @@ import {
   renderAdminOrders,
 } from '../test-utils';
 
-const text = tr.adminOrders;
+const text = trAdmin.adminOrders;
 const ONE = `${ORDERS_API}/${NUMBER}`;
 const longAgo = '2026-12-16T12:00:00Z';
 const shipment = { carrier: 'Yurtiçi', trackingNumber: 'YK1', shippedAt: '2026-12-17T09:00:00Z' };
@@ -90,7 +91,7 @@ describe('OrderPage', () => {
     // Only with user:manage.
     expect(screen.queryByRole('link', { name: text.detail.customerPage })).not.toBeInTheDocument();
     // Only with audit:read.
-    expect(screen.queryByRole('link', { name: tr.admin.history })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: trAdmin.admin.history })).not.toBeInTheDocument();
   });
 
   it('links to the account for an admin with user:manage', async () => {
@@ -107,7 +108,7 @@ describe('OrderPage', () => {
     orderApi(order());
     renderAdminOrders(PAGE, ['audit:read']);
 
-    expect(await screen.findByRole('link', { name: tr.admin.history })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: trAdmin.admin.history })).toHaveAttribute(
       'href',
       `/admin/islem-kayitlari?type=ORDER&entity=${ORDER_ID}`,
     );
