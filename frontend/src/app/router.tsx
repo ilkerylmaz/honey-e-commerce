@@ -5,6 +5,7 @@ import { adminAuditRoutes } from '@/features/admin-audit/routes';
 import { adminCatalogRoutes } from '@/features/admin-catalog/routes';
 import { adminDashboardRoutes } from '@/features/admin-dashboard/routes';
 import { adminOrderRoutes } from '@/features/admin-orders/routes';
+import { adminSettingsRoutes } from '@/features/admin-settings/routes';
 import { adminUserRoutes } from '@/features/admin-users/routes';
 import { cartRoutes } from '@/features/cart/routes';
 import { catalogRoutes } from '@/features/catalog/routes';
@@ -136,6 +137,12 @@ export const routes: RouteObject[] = [
                       permission: 'audit:read',
                     }),
                     children: adminAuditRoutes,
+                  },
+                  {
+                    element: createElement(RequirePermission, {
+                      permission: 'settings:write',
+                    }),
+                    children: adminSettingsRoutes,
                   },
                   {
                     element: createElement(RequirePermission, {

@@ -26,6 +26,16 @@ class ShippingRuleTest {
         assertThat(RULE.quote(subtotal)).isEqualTo(new ShippingQuote(fee, new BigDecimal("750.00"), remaining));
     }
 
+    /** Spec F5 §5.7. */
+    @ParameterizedTest(name = "fee {0}, threshold {1}")
+    @CsvSource({"49, 0", "0, 750", "0, 0"})
+    void nothingIsMissingToFreeShippingIfItIsAlwaysFree(BigDecimal flatFee, BigDecimal freeThreshold) {
+        ShippingQuote quote = new ShippingRule(flatFee, freeThreshold).quote(new BigDecimal("0.01"));
+
+        assertThat(quote.fee()).isEqualByComparingTo("0");
+        assertThat(quote.remaining()).isEqualByComparingTo("0");
+    }
+
     @Test
     void negativeSettingsAreRefused() {
         assertThatThrownBy(() -> new ShippingRule(new BigDecimal("-1"), BigDecimal.TEN))

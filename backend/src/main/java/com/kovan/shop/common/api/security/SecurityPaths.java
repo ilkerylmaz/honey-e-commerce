@@ -49,6 +49,9 @@ final class SecurityPaths {
      */
     static final RequestMatcher CART_PREVIEW = pathPattern(HttpMethod.POST, "/api/v1/cart/preview");
 
+    /** The shipping fee and threshold the storefront names (spec F5 §5.7). Like LOCATIONS it ignores any Authorization header. */
+    static final RequestMatcher SHIPPING = pathPattern(HttpMethod.GET, "/api/v1/shipping");
+
     /**
      * Product images of the local storage adapter (spec F2 §13), read only. Like LOCATIONS it ignores any Authorization
      * header. With the Supabase adapter nothing is served here and the path answers 404.

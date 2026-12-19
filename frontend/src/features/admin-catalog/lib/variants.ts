@@ -6,7 +6,7 @@ import type {
   VariantCreateRequest,
 } from '@/shared/api/generated/model';
 import type { NewVariantOutput, VariantUpdateInput } from '../schemas';
-import { toApiPrice, toInputPrice } from './price';
+import { toApiPrice, toInputPrice } from '@/shared/lib/price';
 
 export const VARIANT_FIELDS = [
   'sku',

@@ -296,6 +296,28 @@ describe('routes', () => {
     expect(await heading(tr.pages.forbidden.title)).toBeInTheDocument();
   });
 
+  it('shows the settings only to an admin with settings:write', async () => {
+    server.use(
+      ...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read', 'settings:write'] }),
+      http.get(`${API}/admin/settings/shipping`, () =>
+        HttpResponse.json({ flatFee: '49.00', freeThreshold: '750.00' }),
+      ),
+    );
+    renderAt('/admin/ayarlar');
+
+    expect(await heading(tr.adminSettings.title)).toBeInTheDocument();
+    expect(menu(tr.nav.adminMenu)).toBeInTheDocument();
+  });
+
+  it('shows no access on the settings without settings:write', async () => {
+    server.use(
+      ...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read', 'catalog:write'] }),
+    );
+    renderAt('/admin/ayarlar');
+
+    expect(await heading(tr.pages.forbidden.title)).toBeInTheDocument();
+  });
+
   it('shows no access on catalog admin pages without catalog:write', async () => {
     server.use(...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read'] }));
     renderAt('/admin/urunler');

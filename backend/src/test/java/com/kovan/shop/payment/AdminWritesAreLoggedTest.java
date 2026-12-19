@@ -71,7 +71,8 @@ class AdminWritesAreLoggedTest extends RefundApiTest {
             entry("POST /orders/{number}/cancellation", AdminWritesAreLoggedTest::cancelOrder),
             entry("POST /orders/{number}/refund", AdminWritesAreLoggedTest::refundOrder),
             entry("POST /orders/{number}/refund/retry", AdminWritesAreLoggedTest::retryRefund),
-            entry("POST /orders/{number}/refund/resolution", AdminWritesAreLoggedTest::resolveRefund));
+            entry("POST /orders/{number}/refund/resolution", AdminWritesAreLoggedTest::resolveRefund),
+            entry("PUT /settings/shipping", AdminWritesAreLoggedTest::changeShipping));
 
     @Autowired
     @Qualifier("requestMappingHandlerMapping")
@@ -437,6 +438,25 @@ class AdminWritesAreLoggedTest extends RefundApiTest {
                 .param("number", number)
                 .query(UUID.class)
                 .single();
+    }
+
+    // --- settings ---
+
+    private void changeShipping() {
+        try {
+            assertLogged(
+                    HttpMethod.PUT,
+                    "/settings/shipping",
+                    "{\"flatFee\":\"59.90\",\"freeThreshold\":\"750.00\"}",
+                    new Change(
+                            "SHIPPING_SETTINGS_CHANGED",
+                            "SHIPPING_SETTINGS",
+                            UUID.fromString("00000000-0000-0000-0000-000000000501"),
+                            Map.of("flatFee", "49.00"),
+                            Map.of("flatFee", "59.90")));
+        } finally {
+            restoreShippingSettings();
+        }
     }
 
     // --- checks ---

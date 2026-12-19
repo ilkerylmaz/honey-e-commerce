@@ -3,7 +3,7 @@ package com.kovan.shop.cart.domain;
 import com.kovan.shop.cart.ShippingQuote;
 import java.math.BigDecimal;
 
-/** A flat fee, free from a subtotal on (spec F3 §3 "Kargo", PLAN §8.4). */
+/** A flat fee, free from a subtotal on (spec F3 §3 "Kargo", PLAN §8.4); without a fee nothing is missing to that. */
 public record ShippingRule(BigDecimal flatFee, BigDecimal freeThreshold) {
 
     public ShippingRule {
@@ -15,7 +15,9 @@ public record ShippingRule(BigDecimal flatFee, BigDecimal freeThreshold) {
     }
 
     public ShippingQuote quote(BigDecimal subtotal) {
-        BigDecimal remaining = Money.round(freeThreshold.subtract(subtotal)).max(Money.ZERO);
+        BigDecimal remaining = flatFee.signum() == 0
+                ? Money.ZERO
+                : Money.round(freeThreshold.subtract(subtotal)).max(Money.ZERO);
         boolean free = subtotal.signum() == 0 || remaining.signum() == 0;
         return new ShippingQuote(free ? Money.ZERO : flatFee, freeThreshold, remaining);
     }

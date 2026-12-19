@@ -131,6 +131,8 @@ export * from './resolveRefundRequest';
 export * from './salesPeriodResponse';
 export * from './searchProductsParams';
 export * from './shipmentRequest';
+export * from './shippingResponse';
+export * from './shippingSettingsRequest';
 export * from './startPaymentRequest';
 export * from './startPaymentResponse';
 export * from './stockStatus';

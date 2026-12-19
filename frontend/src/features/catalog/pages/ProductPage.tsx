@@ -12,6 +12,7 @@ import type {
 import { FavoriteButton } from '@/shared/favorites/FavoriteButton';
 import { cn } from '@/shared/lib/utils';
 import { variantLabel } from '@/shared/lib/variant-label';
+import { useFreeShipping } from '@/shared/shipping/use-free-shipping';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { CatalogNotFound } from '../components/CatalogNotFound';
 import { LoadError } from '@/shared/ui/load-error';
@@ -67,6 +68,7 @@ const hasText = (value: string | undefined): value is string => !!value && value
 
 function ProductView({ product }: { product: ProductDetailResponse }) {
   const { t } = useTranslation();
+  const freeShipping = useFreeShipping();
   const [variantId, setVariantId] = useState(() => initialVariant(product.variants)?.id ?? '');
   const variant = product.variants.find((item) => item.id === variantId);
   const stock = variant?.stockStatus ?? product.stockStatus;
@@ -156,7 +158,11 @@ function ProductView({ product }: { product: ProductDetailResponse }) {
           )}
 
           <PurchaseControls variantId={variantId} soldOut={stock === 'OUT_OF_STOCK' || !variant} />
-          <p className="text-sm text-muted-foreground">{t('catalog.product.freeShipping')}</p>
+          {freeShipping.orders && (
+            <p className="text-sm text-muted-foreground">
+              {t('catalog.product.freeShipping', { orders: freeShipping.orders })}
+            </p>
+          )}
 
           {facts.length > 0 && (
             <>

@@ -34,7 +34,7 @@
     "mobileMenu": "Mağaza menüsü"
   },
   "layout": {
-    "announcement": "₺750 ve üzeri siparişlerde ücretsiz kargo",
+    "announcement": "{{orders}} ücretsiz kargo",
     "tagline": "Anadolu’dan sofrana",
     "footerTagline": "Anadolu’dan sofrana.",
     "footerNote": "Bal ve arı ürünleri",
@@ -331,6 +331,10 @@
       "REFUNDED": "İade edildi"
     }
   },
+  "shipping": {
+    "allOrders": "Tüm siparişlerde",
+    "ordersFrom": "{{amount}} ve üzeri siparişlerde"
+  },
   "legal": {
     "draft": "Bu metin taslaktır. Hukuki incelemeden geçmemiştir ve gerçek satıştan önce değişecektir.",
     "preInformation": {
@@ -433,8 +437,7 @@
         "originText": "Ürünlerde menşe bilgisi",
         "selectionTitle": "Kovan seçkisi",
         "selectionText": "Ballar ve arı ürünleri",
-        "shippingTitle": "Ücretsiz kargo",
-        "shippingText": "₺750 ve üzeri siparişlerde"
+        "shippingTitle": "Ücretsiz kargo"
       },
       "categories": {
         "eyebrow": "01 / Kategoriler",
@@ -508,7 +511,7 @@
       "imageAlt": "{{name}}, görsel {{index}}",
       "variant": "Seçenek",
       "perSize": "/ {{size}}",
-      "freeShipping": "₺750 ve üzeri siparişlerde ücretsiz kargo.",
+      "freeShipping": "{{orders}} ücretsiz kargo.",
       "details": "Ürün bilgileri",
       "origin": "Menşe",
       "harvestYear": "Hasat yılı",
@@ -1208,7 +1211,8 @@
       "VARIANT": "Varyant",
       "IMAGE": "Görsel",
       "ORDER": "Sipariş",
-      "USER": "Üye"
+      "USER": "Üye",
+      "SHIPPING_SETTINGS": "Kargo ayarları"
     },
     "action": {
       "CATEGORY_CREATED": "Kategori eklendi",
@@ -1238,7 +1242,8 @@
       "USER_BANNED": "Üye engellendi",
       "USER_UNBANNED": "Üyenin engeli kaldırıldı",
       "ADMIN_ROLE_GRANTED": "Yönetici yapıldı",
-      "ADMIN_ROLE_REVOKED": "Yöneticilik alındı"
+      "ADMIN_ROLE_REVOKED": "Yöneticilik alındı",
+      "SHIPPING_SETTINGS_CHANGED": "Kargo ayarları değiştirildi"
     },
     "field": {
       "name": "Ad",
@@ -1277,7 +1282,9 @@
       "restock": "Ürünler stoğa döner",
       "refundStatus": "İade sonucu",
       "failureCode": "Olmama nedeni",
-      "roles": "Roller"
+      "roles": "Roller",
+      "flatFee": "Kargo ücreti",
+      "freeThreshold": "Ücretsiz kargo eşiği"
     },
     "purpose": {
       "CANCELLATION": "Sipariş iptali",
@@ -1286,6 +1293,22 @@
     "method": {
       "CANCEL": "Ödemenin iptali",
       "REFUND": "Karta iade"
+    }
+  },
+  "adminSettings": {
+    "nav": "Ayarlar",
+    "title": "Ayarlar",
+    "lead": "Mağazanın genel ayarları.",
+    "shipping": {
+      "title": "Kargo",
+      "text": "Kaydettiğin değerler sepette, ödemede ve mağazadaki yazılarda hemen geçerli olur. Verilmiş siparişler değişmez.",
+      "loadFailed": "Kargo ayarları yüklenemedi.",
+      "flatFee": "Kargo ücreti (₺, KDV dahil)",
+      "flatFeeHint": "Ara toplamı eşiğin altında kalan her siparişe eklenir.",
+      "freeThreshold": "Ücretsiz kargo eşiği (₺)",
+      "freeThresholdHint": "Ara toplam bu tutara ulaşınca kargo ücretsiz olur. 0 yazarsan tüm siparişlerde ücretsizdir.",
+      "submit": "Kaydet",
+      "saved": "Kargo ayarları kaydedildi."
     }
   },
   "adminCatalog": {
@@ -1543,6 +1566,7 @@
     "CARD_CVC_INVALID": "Güvenlik kodunu kontrol et.",
     "CARD_HOLDER_INVALID": "Kart üzerindeki ismi kontrol et.",
     "SHIPMENT_INVALID_CHARACTERS": "Satır sonu veya görünmeyen karakterler kullanma.",
+    "SHIPPING_AMOUNT_INVALID": "0 ile 99.999,99 arasında, en fazla 2 ondalık basamaklı bir tutar gir. Örn. 49,90",
     "REASON_INVALID_CHARACTERS": "Satır sonu veya görünmeyen karakterler kullanma.",
     "INVALID": "Bu alanı kontrol et."
   },

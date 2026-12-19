@@ -8,6 +8,7 @@ import { useAuthStore } from '@/shared/auth/auth-store';
 import { signOut } from '@/shared/auth/session';
 import { useCartUiStore } from '@/shared/cart/cart-ui-store';
 import { useCart } from '@/shared/cart/use-cart';
+import { useFreeShipping } from '@/shared/shipping/use-free-shipping';
 import { BrandLogo } from '@/shared/ui/brand-logo';
 import { Button } from '@/shared/ui/button';
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/shared/ui/sheet';
@@ -30,6 +31,7 @@ export function SiteHeader() {
     : { to: '/giris', label: t('nav.login') };
   const { itemCount } = useCart();
   const openCart = useCartUiStore((state) => state.openDrawer);
+  const freeShipping = useFreeShipping();
   const cartLabel = t('nav.cart', { count: itemCount });
 
   const logout = () => {
@@ -47,9 +49,12 @@ export function SiteHeader() {
       >
         {t('common.skipToContent')}
       </a>
-      <p className="bg-forest px-4 py-2 text-center text-sm font-semibold text-paper">
-        {t('layout.announcement')}
-      </p>
+      {/* Empty while it loads, so that the page does not jump. */}
+      {(freeShipping.isPending || freeShipping.orders) && (
+        <p className="min-h-9 bg-forest px-4 py-2 text-center text-sm font-semibold text-paper">
+          {freeShipping.orders && t('layout.announcement', { orders: freeShipping.orders })}
+        </p>
+      )}
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 md:px-8 lg:px-16">
         <Link to="/" aria-label={t('app.homeLink')} className="text-ink">
           <BrandLogo />

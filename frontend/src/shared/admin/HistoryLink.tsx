@@ -4,7 +4,10 @@ import { Link } from 'react-router';
 import { useCurrentUser } from '@/shared/auth/use-current-user';
 import { adminHistoryPath } from './paths';
 
-type HistoryLinkProps = { type: 'ORDER' | 'PRODUCT' | 'USER'; id: string };
+type HistoryLinkProps =
+  | { type: 'ORDER' | 'PRODUCT' | 'USER'; id: string }
+  // They exist only once.
+  | { type: 'SHIPPING_SETTINGS'; id?: undefined };
 
 /** From an entity's page to what admins changed on it; nothing without `audit:read` (spec F5 §9). */
 export function HistoryLink({ type, id }: HistoryLinkProps) {

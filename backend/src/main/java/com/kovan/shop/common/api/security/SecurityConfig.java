@@ -60,6 +60,7 @@ public class SecurityConfig {
                     authorize.requestMatchers(SecurityPaths.LOCATIONS).permitAll();
                     authorize.requestMatchers(SecurityPaths.PUBLIC_CATALOG).permitAll();
                     authorize.requestMatchers(SecurityPaths.CART_PREVIEW).permitAll();
+                    authorize.requestMatchers(SecurityPaths.SHIPPING).permitAll();
                     authorize.requestMatchers(SecurityPaths.PAYMENT_PAGES).permitAll();
                     authorize.requestMatchers(SecurityPaths.MEDIA).permitAll();
                     if (apiDocsEnabled) {
@@ -139,6 +140,7 @@ public class SecurityConfig {
                         || SecurityPaths.LOCATIONS.matches(request)
                         || SecurityPaths.PUBLIC_CATALOG.matches(request)
                         || SecurityPaths.CART_PREVIEW.matches(request)
+                        || SecurityPaths.SHIPPING.matches(request)
                         || SecurityPaths.PAYMENT_PAGES.matches(request)
                         || SecurityPaths.MEDIA.matches(request)
                 ? null
