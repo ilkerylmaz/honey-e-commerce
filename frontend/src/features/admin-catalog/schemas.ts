@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { Packaging, ProductType } from '@/shared/api/generated/model';
-import { comparePrices, isPositivePrice, isPriceFormat, normalizePrice } from './lib/price';
+import { comparePrices, isPositivePrice, isPriceFormat, normalizePrice } from '@/shared/lib/price';
 import { SLUG_MAX, SLUG_PATTERN } from './lib/slug';
 
 /*

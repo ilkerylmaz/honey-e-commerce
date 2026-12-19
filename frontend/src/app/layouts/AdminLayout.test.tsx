@@ -56,6 +56,7 @@ describe('AdminLayout', () => {
     expect(within(menu()).queryByRole('link', { name: tr.adminOrders.nav })).toBeNull();
     expect(within(menu()).queryByRole('link', { name: tr.adminUsers.nav })).toBeNull();
     expect(within(menu()).queryByRole('link', { name: tr.adminAudit.nav })).toBeNull();
+    expect(within(menu()).queryByRole('link', { name: tr.adminSettings.nav })).toBeNull();
   });
 
   it('offers the orders to an admin with order:manage', async () => {
@@ -86,6 +87,15 @@ describe('AdminLayout', () => {
     expect(await within(menu()).findByRole('link', { name: tr.adminAudit.nav })).toHaveAttribute(
       'href',
       '/admin/islem-kayitlari',
+    );
+  });
+
+  it('offers the settings to an admin with settings:write', async () => {
+    renderAdmin('/admin', ['dashboard:read', 'settings:write']);
+
+    expect(await within(menu()).findByRole('link', { name: tr.adminSettings.nav })).toHaveAttribute(
+      'href',
+      '/admin/ayarlar',
     );
   });
 

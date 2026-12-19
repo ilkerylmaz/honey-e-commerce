@@ -208,6 +208,15 @@ public abstract class OrderingApiTest extends IntegrationTest {
                         """).param("number", number).query(String.class).list();
     }
 
+    /** Back to the seeded values (V9), which the other tests count on; the settings are the same for all of them. */
+    protected void restoreShippingSettings() {
+        jdbc.sql("""
+                        UPDATE shop.store_settings SET updated_by = NULL,
+                          value = CASE key WHEN 'shipping.flat_fee' THEN '"49.00"' ELSE '"750.00"' END::jsonb
+                        WHERE key IN ('shipping.flat_fee', 'shipping.free_threshold')
+                        """).update();
+    }
+
     /** As after the 3D Secure step, while the bank is asked for the money (spec F4 §5.3). */
     protected void startCapture(String number) {
         jdbc.sql("UPDATE shop.orders SET capture_started_at = now() WHERE order_number = :number")

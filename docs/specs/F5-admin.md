@@ -208,8 +208,8 @@ Siparişin sahibi silinmiş ya da engellenmiş olsa da iptal ve iade çalışır
 
 ### 5.7 Kargo ayarları
 
-- `PUT` gövdesi `{flatFee, freeThreshold}`; ikisi de 0,00–99.999,99, en çok 2 ondalık. Eşik 0 ise kargo her zaman ücretsizdir. İki değer tek transaction'da yazılır, `updated_by` ve `updated_at` dolar.
-- Son yazan kazanır; önceki değer işlem kaydındadır.
+- `PUT` gövdesi `{flatFee, freeThreshold}`; ikisi de 0,00–99.999,99, en çok 2 ondalık. Eşik ya da ücret 0 ise kargo her zaman ücretsizdir ve sepet "ücretsiz kargoya … kaldı" demez (`freeShippingRemaining` 0). İki değer tek transaction'da yazılır, `updated_by` ve `updated_at` dolar; ikisi de aynıysa hiçbir şey yazılmaz.
+- Son yazan kazanır; önceki değer işlem kaydındadır. Ayarlar tek olduğu ve id'leri olmadığı için kayıtta `entity_type` `SHIPPING_SETTINGS`, `entity_id` hep aynı sabittir (`ShippingSettingsAction`).
 - Değişiklik hemen geçerlidir. Verilmiş siparişler değişmez. Özet adımında bekleyen müşteri `409 CHECKOUT_TOTAL_CHANGED` ile yeni toplamı görür (F4 §5.1).
 - `GET /shipping` yalnızca `flatFee` ve `freeThreshold` döner; vitrindeki ücretsiz kargo yazıları bunu kullanır.
 
@@ -285,8 +285,9 @@ Rotalar (`RequirePermission` ile, istendikçe yüklenir): `/admin` · `/admin/si
 - **Üye detayı:** bilgiler, son siparişler (`order:manage` varsa), engelle / engeli kaldır, admin yap / rolü al. Kendi hesabında bu düğmeler yoktur.
 - **Özet:** bekleyen işler, sayılar, 30 günlük çubuk grafik, listeler, dağılım. Grafik SVG'dir; günün değeri fareyle ve klavyeyle (tek durak, ok tuşlarıyla günden güne) görünür, aynı veri "Tablo olarak göster" altında tablodur. Anlam yalnızca renkle verilmez. Siparişlere ve ürünlere bağlantılar yalnızca o sayfaların izni varsa gösterilir.
 - **İşlem kayıtları:** tablo; satır açılınca önceki ve sonraki değerler. İşlem ve alan adları i18n'dendir, bilinmeyen kod olduğu gibi gösterilir. Sipariş, ürün ve üye, sayfasının izni varsa ona bağlanır; varyant ve görselin kaydında ürünün id'si her zaman bulunmadığı için onlarda bağlantı yoktur. Yapana tıklamak ve "Bu kaydın geçmişi" listeyi daraltır. Sipariş, ürün ve üye sayfalarının başlığında, `audit:read` varsa, o kaydın geçmişini açan "İşlem geçmişi" bağlantısı vardır.
+- **Ayarlar:** kargo ücreti ve ücretsiz kargo eşiği, tek form. Başka bir adminin kaydettiği değer forma gelir, o an değiştirilen alana dokunmaz. `audit:read` varsa "İşlem geçmişi" bağlantısı vardır.
 - **Müşteri tarafı:** sipariş detayında kargo firması, takip numarası, teslim zamanı; iptal ve iadede "₺… kartına iade edildi". `Order` yanıtına `shipment` (`carrier`, `trackingNumber`, `shippedAt`), `deliveredAt`, `refundedAt` eklenir. Süren iade müşteriye gösterilmez.
-- **Vitrin:** üst şerit, ana sayfa ve ürün detayındaki sabit "₺750" metinleri `GET /shipping`'ten gelir. Değer yüklenemezse yazı gösterilmez; eşik 0 ise "Tüm siparişlerde ücretsiz kargo".
+- **Vitrin:** üst şerit, ana sayfa ve ürün detayındaki sabit "₺750" metinleri `GET /shipping`'ten gelir. Değer yüklenirken ve yüklenemezse yazı gösterilmez; eşik ya da ücret 0 ise "Tüm siparişlerde ücretsiz kargo".
 
 ## 10. Kabul kriterleri
 

@@ -14,6 +14,15 @@ const roundFormat = new Intl.NumberFormat('tr-TR', {
   maximumFractionDigits: 0,
 });
 
+const briefFormat = new Intl.NumberFormat('tr-TR', {
+  style: 'currency',
+  currency: 'TRY',
+  trailingZeroDisplay: 'stripIfInteger',
+});
+
+/** A price inside a sentence, where `,00` only gets in the way: `₺750`, but `₺749,90`. */
+export const formatPriceBrief = (amount: string): string => briefFormat.format(Number(amount));
+
 const compactFormat = new Intl.NumberFormat('tr-TR', {
   style: 'currency',
   currency: 'TRY',

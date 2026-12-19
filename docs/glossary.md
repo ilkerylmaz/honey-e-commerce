@@ -34,9 +34,9 @@ Kodda **İngilizce** sütundaki ad kullanılır (bkz. [ADR-0009](adr/0009-dil-ko
 | Bekleyen sipariş | pending order | `PENDING_PAYMENT`; kullanıcı başına en çok bir tane |
 | Teslimat / fatura adresi | `shippingAddress` / `billingAddress` | Siparişte kopyası durur |
 | Sipariş notu | `customerNote` | |
-| Kargo ücreti | `shippingFee` | |
+| Kargo ücreti | `shippingFee` | Siparişe eklenen tutar; ayardaki sabit ücret `flatFee` |
 | Kargo firması / Takip numarası | `carrier` / `trackingNumber` (`shipment`) | Admin girer, isteğe bağlı |
-| Ücretsiz kargo eşiği | `freeShippingThreshold` | |
+| Ücretsiz kargo eşiği | `freeShippingThreshold` | Ayarda `freeThreshold` |
 | Ara toplam / Genel toplam | `subtotal` / `grandTotal` | |
 | KDV | `tax` (`taxRate`, `taxTotal`) | Fiyata dahildir |
 

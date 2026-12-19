@@ -7,6 +7,7 @@ import story1100 from '@/assets/brand/story-1100.webp';
 import story550 from '@/assets/brand/story-550.webp';
 import { useListCategories } from '@/shared/api/generated/endpoints/catalog/catalog';
 import type { CategoryResponse } from '@/shared/api/generated/model';
+import { useFreeShipping } from '@/shared/shipping/use-free-shipping';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { FeaturedProducts } from '../components/FeaturedProducts';
 import { LoadError } from '@/shared/ui/load-error';
@@ -111,14 +112,15 @@ function Hero() {
 
 function TrustStrip() {
   const { t } = useTranslation();
+  const freeShipping = useFreeShipping();
   const items = [
     [t('catalog.home.trust.originTitle'), t('catalog.home.trust.originText')],
     [t('catalog.home.trust.selectionTitle'), t('catalog.home.trust.selectionText')],
-    [t('catalog.home.trust.shippingTitle'), t('catalog.home.trust.shippingText')],
+    ...(freeShipping.orders ? [[t('catalog.home.trust.shippingTitle'), freeShipping.orders]] : []),
   ];
   return (
     <section aria-label={t('catalog.home.trust.label')}>
-      <ol className="grid rounded-[16px] border border-line bg-surface md:grid-cols-3">
+      <ol className="grid rounded-[16px] border border-line bg-surface md:auto-cols-fr md:grid-flow-col">
         {items.map(([title, text], index) => (
           <li key={title} className="flex items-center gap-4 p-[18px]">
             <span

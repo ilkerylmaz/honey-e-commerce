@@ -12,6 +12,12 @@ export const adminUserPath = (userId: string) =>
 /** What admins changed. */
 export const ADMIN_AUDIT_PATH = '/admin/islem-kayitlari';
 
-/** Everything admins ever changed on one entity. */
-export const adminHistoryPath = (entityType: string, entityId: string) =>
-  `${ADMIN_AUDIT_PATH}?${new URLSearchParams({ type: entityType, entity: entityId }).toString()}`;
+/** Everything admins ever changed on one entity; without an id on all of that type. */
+export const adminHistoryPath = (entityType: string, entityId?: string) =>
+  `${ADMIN_AUDIT_PATH}?${new URLSearchParams({
+    type: entityType,
+    ...(entityId && { entity: entityId }),
+  }).toString()}`;
+
+/** The store's settings. */
+export const ADMIN_SETTINGS_PATH = '/admin/ayarlar';

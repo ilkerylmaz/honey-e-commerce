@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { discountPercent, formatPrice, formatPriceShort, isZero, progressPercent } from './money';
+import {
+  discountPercent,
+  formatPrice,
+  formatPriceBrief,
+  formatPriceShort,
+  isZero,
+  progressPercent,
+} from './money';
 
 // CLDR tr-TR puts the symbol first (₺349,90), as the announcement bar does (₺750).
 const normalize = (text: string) => text.replace(/\s/g, ' ');
@@ -22,6 +29,16 @@ describe('formatPrice', () => {
     ['9999999.99', '₺9.999.999,99'],
   ])('formats %s', (amount, expected) => {
     expect(normalize(formatPrice(amount))).toBe(normalize(expected));
+  });
+});
+
+describe('formatPriceBrief', () => {
+  it.each([
+    ['750.00', '₺750'],
+    ['749.90', '₺749,90'],
+    ['1250.00', '₺1.250'],
+  ])('formats %s', (amount, expected) => {
+    expect(normalize(formatPriceBrief(amount))).toBe(expected);
   });
 });
 

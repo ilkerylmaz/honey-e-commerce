@@ -54,6 +54,7 @@ export const ACTION_GROUPS: { entityType: keyof typeof texts.entityType; actions
     entityType: 'USER',
     actions: ['USER_BANNED', 'USER_UNBANNED', 'ADMIN_ROLE_GRANTED', 'ADMIN_ROLE_REVOKED'],
   },
+  { entityType: 'SHIPPING_SETTINGS', actions: ['SHIPPING_SETTINGS_CHANGED'] },
 ];
 
 export const ENTITY_TYPES = ACTION_GROUPS.map((group) => group.entityType);
@@ -71,7 +72,7 @@ export const entityTypeName = (t: TFunction, code: string): string =>
 export const fieldName = (t: TFunction, code: string): string =>
   has(texts.field, code) ? t(`adminAudit.field.${code}`) : code;
 
-const MONEY = ['price', 'compareAtPrice', 'amount'];
+const MONEY = ['price', 'compareAtPrice', 'amount', 'flatFee', 'freeThreshold'];
 
 /** A value of a log as text. `entityType` tells an order's state from an account's. */
 export function valueText(t: TFunction, entityType: string, field: string, value: unknown): string {
