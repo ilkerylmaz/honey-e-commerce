@@ -86,6 +86,8 @@ function settings(): string[] {
     'app.storage.local.public-base-url': `${BACKEND_URL}/media`,
     'app.identity.bootstrap-admin.email': ADMIN.email,
     'app.identity.bootstrap-admin.password': ADMIN.password,
+    // Off for the tests, whatever the developer's environment says; on for the screenshots.
+    'app.seed.orders': String(process.env.E2E_SAMPLE_ORDERS === 'true'),
     // All tests come from one address.
     ...Object.fromEntries(
       perIp.map((limit) => [`app.identity.rate-limits.${limit}-per-ip.capacity`, '1000']),

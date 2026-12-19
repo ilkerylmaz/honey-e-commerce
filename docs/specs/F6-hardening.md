@@ -188,6 +188,13 @@ Bu paketin sonunda akış **iyzico sandbox'ında elle** denenir. Aynı oturumda 
 - Ekran görüntüleri Playwright betiğiyle, yerel örnek veriden alınır; yeniden üretilebilir.
 - Örnek veri: var olan yerel katalog. Yerelde isteğe bağlı olarak örnek müşteri ve farklı durumlarda siparişler eklenir ki admin özeti boş görünmesin. `local` profili dışında bu kod çalışmaz.
 
+**Sonuç (6.6, 2026-12-19).**
+
+- Örnek siparişler `APP_SEED_ORDERS=true` ile açılır. Her modül yalnızca kendi verisini yazar: `identity` hesapları, `ordering` siparişleri, `payment` ödeme ve iadeleri; aralarında event gider, hepsi tek transaction'dır. Siparişler gerçek durum geçişlerinden geçer, yalnızca zamanları geçmiştedir. Stok düşmez, e-posta gitmez, işlem kaydı yazılmaz.
+- Örnek yöneticinin şifresi README'de açıktır; bileşenler `local` dışında hiç oluşmaz (test: `SampleDataConditionTest`).
+- Ekran görüntüleri `cd e2e && npm run screenshots` ile `docs/images/` altına yazılır. Görüntüler ve README'deki yerleri, eksik altı ürün fotoğrafından sonra ayrı bir PR'da eklenir.
+- Ürün fotoğrafları yapay zekâyla üretilir (kullanıcı kararı, 2026-12-19) ve `backend/src/main/resources/seed/products/<slug>.webp` olarak durur. Fotoğrafı olan ürünün tek görseli odur; olmayan yer tutucuyla gelir.
+
 ## 10. Kabul kriterleri
 
 1. **E2E.** *When* bir PR açılır, *then* §4'teki senaryolar üretim derlemesine karşı çalışır; biri düşerse job kırmızıdır ve iz dosyası indirilebilir.
@@ -240,4 +247,4 @@ Sırayla; her biri ayrı PR.
 |---|---|
 | Gerçekten ertesi güne kalmış bir ödemenin iadesi | 2026-12-20, sandbox'ta elle |
 | Veritabanı kapalıyken `readiness` yanıtı, bağlantı havuzunun bekleme süresi (30 saniye) kadar gecikebilir. Platformun yoklama süresiyle birlikte ayarlanmalı | Faz 7 |
-| Ürün fotoğrafları: yerel katalog yer tutucu görsellerle geliyor, ekran görüntülerinde zayıf durur | 6.6 başında kullanıcıya sorulur |
+| Ürün fotoğrafları: yerel katalog yer tutucu görsellerle geliyor, ekran görüntülerinde zayıf durur | 7'si üretildi. Kalan 6'sı (`ihlamur-bali`, `taze-polen`, `kurutulmus-polen`, `propolis-damla`, `ham-propolis`, `propolis-sprey`) eklenince ekran görüntüleri alınır |

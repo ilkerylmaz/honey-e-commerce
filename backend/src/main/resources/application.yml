@@ -168,6 +168,9 @@ app:
     # Adds a sample catalog at startup (spec F2 §12, LocalCatalogSeeder); only application-local.yml turns it on. Outside
     # the local profile the seeder does not exist, whatever this says. It never changes or deletes existing rows.
     catalog: false
+    # Adds made-up customers, an admin and a month of orders once, with public passwords (README, spec F6 §9). Needs the
+    # sample catalog. Like it, this exists only under the local profile, whatever this says.
+    orders: ${APP_SEED_ORDERS:false}
   cart:
     # Pieces of one variant in a cart (spec F3 §3). The database allows up to 99.
     max-quantity-per-line: 10

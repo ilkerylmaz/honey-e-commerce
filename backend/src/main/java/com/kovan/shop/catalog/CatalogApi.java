@@ -15,6 +15,9 @@ public interface CatalogApi {
     /** The variants with these ids, sellable or not ({@link VariantSnapshot#sellable}). */
     List<VariantSnapshot> variants(Collection<UUID> variantIds);
 
+    /** Like {@link #variants}, by SKU. For the sample orders of a developer's database (spec F6 §9). */
+    List<VariantSnapshot> variantsBySku(Collection<String> skus);
+
     /** The sellable ones among these products. */
     List<ProductCard> productCards(Collection<UUID> productIds);
 
