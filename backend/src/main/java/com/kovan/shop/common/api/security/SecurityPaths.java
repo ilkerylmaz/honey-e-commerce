@@ -78,5 +78,8 @@ final class SecurityPaths {
             pathPattern(HttpMethod.GET, "/swagger-ui/**"),
             pathPattern(HttpMethod.GET, "/swagger-ui.html"));
 
+    /** Answers that are pages with scripts of their own, not data (spec F6 §6.2). */
+    static final RequestMatcher SCRIPTED_PAGES = new OrRequestMatcher(API_DOCS, pathPattern(MOCK_BANK_PATH));
+
     private SecurityPaths() {}
 }

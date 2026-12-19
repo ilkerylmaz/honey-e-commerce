@@ -364,7 +364,7 @@ Sırayla; her biri ayrı PR.
 
 | Konu | Ne zaman |
 |---|---|
-| iyzico iptalinin saat sınırı; gece yarısına yakın ödeme | 5.6, elle. Ret gelirse sipariş değişmez, ertesi gün iade denenir. Sandbox aynı gün iadeye de izin verdi (`10223` gelmedi) |
+| iyzico iptalinin saat sınırı; gece yarısına yakın ödeme | 5.6, elle. Ret gelirse sipariş değişmez, ertesi gün iade denenir. Sandbox aynı gün iadeye de izin verdi (`10223` gelmedi); 6.3a'da (2026-12-19) yeniden denendi, sonuç aynı |
 | `8514`, `5088`, `5093` yeniden denemede başarı sayılsın mı | Şimdilik hayır: belgelenmemiş kodlar, sonucu admin işaretler |
 | İptal yanıtında imza gerçekten yok mu | Dokümana göre yok. 5.1b denemesinde yanıtın kendisine bakılmadı |
 | İade edilmiş ödemenin `/payment/detail`'de nasıl göründüğü | Denenmedi. Sonuç oradan okunabiliyorsa açık iadeler için "sonucu sor" eklenmesi ayrıca kararlaştırılır |

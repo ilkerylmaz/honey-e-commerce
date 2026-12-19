@@ -124,10 +124,18 @@ form-action 'self' <API kökeni> https://sandbox-api.iyzipay.com; base-uri 'none
 - `style-src 'unsafe-inline'`: açılır pencerelerin kaydırma kilidi çalışma anında `<style>` ekler. Betikler için satır içi izin yoktur.
 - `form-action`'daki API kökeni, taklit banka sayfası içindir ve yalnızca `e2e` derlemesinde bulunur.
 - Görsel kökeni yeni `VITE_MEDIA_ORIGIN` değişkeninden gelir (prod'da Supabase), boşsa API kökenidir.
+- `zod` denetimlerini `new Function` ile derlemez (`jitless`); bu yüzden yalnızca `src/shared/forms/zod.ts`'ten import edilir, ESLint denetler.
 - Meta etiketi `frame-ancestors`'ı desteklemez; çerçeve yasağı Faz 7'de başlıkla gelir.
 - **API yanıtları:** Spring Security'nin varsayılanları (`nosniff`, `X-Frame-Options: DENY`) korunur; JSON yanıtlarına `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` ve `Referrer-Policy: no-referrer` eklenir. Taklit banka sayfası ve Swagger kendi betiklerini çalıştırabilmelidir; onlara bu CSP verilmez.
 
 Bu paketin sonunda akış **iyzico sandbox'ında elle** denenir. Aynı oturumda Faz 5'ten kalan denemeler de yapılır: aynı gün iptal, ertesi gün iade, `5406670000000009` ile ret (F5 §11, §13).
+
+**Sonuç (6.3a, 2026-12-19; `e2e` derlemesi, CSP'nin iyzico kısmı üretimle aynı):**
+
+- iyzico'nun HTML'inde tek form var; `POST` ile `https://sandbox-api.iyzipay.com/payment/mock/init3ds` adresine gidiyor, alanlarının hepsi gizli. Banka sayfası da aynı kökende, başka kökene yönlendirme yok. Hiç CSP ihlali olmadı.
+- Başarılı ödeme, yetersiz bakiye, yanlış SMS kodu ve ardından yeniden ödeme tamamlandı.
+- Aynı gün iptal (`CANCEL`) kabul edildi. `5406670000000009` ile ödeme geçti, iptal ve iade `10220` ile reddedildi, sipariş `PAID` kaldı.
+- Ertesi gün iade: ödemenin tarihi veritabanında bir gün geri alınarak denendi, kalem kalem iade (`REFUND`) kabul edildi. Gerçekten ertesi güne kalmış bir ödemeyle deneme sürüyor.
 
 ### 6.3 Sayfalar (6.3b)
 
@@ -211,6 +219,5 @@ Sırayla; her biri ayrı PR.
 
 | Konu | Ne zaman |
 |---|---|
-| iyzico'nun döndürdüğü HTML'in yapısı: tek form mu, `action` hangi köken, gönderimden sonra başka kökene yönleniyor mu (Chrome `form-action`'ı yönlendirmede de denetler) | 6.3a başında, sandbox'ta |
-| Sandbox denemesi için backend'in `.env` ile çalıştırılması | 6.3a'da kullanıcıdan izin istenir |
+| Gerçekten ertesi güne kalmış bir ödemenin iadesi | 2026-12-20, sandbox'ta elle |
 | Ürün fotoğrafları: yerel katalog yer tutucu görsellerle geliyor, ekran görüntülerinde zayıf durur | 6.6 başında kullanıcıya sorulur |

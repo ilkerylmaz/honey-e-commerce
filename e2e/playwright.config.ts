@@ -47,7 +47,7 @@ export default defineConfig({
       ].join(' && '),
       cwd: FRONTEND_DIR,
       // Wins over the developer's .env.local.
-      env: { VITE_API_BASE_URL: BACKEND_URL },
+      env: { VITE_API_BASE_URL: BACKEND_URL, VITE_MEDIA_ORIGIN: '' },
       url: FRONTEND_URL,
       reuseExistingServer: false,
       timeout: 180_000,

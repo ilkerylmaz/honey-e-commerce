@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod';
 
 /*
  * Field rules several features share: the client-side mirror of spec F1-auth §6.2. Every message

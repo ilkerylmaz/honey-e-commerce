@@ -447,7 +447,7 @@ Frontend                    Backend                         iyzico
    │                           │ POST /payment/3dsecure/initialize ──────────►│
    │                           │◄──────────── threeDSHtmlContent (base64) ────│
    │◄── { threeDsHtml }        │ payments: THREEDS_PENDING
-   │ HTML yeni bir belge olarak render edilir (banka/mock 3DS sayfası)
+   │ HTML'deki form okunur, aynı alanlarla banka/mock 3DS sayfasına gönderilir
    │  ── kullanıcı SMS kodunu girer ──►  banka sayfası tarayıcı üzerinden POST yapar:
    │                           │◄── POST /payments/iyzico/callback (status, paymentId, mdStatus, signature …)
    │                           │ imza doğrulanır, mdStatus == 1 mi?
@@ -557,7 +557,7 @@ Bugün ve son 7 / 30 günün ciro ve sipariş sayısı, durumlara göre sipariş
 - [ ] Hesap kilitleme ve kullanıcı keşfine (user enumeration) karşı koruma
 - [ ] CORS allowlist. Cookie `httpOnly`, `Secure`, `SameSite=Strict`
 - [ ] Tüm girdiler Bean Validation ile doğrulanıyor. Sorgular parametreli (JPA). Native SQL'de string birleştirme yok
-- [ ] Ürün açıklaması markdown olarak tutuluyor ve sanitize edilerek render ediliyor. `dangerouslySetInnerHTML` yalnızca 3DS sayfasında, izole bir belgede kullanılıyor
+- [ ] Ürün açıklaması markdown olarak tutuluyor ve sanitize edilerek render ediliyor. `dangerouslySetInnerHTML` kullanılmıyor; 3DS HTML'inden yalnızca form alanları okunuyor (F6 spec §6.1)
 - [ ] Görsel yükleme: boyut sınırı (5 MB), içerik tipi kontrolü (magic bytes), dosya adı sunucuda üretiliyor
 - [ ] Kart verisi saklanmıyor ve loglanmıyor (bunu doğrulayan test var)
 - [ ] Admin uçları izin bazlı korunuyor. Her admin işlemi audit log'a yazılıyor

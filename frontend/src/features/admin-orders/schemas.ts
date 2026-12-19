@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/shared/forms/zod';
 import { adminReason, PLAIN_TEXT } from '@/shared/forms/schemas';
 
 const shipmentText = z

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/shared/forms/zod';
 import { normalizePrice, toApiPrice } from '@/shared/lib/price';
 
 /** 0.00–99 999.99 (spec F5 §5.7). */

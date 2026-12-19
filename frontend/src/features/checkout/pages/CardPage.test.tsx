@@ -44,7 +44,7 @@ function paymentApi(answer: () => Response | Promise<Response>) {
 describe('CardPage', () => {
   beforeAll(() => Promise.all([import('./CardPage'), import('./ResultPage')]), 30_000);
   beforeEach(() => {
-    vi.mocked(openBankPage).mockReset();
+    vi.mocked(openBankPage).mockReset().mockReturnValue(true);
     customerApi([home]);
     cartApi({ [V1]: chestnut }, [{ variantId: V1, quantity: 1 }]);
   });
@@ -72,6 +72,24 @@ describe('CardPage', () => {
       cvc: '987',
     });
     expect(values()).toEqual(['', '', '', '']);
+    // Until the bank's page is there, a second payment cannot be started.
+    expect(screen.getByRole('button', { name: text.paying })).toBeDisabled();
+  });
+
+  it('says so when the bank’s page cannot be opened, and lets the customer try again', async () => {
+    orderApi(order());
+    vi.mocked(openBankPage).mockReturnValue(false);
+    const sent = paymentApi(() => HttpResponse.json({ threeDsHtml: HTML }));
+    renderCheckout(PATH);
+    const user = userEvent.setup();
+    await fillIn(user);
+    await user.click(pay());
+    expect(await screen.findByText(text.notStarted)).toBeInTheDocument();
+    expect(values()).toEqual(['', '', '', '']);
+
+    await fillIn(user);
+    await user.click(pay());
+    await waitFor(() => expect(sent).toHaveLength(2));
   });
 
   // Spec F4 §9: the card lives in the form's memory only.

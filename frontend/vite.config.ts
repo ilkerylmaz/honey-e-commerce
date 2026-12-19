@@ -2,34 +2,57 @@ import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { cn } from 'cn/vite';
-import { loadEnv } from 'vite';
+import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { contentSecurityPolicy } from './src/shared/lib/content-security-policy.ts';
 
-/**
- * A production bundle must name its API, over HTTPS. Without this check it would silently fall
- * back to http://localhost:8080 (src/shared/api/api-url.ts), which only dev and test may use.
- */
-function assertProductionApiUrl(mode: string): void {
-  const env = loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), 'VITE_');
-  const value = env.VITE_API_BASE_URL?.trim();
-  let protocol: string | undefined;
-  try {
-    protocol = value ? new URL(value).protocol : undefined;
-  } catch {
-    protocol = undefined;
+/** Reads an address from the build's variables. It must be a URL, and over HTTPS in production. */
+function readUrl(env: Record<string, string>, name: string, mode: string): string | undefined {
+  const value = env[name]?.trim();
+  if (!value) {
+    return undefined;
   }
-  if (protocol !== 'https:') {
+  const protocols = mode === 'production' ? ['https:'] : ['https:', 'http:'];
+  if (!URL.canParse(value) || !protocols.includes(new URL(value).protocol)) {
     throw new Error(
-      `VITE_API_BASE_URL must be an https:// URL for a production build (got ${value ? `"${value}"` : 'nothing'}).`,
+      `${name} must be ${mode === 'production' ? 'an https://' : 'a'} URL for a ${mode} build (got "${value}").`,
     );
   }
+  return value;
+}
+
+/**
+ * Writes the Content Security Policy into the built index.html (spec F6 §6.2). Not for the dev server, which needs
+ * inline scripts.
+ *
+ * A build must name its API. Without this check it would silently fall back to http://localhost:8080
+ * (src/shared/api/api-url.ts), which only dev and test may use.
+ */
+function contentSecurityPolicyMeta(mode: string): Plugin {
+  const env = loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), 'VITE_');
+  const apiUrl = readUrl(env, 'VITE_API_BASE_URL', mode);
+  if (!apiUrl) {
+    throw new Error('VITE_API_BASE_URL must be set for a build.');
+  }
+  const content = contentSecurityPolicy({
+    mode,
+    apiUrl,
+    mediaUrl: readUrl(env, 'VITE_MEDIA_ORIGIN', mode),
+  });
+  return {
+    name: 'content-security-policy',
+    transformIndexHtml: () => [
+      {
+        tag: 'meta',
+        attrs: { 'http-equiv': 'Content-Security-Policy', content },
+        // A policy only covers what comes after it.
+        injectTo: 'head-prepend',
+      },
+    ],
+  };
 }
 
 export default defineConfig(({ command, mode }) => {
-  if (command === 'build' && mode === 'production') {
-    assertProductionApiUrl(mode);
-  }
-
   return {
     plugins: [
       react(),
@@ -38,6 +61,7 @@ export default defineConfig(({ command, mode }) => {
       // committed, so that the type check works without a build. `full` keeps the rules of every class
       // and not only of those in use.
       cn({ full: true, css: 'src/index.css', out: 'src/shared/lib/cn-tables.ts' }),
+      command === 'build' && contentSecurityPolicyMeta(mode),
     ],
     resolve: {
       alias: {

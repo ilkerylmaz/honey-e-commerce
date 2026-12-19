@@ -75,10 +75,13 @@ export function CardForm({ order, cancel }: CardFormProps) {
   const failureMessage = useFailureMessage();
   const fieldErrorText = useFieldErrorText();
   const [failure, setFailure] = useState<string | null>(null);
+  // The browser still shows this page until the bank's has arrived.
+  const [leaving, setLeaving] = useState(false);
   const submitting = useRef(false);
   const request = useRef<AbortController | null>(null);
   const form = useForm({ resolver: zodResolver(cardSchema), defaultValues: EMPTY });
   const { errors, isSubmitting } = form.formState;
+  const busy = isSubmitting || leaving;
   const brand = cardBrand(useWatch({ control: form.control, name: 'cardNumber' }));
   const { lastFailure } = order.payment;
   const shownFailure = failure ?? (lastFailure && t(`paymentFailure.${lastFailure}`));
@@ -102,7 +105,11 @@ export function CardForm({ order, cancel }: CardFormProps) {
         return;
       }
       form.reset(EMPTY);
-      openBankPage(threeDsHtml);
+      if (openBankPage(threeDsHtml)) {
+        setLeaving(true);
+      } else {
+        setFailure(t('checkout.card.notStarted'));
+      }
     } catch (error) {
       if (controller.signal.aborted) {
         return;
@@ -147,7 +154,7 @@ export function CardForm({ order, cancel }: CardFormProps) {
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          if (submitting.current) {
+          if (submitting.current || leaving) {
             return;
           }
           submitting.current = true;
@@ -272,13 +279,13 @@ export function CardForm({ order, cancel }: CardFormProps) {
           </ul>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Button type="submit" size="lg" className="sm:flex-1" disabled={isSubmitting}>
+          <Button type="submit" size="lg" className="sm:flex-1" disabled={busy}>
             <Lock aria-hidden="true" data-icon="inline-start" />
-            {isSubmitting
+            {busy
               ? t('checkout.card.paying')
               : t('checkout.card.pay', { amount: formatPrice(order.grandTotal) })}
           </Button>
-          {cancel(isSubmitting)}
+          {cancel(busy)}
         </div>
         <p className="text-[0.8125rem] text-muted-foreground">{t('checkout.card.redirectNote')}</p>
       </form>

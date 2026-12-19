@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/shared/forms/zod';
 import { Packaging, ProductType } from '@/shared/api/generated/model';
 import { comparePrices, isPositivePrice, isPriceFormat, normalizePrice } from '@/shared/lib/price';
 import { SLUG_MAX, SLUG_PATTERN } from './lib/slug';
