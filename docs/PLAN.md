@@ -578,7 +578,7 @@ Bugün ve son 7 / 30 günün ciro ve sipariş sayısı, durumlara göre sipariş
 | Mimari | Spring Modulith `verify()`, ArchUnit | Modül sınırları, katman kuralları (controller → repository doğrudan erişim yok) | Her build'de |
 | Dış servis | WireMock | iyzico yanıtları: başarı, ret, zaman aşımı, imza hatası | Ödeme modülü |
 | Frontend birim/bileşen | Vitest, Testing Library, MSW | Formlar, sepet store'u, guard'lar, kart formu | Kritik akışlar |
-| E2E | Playwright (`e2e` profili, MockPaymentGateway) | Kayıt → doğrulama → ürün ekleme → giriş → sepet birleştirme → checkout → 3DS → sonuç. Admin: ürün ekle → vitrinde gör | `main` branch'inde ve gece |
+| E2E | Playwright (`e2e` profili, MockPaymentGateway) | Kayıt → doğrulama → ürün ekleme → giriş → sepet birleştirme → checkout → 3DS → sonuç. Admin: ürün ekle → vitrinde gör | Her PR'da (F6 spec §4) |
 | Manuel / sandbox | iyzico sandbox | Gerçek 3DS sayfası ve test kartlarıyla uçtan uca akış | Her ödeme değişikliğinden sonra |
 
 **Kural:** Bir hata düzeltilmeden önce, o hatayı yakalayan bir test yazılır.
@@ -600,7 +600,7 @@ Her PR'da paralel çalışan job'lar:
 1. **backend:** `./mvnw -B verify` (Spotless kontrolü, testler, Testcontainers, Modulith/ArchUnit)
 2. **frontend:** `npm ci && npm run lint && npm run typecheck && npm run test && npm run build`
 3. **api-contract:** Backend ayağa kaldırılır → `openapi.json` üretilir → orval çalıştırılır → `git diff --exit-code frontend/src/shared/api/generated`
-4. **e2e** (`main` branch'inde ve gece): Docker Compose + Playwright
+4. **e2e:** Docker Compose + Playwright, üretim derlemesine karşı (F6 spec §4)
 
 `main` korumalıdır: PR ve yeşil CI zorunludur.
 
@@ -719,14 +719,22 @@ Her PR'da paralel çalışan job'lar:
 **Bitti sayılması için:** Admin bir siparişi `SHIPPED` durumuna geçiriyor, müşteri bunu Hesabım sayfasında görüyor. İptal edilen siparişin iadesi sandbox'ta görünüyor. Her admin işlemi audit log'da listeleniyor.
 
 ### Faz 6 — Sağlamlaştırma
+**Çalışma şekli:** Paketler sırayla yapılır. E2E önce gelir ki sonraki paketlerin bir şeyi bozup bozmadığı görülsün. Ayrıntı: [docs/specs/F6-hardening.md](specs/F6-hardening.md).
+
 | ID | İş | Boyut | Agent |
 |---|---|---|---|
+| 6.0 | Spec: `F6-hardening.md` | S | Ana oturum |
 | 6.1 | Playwright E2E kritik akışları ve CI'a eklenmesi | M | test-engineer |
-| 6.2 | Performans: indeks kontrolü, N+1 taraması, katalog için HTTP cache başlıkları, bundle analizi | M | backend-dev / frontend-dev |
-| 6.3 | Güvenlik başlıkları, CSP, hata sayfaları (404/500), erişilebilirlik (a11y) taraması | M | frontend-dev |
-| 6.4 | Gözlemlenebilirlik: yapılandırılmış log, korelasyon ID'si, health check'ler | S | backend-dev |
-| 6.5 | Tüm projede güvenlik incelemesi (agent team: güvenlik, performans ve test kapsamı için 3 paralel inceleyici) | M | Agent team |
-| 6.6 | README, mimari doküman, demo verisi ve ekran görüntüleri (portföy sunumu) | S | Ana oturum |
+| 6.2a | Backend performansı: N+1 testleri, indeks kontrolü, katalog için HTTP cache başlıkları | M | backend-dev |
+| 6.2b | Frontend paketinin küçültülmesi ve CI'da boyut sınırı | S | frontend-dev |
+| 6.3a | 3DS formunun güvenli gönderimi, CSP, API güvenlik başlıkları, sandbox'ta elle deneme | M | Ana oturum |
+| 6.3b | Hata sayfaları (404/500) ve bilgi sayfaları (hakkımızda, SSS, iletişim, iade, KVKK) | S | frontend-dev |
+| 6.3c | Erişilebilirlik (a11y) taraması ve düzeltmeleri | M | frontend-dev |
+| 6.4 | Gözlemlenebilirlik: istek kimliği, istek logu, health check'ler | S | backend-dev |
+| 6.5 | Genel güvenlik incelemesi (tek inceleyici), §12 kontrol listesinin kapatılması | S | security-reviewer |
+| 6.6 | README (İngilizce ve Türkçe), mimari doküman, demo verisi ve ekran görüntüleri | M | Ana oturum |
+
+**Bitti sayılması için:** E2E akışları her PR'da üretim derlemesine karşı geçiyor. 3DS ödemesi CSP açıkken sandbox'ta tamamlanıyor. §12'nin her maddesi işaretli ya da Faz 7'ye bırakıldığı yazılı. README'yi izleyen biri projeyi çalıştırabiliyor.
 
 ### Faz 7 — Yayın *(deploy kararından sonra)*
 Platform seçimi (bkz. §18), backend Dockerfile (çok aşamalı build, root olmayan kullanıcı), prod profili, Supabase prod projesi, alan adı ve HTTPS, yedekleme, izleme.
@@ -804,7 +812,7 @@ Ek olarak `/code-review` komutu diff'i, konuşmayı hiç görmemiş yeni bir sub
 | **Tek oturum** | Normal kullanım | Faz 0, sıralı işler, aynı dosyalara dokunan işler, ödeme ve güvenlik çekirdeği | En düşük |
 | **Subagent'lar** (`.claude/agents/`) | Ana oturum iş dağıtır, sonuç ana oturuma özetlenir. `isolation: worktree` ile her biri ayrı bir checkout'ta çalışır | **Varsayılan yöntem.** Test yazdırma, inceleme, keşif, birbirinden bağımsız küçük paketler | Düşük–orta |
 | **Paralel oturumlar ve worktree** (`claude -w <ad>`) | Sen birden fazla oturum açarsın, her biri kendi worktree'sinde çalışır. Masaüstü uygulamasında yan yana görülebilir | Uzun süren, birbirinden tamamen bağımsız iş kolları (ör. F5'te dashboard ve üye yönetimi) | Orta, koordinasyon sende |
-| **Agent teams** (deneysel) | Bir lider oturum ekip üyelerini başlatır. Üyeler ortak bir görev listesi üzerinden çalışır ve birbirine doğrudan mesaj atabilir | Sözleşmesi belli, katmanlar arası özellikler (F2, F3, F5). Paralel inceleme (F6.5) | **Yüksek.** Her üye ayrı bir Claude örneği |
+| **Agent teams** (deneysel) | Bir lider oturum ekip üyelerini başlatır. Üyeler ortak bir görev listesi üzerinden çalışır ve birbirine doğrudan mesaj atabilir | Sözleşmesi belli, katmanlar arası özellikler (F2, F3, F5). Paralel inceleme | **Yüksek.** Her üye ayrı bir Claude örneği |
 
 **Agent teams kullanım notları:**
 - Deneysel bir özellik ve varsayılan olarak kapalı. `settings.json` içinde `env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS = "1"` ile açılır. Açıkken Claude'un adlandırdığı subagent'lar da takım üyesi olarak başlayabilir. Bu yüzden sadece ekip kullanacağın oturumlarda açık tut.
@@ -903,7 +911,7 @@ Tekrar eden prosedürler skill olarak yazılır. Skill'ler, `CLAUDE.md`'nin aksi
 
 | Konu | Ne zaman karar verilmeli | Not |
 |---|---|---|
-| Deploy platformu | Faz 6'dan önce | Frontend: Vercel, Netlify veya Cloudflare Pages. Backend: Render, Fly.io, Railway veya bir VPS üzerinde Docker |
+| Deploy platformu | Faz 7 (F6 platformdan bağımsız yapılır) | Frontend: Vercel, Netlify veya Cloudflare Pages. Backend: Render, Fly.io, Railway veya bir VPS üzerinde Docker |
 | Marka ve proje adı, alan adı | Faz 2 (seed içeriği ve tasarım) öncesi | "Kovan" geçici bir isim |
 | Görsel kimlik (renkler, logo, fontlar) | Faz 2 öncesi | shadcn teması buna göre ayarlanır |
 | Ürün KDV oranları | Faz 4 öncesi | Mali müşavirle teyit edilmeli |

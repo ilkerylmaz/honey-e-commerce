@@ -19,7 +19,7 @@ Ziyaretçi kayıt olabilir, e-postasını doğrulayabilir, giriş ve çıkış y
 | Admin kullanıcı yönetimi (listeleme, ban) | Faz 5. `BANNED` durumu ve etkisi bu fazda hazırlanır. **Faz 5 notu:** Silinen veya banlanan bir adminin access token'ı izinleriyle (`perms`) birlikte en fazla 15 dakika daha geçerlidir (ADR-0003). Bu yüzden admin uçları, yıkıcı işlemlerden önce (silme, ban, rol değişikliği, iade vb.) hesabın hâlâ canlı olduğunu kontrol eder (ör. `IdentityApi.isLive(userId)`). Bu fazda yalnızca `/me` uçları bu kontrolü yapar |
 | Audit log yazımı | Faz 5 (audit modülü). Güvenlik olayları bu fazda yalnızca loglanır |
 | İYS (İleti Yönetim Sistemi) bildirimi | Gerçek satıştan önce |
-| JWT anahtar rotasyonu (`kid`) | Faz 6 |
+| JWT anahtar rotasyonu (`kid`) | Faz 7 |
 | Yasal metinlerin içeriği | Gerçek satıştan önce. Bu fazda linkler sabit sayfalara gider |
 
 ## 3. Alınan kararlar
