@@ -130,6 +130,13 @@ form-action 'self' <API kökeni> https://sandbox-api.iyzipay.com; base-uri 'none
 
 Bu paketin sonunda akış **iyzico sandbox'ında elle** denenir. Aynı oturumda Faz 5'ten kalan denemeler de yapılır: aynı gün iptal, ertesi gün iade, `5406670000000009` ile ret (F5 §11, §13).
 
+**Sonuç (6.3a, 2026-12-19; `e2e` derlemesi, CSP'nin iyzico kısmı üretimle aynı):**
+
+- iyzico'nun HTML'inde tek form var; `POST` ile `https://sandbox-api.iyzipay.com/payment/mock/init3ds` adresine gidiyor, alanlarının hepsi gizli. Banka sayfası da aynı kökende, başka kökene yönlendirme yok. Hiç CSP ihlali olmadı.
+- Başarılı ödeme, yetersiz bakiye, yanlış SMS kodu ve ardından yeniden ödeme tamamlandı.
+- Aynı gün iptal (`CANCEL`) kabul edildi. `5406670000000009` ile ödeme geçti, iptal ve iade `10220` ile reddedildi, sipariş `PAID` kaldı.
+- Ertesi gün iade: ödemenin tarihi veritabanında bir gün geri alınarak denendi, kalem kalem iade (`REFUND`) kabul edildi. Gerçekten ertesi güne kalmış bir ödemeyle deneme sürüyor.
+
 ### 6.3 Sayfalar (6.3b)
 
 - **Hata sayfaları.** 404 mağaza görünümünde kalır; arama kutusu ve ana sayfa bağlantısı sunar. Beklenmeyen hata sayfası "Sayfayı yenile" ve "Ana sayfa" düğmeleri alır. Yeni sürüm yayınlandığı için bulunamayan bir paket dosyasında sayfa **bir kez** kendiliğinden yenilenir; yine olmazsa hata sayfası görünür. Hatanın ayrıntısı kullanıcıya gösterilmez.
@@ -212,6 +219,5 @@ Sırayla; her biri ayrı PR.
 
 | Konu | Ne zaman |
 |---|---|
-| iyzico'nun döndürdüğü HTML'in yapısı: tek form mu, `action` hangi köken, gönderimden sonra başka kökene yönleniyor mu (Chrome `form-action`'ı yönlendirmede de denetler) | 6.3a başında, sandbox'ta |
-| Sandbox denemesi için backend'in `.env` ile çalıştırılması | 6.3a'da kullanıcıdan izin istenir |
+| Gerçekten ertesi güne kalmış bir ödemenin iadesi | 2026-12-20, sandbox'ta elle |
 | Ürün fotoğrafları: yerel katalog yer tutucu görsellerle geliyor, ekran görüntülerinde zayıf durur | 6.6 başında kullanıcıya sorulur |
