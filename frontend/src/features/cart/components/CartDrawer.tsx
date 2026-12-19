@@ -22,8 +22,6 @@ export function CartDrawer() {
   const open = useCartUiStore((state) => state.drawerOpen);
   const leaveCart = useCartUiStore((state) => state.leaveCart);
   const { key } = useLocation();
-  // Without a trigger Radix has no element to give the focus back to.
-  const openedFrom = useRef<Element | null>(null);
 
   useEffect(() => leaveCart, [key, leaveCart]);
 
@@ -41,15 +39,6 @@ export function CartDrawer() {
         showCloseButton={false}
         aria-describedby={undefined}
         className="gap-0 bg-paper data-[side=right]:w-full data-[side=right]:sm:max-w-md"
-        onOpenAutoFocus={() => {
-          openedFrom.current = document.activeElement;
-        }}
-        onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          if (openedFrom.current instanceof HTMLElement) {
-            openedFrom.current.focus();
-          }
-        }}
       >
         <DrawerBody title={t('cart.drawer.title')} />
       </SheetContent>

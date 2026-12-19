@@ -94,7 +94,7 @@ export function RevenueChart({ days }: { days: DailyRevenueResponse[] }) {
                   x2="100%"
                   y1={Math.min(HEIGHT - 0.5, Math.max(0.5, y))}
                   y2={Math.min(HEIGHT - 0.5, Math.max(0.5, y))}
-                  className={tick === 0 ? 'stroke-control' : 'stroke-line'}
+                  className={tick === 0 ? 'stroke-(--kovan-control)' : 'stroke-line'}
                 />
               );
             })}

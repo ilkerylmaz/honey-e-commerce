@@ -4,6 +4,7 @@ import { Link, Outlet } from 'react-router';
 import apiary1146 from '@/assets/brand/apiary-1146.webp';
 import apiary660 from '@/assets/brand/apiary-660.webp';
 import { BrandLogo } from '@/shared/ui/brand-logo';
+import { PageContent } from '@/shared/ui/page-content';
 
 /** Figma "Giriş" frame: a top bar, then one card with the showcase on the left and the form on the right. */
 export function AuthLayout() {
@@ -32,7 +33,7 @@ export function AuthLayout() {
           {t('nav.store')}
         </Link>
       </header>
-      <main id="content" className="mx-auto max-w-[1440px] px-4 pb-16 md:px-16">
+      <PageContent className="mx-auto max-w-[1440px] px-4 pb-16 md:px-16">
         <div className="grid overflow-hidden rounded-showcase bg-surface lg:min-h-[690px] lg:grid-cols-2">
           <aside className="hidden flex-col bg-forest text-paper lg:flex">
             <img
@@ -62,7 +63,7 @@ export function AuthLayout() {
             </div>
           </div>
         </div>
-      </main>
+      </PageContent>
     </div>
   );
 }

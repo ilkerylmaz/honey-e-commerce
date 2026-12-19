@@ -26,8 +26,8 @@ export function CardAction({ product }: { product: ProductSummaryResponse }) {
       <span
         aria-hidden="true"
         className={cn(
-          'shrink-0 rounded-control bg-cream px-4 py-3 text-control font-semibold text-ink',
-          soldOut && 'opacity-60',
+          'shrink-0 rounded-control bg-cream px-4 py-3 text-control font-semibold',
+          soldOut ? 'text-muted-foreground' : 'text-ink',
         )}
       >
         {soldOut ? t('product.stockStatus.OUT_OF_STOCK') : t('product.card.seeOptions')}

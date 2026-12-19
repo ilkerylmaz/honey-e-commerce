@@ -12,7 +12,7 @@ export const CARDS = {
   insufficientFunds: '4111111111111129',
 } as const;
 
-const BANK_CODE = '283126';
+export const BANK_CODE = '283126';
 
 /** From the product page into the cart and on to the checkout. */
 async function goToCheckout(page: Page, product: Product): Promise<void> {
@@ -39,12 +39,22 @@ async function addAddress(page: Page): Promise<void> {
 /**
  * Orders one piece of the product, to a first address, up to the card form.
  *
+ * @param onStep called on every step before it is left, with its name
  * @returns the order number
  */
-export async function placeOrder(page: Page, product: Product): Promise<string> {
+export async function placeOrder(
+  page: Page,
+  product: Product,
+  onStep: (name: string) => Promise<void> = async () => {},
+): Promise<string> {
   await goToCheckout(page, product);
   await addAddress(page);
-  await page.getByRole('link', { name: 'Özete devam et' }).click();
+  const toSummary = page.getByRole('link', { name: 'Özete devam et' });
+  await expect(toSummary).toBeVisible();
+  await onStep('the address step');
+  await toSummary.click();
+  await expect(page.getByRole('button', { name: 'Siparişi onayla' })).toBeVisible();
+  await onStep('the summary step');
   await page.getByRole('checkbox', { name: /Ön bilgilendirme formunu/ }).check();
   await page.getByRole('checkbox', { name: /Mesafeli satış sözleşmesini/ }).check();
   await page.getByRole('button', { name: 'Siparişi onayla' }).click();

@@ -55,12 +55,12 @@ export function SiteHeader() {
           {freeShipping.orders && t('layout.announcement', { orders: freeShipping.orders })}
         </p>
       )}
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 md:px-8 lg:px-16">
-        <Link to="/" aria-label={t('app.homeLink')} className="text-ink">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 md:px-8 lg:px-16 xl:flex-nowrap">
+        <Link to="/" aria-label={t('app.homeLink')} className="shrink-0 text-ink">
           <BrandLogo />
         </Link>
-        <nav aria-label={t('nav.main')} className="hidden md:block">
-          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+        <nav aria-label={t('nav.main')} className="hidden lg:block">
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 xl:gap-x-6">
             {links.map((link) => (
               <li key={link.to}>
                 <NavLink
@@ -74,9 +74,12 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
-        {/* Its own row below the logo until the screen is wide enough to fit it beside the menu. */}
-        <SearchBox className="order-last w-full xl:order-none xl:w-64" />
-        <div className="flex items-center gap-3 sm:gap-5">
+        {/*
+         * Its own row below the logo until the screen is wide enough to fit it beside the menu. There it only
+         * gets what the menu leaves: the admin decides how many categories there are.
+         */}
+        <SearchBox className="order-last w-full xl:order-none xl:w-44 xl:max-w-64 xl:grow" />
+        <div className="flex shrink-0 items-center gap-3 sm:gap-5">
           <Link to={accountLink.to} className="inline-flex min-h-11 items-center gap-2 text-sm">
             <UserRound aria-hidden="true" className="size-5 text-ink sm:size-4" />
             <span className="link-text max-sm:sr-only">{accountLink.label}</span>
@@ -84,7 +87,7 @@ export function SiteHeader() {
           {signedIn && (
             <button
               type="button"
-              className="inline-flex min-h-10 items-center text-sm font-semibold text-link hover:text-focus max-md:hidden"
+              className="inline-flex min-h-10 items-center text-sm font-semibold text-link hover:text-focus max-lg:hidden"
               onClick={logout}
             >
               {t('nav.logout')}
@@ -128,7 +131,7 @@ function MobileMenu({ links, onLogout }: MobileMenuProps) {
         <Button
           variant="secondary"
           size="icon"
-          className="size-11 md:hidden"
+          className="size-11 lg:hidden"
           aria-label={t('nav.openMenu')}
         >
           <Menu aria-hidden="true" className="size-5" />
