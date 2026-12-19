@@ -36,10 +36,16 @@ class CartQueryCountTest extends CartApiTest {
     void favoritesCostTheSameForAnyNumber() {
         addFavorite();
         assertThat(StatementCounter.count(this::listFavorites)).isEqualTo(2);
+        assertThat(StatementCounter.count(this::favoriteIds)).isEqualTo(1);
         for (int i = 0; i < 20; i++) {
             addFavorite();
         }
         assertThat(StatementCounter.count(this::listFavorites)).isEqualTo(2);
+        assertThat(StatementCounter.count(this::favoriteIds)).isEqualTo(1);
+    }
+
+    private void favoriteIds() {
+        ok(call(HttpMethod.GET, FAVORITES + "/ids", userId, null));
     }
 
     private void listFavorites() {

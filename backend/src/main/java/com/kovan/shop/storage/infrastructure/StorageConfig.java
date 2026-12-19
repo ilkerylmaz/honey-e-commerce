@@ -3,12 +3,14 @@ package com.kovan.shop.storage.infrastructure;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.List;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -36,6 +38,10 @@ class StorageConfig {
     /** An image needs neither: should a browser ever render a file as a document, it loads and runs nothing. */
     static final String MEDIA_CSP = "default-src 'none'; sandbox";
 
+    /** Every upload gets a name of its own, so a file never changes (spec F6 §5.2). */
+    private static final CacheControl FOREVER =
+            CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable();
+
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnProperty(name = "app.storage.provider", havingValue = "local", matchIfMissing = true)
     @EnableConfigurationProperties(LocalStorageProperties.class)
@@ -61,6 +67,7 @@ class StorageConfig {
                 public void addResourceHandlers(ResourceHandlerRegistry registry) {
                     registry.addResourceHandler(MEDIA_PATH + "/**")
                             .addResourceLocations(rootLocation)
+                            .setCacheControl(FOREVER)
                             .resourceChain(false)
                             .addResolver(new StorageKeyResolver(storage));
                 }
