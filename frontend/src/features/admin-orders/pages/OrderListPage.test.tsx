@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -110,6 +110,21 @@ describe('OrderListPage', () => {
         size: '20',
       }),
     );
+  });
+
+  it('goes back to the filters of before', async () => {
+    const user = userEvent.setup();
+    listApi([summary()]);
+    const { router } = renderAdminOrders(`${LIST}?q=kaya`);
+    await rows();
+    await user.selectOptions(screen.getByLabelText(text.status), 'PAID');
+    await waitFor(() => expect(lastAsked()).toMatchObject({ q: 'kaya', status: 'PAID' }));
+
+    await act(() => router.navigate(-1));
+
+    await waitFor(() => expect(screen.getByLabelText(text.status)).toHaveValue(''));
+    expect(screen.getByLabelText(text.searchLabel)).toHaveValue('kaya');
+    expect(router.state.location.search).toBe('?q=kaya');
   });
 
   it('waits for a whole year before it filters by day', async () => {

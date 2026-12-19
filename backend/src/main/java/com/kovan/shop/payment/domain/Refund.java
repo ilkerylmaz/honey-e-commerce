@@ -218,7 +218,7 @@ public class Refund {
     /** The provider clearly refused the request. Ends the refund if that means that no money went back at all. */
     public void refused(RefundCall call, RefundFailure why, String errorCode, Instant now) {
         requireOpen();
-        if (!isLatest(call)) {
+        if (saysNothing(call)) {
             return;
         }
         if (call.repeated()) {
@@ -238,13 +238,21 @@ public class Refund {
     /** Nobody knows whether the money went back. @param errorCode may be null */
     public void unclear(RefundCall call, String errorCode) {
         requireOpen();
-        if (!isLatest(call)) {
+        if (saysNothing(call)) {
             return;
         }
         providerErrorCode = cut(errorCode, MAX_PROVIDER_ERROR_CODE);
         if (call.itemId() != null) {
             item(call).become(RefundItemStatus.UNCLEAR, providerErrorCode);
         }
+    }
+
+    /**
+     * A failure says nothing if somebody has asked again since, or if the item went back meanwhile: a late success of an
+     * earlier request is the very reason why the provider refuses the next one.
+     */
+    private boolean saysNothing(RefundCall call) {
+        return !isLatest(call) || (call.itemId() != null && item(call).getStatus() == RefundItemStatus.SUCCEEDED);
     }
 
     /**

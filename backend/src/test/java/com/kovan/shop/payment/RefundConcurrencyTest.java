@@ -95,6 +95,25 @@ class RefundConcurrencyTest extends RefundApiTest {
         }
     }
 
+    /** Acceptance criterion 15: an order in preparation can still be cancelled, a cancelled one is not prepared. */
+    @Test
+    void cancelledWhileItIsPrepared() throws Exception {
+        for (int round = 0; round < ROUNDS; round++) {
+            buyer = buyer();
+            String number = paid(GOOD_CARD);
+
+            List<Integer> statuses = together(List.of(() -> cancellation(number), () -> step(number, "preparation")));
+
+            assertThat(statuses.getFirst()).isEqualTo(200);
+            assertThat(statuses.getLast()).isIn(200, 409);
+            boolean prepared = statuses.getLast() == 200;
+            assertThat(history(number)).last().isEqualTo((prepared ? "PREPARING" : "PAID") + ">CANCELLED ADMIN other");
+            assertThat(status(number)).isEqualTo("CANCELLED");
+            assertThat(stock(variant)).isEqualTo(5);
+            assertThat(gateway.refundCalls(number + "-R1")).hasSize(1);
+        }
+    }
+
     /** The answer of a request arrives after an admin has asked again: nothing is asked for twice from then on. */
     @Test
     void aLateSuccessCounts() throws Exception {

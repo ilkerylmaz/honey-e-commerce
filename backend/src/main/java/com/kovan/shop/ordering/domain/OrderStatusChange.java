@@ -86,6 +86,9 @@ public class OrderStatusChange {
         if (changedBy == null) {
             return OrderActor.SYSTEM;
         }
+        if (reason == OrderStatusReason.ADMIN) {
+            return OrderActor.ADMIN;
+        }
         return switch (to) {
             case PREPARING, SHIPPED, DELIVERED, REFUNDED -> OrderActor.ADMIN;
             case PENDING_PAYMENT, PAID, CANCELLED, EXPIRED ->
