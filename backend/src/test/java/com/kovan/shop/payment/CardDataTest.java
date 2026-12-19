@@ -26,6 +26,12 @@ class CardDataTest extends PaymentApiTest {
     /** 15 digits, 4 of which are its CVC. The simulation charges it. */
     private static final String AMEX = "374427000000003";
 
+    /**
+     * Writes only durations in nanoseconds and counters, never a value of a statement. Such a number is the CVC or the
+     * year above every now and then.
+     */
+    private static final String SESSION_METRICS = "org.hibernate.session.metrics ";
+
     @Autowired
     private PaymentReconciliation reconciliation;
 
@@ -89,6 +95,7 @@ class CardDataTest extends PaymentApiTest {
                 .anyMatch(line -> line.startsWith("com.kovan.shop.payment"));
         for (String secret : List.of(AMEX, unknownCard, wrongNumber, YEAR, CVC)) {
             assertThat(log.lines().stream()
+                            .filter(line -> !line.startsWith(SESSION_METRICS))
                             .filter(line -> contains(line, secret))
                             .map(line -> line.split(" ")[0]))
                     .as("loggers that wrote card data")
