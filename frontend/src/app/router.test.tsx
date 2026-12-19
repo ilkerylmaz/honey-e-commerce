@@ -341,13 +341,22 @@ describe('routes', () => {
     expect(menu(tr.nav.main)).toBeInTheDocument();
   });
 
-  it.each(['/kvkk', '/mesafeli-satis'])('has a placeholder page for %s', async (path) => {
+  it.each([
+    ['/hakkimizda', tr.pages.about.title],
+    ['/sss', tr.pages.faq.title],
+    ['/iletisim', tr.pages.contact.title],
+    ['/iade-kosullari', tr.pages.returns.title],
+    ['/kvkk', tr.pages.privacyNotice.title],
+    ['/mesafeli-satis', tr.pages.distanceSales.title],
+  ])('opens %s from the footer', async (path, title) => {
     server.use(...guestHandlers());
-    renderAt(path);
+    const router = renderAt('/');
+    const footer = await screen.findByRole('contentinfo');
 
-    expect(
-      await heading(path === '/kvkk' ? tr.pages.privacyNotice.title : tr.pages.distanceSales.title),
-    ).toBeInTheDocument();
+    await userEvent.setup().click(within(footer).getByRole('link', { name: title }));
+
+    expect(await heading(title)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(path);
   });
 
   it.each(['/boyle-bir-sayfa-yok', '/ballar', '/ari-urunleri'])(
@@ -357,6 +366,11 @@ describe('routes', () => {
       renderAt(path);
 
       expect(await heading(tr.pages.notFound.title)).toBeInTheDocument();
+      const main = screen.getByRole('main');
+      expect(
+        within(main).getByRole('searchbox', { name: tr.catalog.searchBox.label }),
+      ).toBeInTheDocument();
+      expect(within(main).getByRole('link', { name: tr.nav.home })).toHaveAttribute('href', '/');
     },
   );
 });

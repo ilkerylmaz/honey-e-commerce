@@ -11,17 +11,10 @@ import { cartRoutes } from '@/features/cart/routes';
 import { catalogRoutes } from '@/features/catalog/routes';
 import { checkoutRoutes, legalRoutes } from '@/features/checkout/routes';
 import { GuestOnly, RequireAuth, RequirePermission } from '@/features/auth/guards';
+import { infoRoutes } from '@/features/info/routes';
 import { LoadingScreen } from '@/shared/ui/loading-screen';
 import { AppRoot } from './AppRoot';
-import type { PlaceholderTitleKey } from './pages/PlaceholderPage';
 import { RouteErrorPage } from './pages/RouteErrorPage';
-
-function placeholder(titleKey: PlaceholderTitleKey) {
-  return async () => {
-    const { PlaceholderPage } = await import('./pages/PlaceholderPage');
-    return { Component: () => createElement(PlaceholderPage, { titleKey }) };
-  };
-}
 
 const authPage =
   <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) =>
@@ -39,8 +32,8 @@ export const routes: RouteObject[] = [
         children: [
           ...catalogRoutes,
           ...cartRoutes,
-          { path: 'kvkk', lazy: placeholder('pages.privacyNotice.title') },
           ...legalRoutes,
+          ...infoRoutes,
           {
             path: 'durum',
             lazy: async () => ({

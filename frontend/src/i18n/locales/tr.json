@@ -75,7 +75,18 @@
     "distanceSales": {
       "title": "Mesafeli satış sözleşmesi"
     },
-    "placeholder": "Bu sayfa henüz hazır değil.",
+    "about": {
+      "title": "Hakkımızda"
+    },
+    "faq": {
+      "title": "Sık sorulan sorular"
+    },
+    "contact": {
+      "title": "İletişim"
+    },
+    "returns": {
+      "title": "İade koşulları"
+    },
     "notFound": {
       "title": "Sayfa bulunamadı",
       "description": "Aradığın sayfa yok veya taşınmış."
@@ -86,7 +97,8 @@
     },
     "error": {
       "title": "Bir şeyler ters gitti",
-      "description": "Sayfa yüklenemedi. Sayfayı yenileyip tekrar dene."
+      "description": "Sayfa yüklenemedi. Sayfayı yenileyip tekrar dene.",
+      "reload": "Sayfayı yenile"
     }
   },
   "product": {
@@ -773,6 +785,7 @@
         "note": "Sipariş notu",
         "totals": "Ödeme ve toplamlar",
         "card": "Ödeme yöntemi",
+        "contact": "İade ya da sorun için bize yaz",
         "notFoundTitle": "Sipariş bulunamadı",
         "notFound": "Bu sipariş bulunamadı. Adresi kontrol edip tekrar dene.",
         "loadFailed": "Siparişin yüklenemedi."

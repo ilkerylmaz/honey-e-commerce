@@ -82,6 +82,7 @@ describe('OrderDetailPage', () => {
     expect(screen.getByText('₺767,00')).toBeInTheDocument();
     expect(screen.getByText(text.paid)).toBeInTheDocument();
     expect(payLink()).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: text.contact })).toHaveAttribute('href', '/iletisim');
     expect(screen.getByRole('link', { name: tr.account.orders.title })).toHaveAttribute(
       'href',
       '/hesabim/siparisler',

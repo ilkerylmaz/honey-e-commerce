@@ -204,6 +204,9 @@ function Status({ order, card }: { order: OrderResponse; card: string | null }) 
           <Link to={cardPath(order.number)}>{t('account.orders.completePayment')}</Link>
         </Button>
       )}
+      <Link className="link-text self-start" to="/iletisim">
+        {t('account.orders.detail.contact')}
+      </Link>
     </section>
   );
 }

@@ -144,6 +144,7 @@ Bu paketin sonunda akış **iyzico sandbox'ında elle** denenir. Aynı oturumda 
 - İade koşulları sistemin yaptığıyla aynı olmalıdır: iade siparişin tamamı içindir, müşteri İletişim sayfasındaki adrese yazar, para karta döner. Cayma hakkı metni `/mesafeli-satis` ile çelişmez.
 - KVKK ve iade metinleri taslak olduklarını sayfada söyler, `/mesafeli-satis` gibi. KVKK metninin sürümü (`privacy-notice-version`) `1.0` kalır; içerik ilk kez yazılıyor.
 - Sipariş detayında "İade ya da sorun için bize yaz" bağlantısı `/iletisim`'e gider.
+- **Sonuç (6.3b, 2026-12-19):** metinler `tr-info.json`'da durur ve yalnızca bu sayfalarda yüklenir; başlıkları altbilgi kullandığı için `tr.json`'dadır. Yenileme sekme ve sürüm başına bir kezdir (`sessionStorage`), bağlantı yokken yapılmaz. Ana paket 178 kB (sınır 180 kB): hata sayfası, paket dosyaları bulunamadığında da açılabilmek için onun içindedir.
 
 ### 6.4 Erişilebilirlik (6.3c)
 
