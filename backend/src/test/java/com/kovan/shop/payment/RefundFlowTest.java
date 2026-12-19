@@ -6,6 +6,9 @@ import static org.assertj.core.api.Assertions.tuple;
 import com.kovan.shop.AsyncTasks;
 import com.kovan.shop.RecordingMailSender;
 import com.kovan.shop.common.domain.Permissions;
+import com.kovan.shop.common.infrastructure.events.EventPublicationMaintenance;
+import com.kovan.shop.ordering.application.ReservationExpiry;
+import com.kovan.shop.payment.application.PaymentReconciliation;
 import com.kovan.shop.payment.application.RefundResult;
 import com.kovan.shop.payment.domain.RefundFailure;
 import java.util.List;
@@ -18,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.mail.MailSendException;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tools.jackson.databind.JsonNode;
 
@@ -29,6 +33,15 @@ class RefundFlowTest extends RefundApiTest {
 
     @Autowired
     private AsyncTasks tasks;
+
+    @Autowired
+    private PaymentReconciliation reconciliation;
+
+    @Autowired
+    private ReservationExpiry expiry;
+
+    @Autowired
+    private EventPublicationMaintenance maintenance;
 
     @AfterEach
     void awaitMails() {
@@ -115,6 +128,28 @@ class RefundFlowTest extends RefundApiTest {
         assertThat(stock(otherVariant)).isEqualTo(5);
     }
 
+    /** One line and free shipping: the provider has charged a single item. */
+    @Test
+    void anOrderOfASingleItemIsRefunded() {
+        variant = variant("100.00", 8);
+        inCart(buyer, variant, 8);
+        String number = number(placed(checkout(buyer, UUID.randomUUID(), "800.00")));
+        pay(number, GOOD_CARD, RIGHT_CODE);
+        nextDay();
+        gateway.onRefund(number + "-R1", TIMEOUT);
+
+        assertThat(itemStates(ok(cancellation(number)))).containsExactly("UNCLEAR");
+        aMinuteLater();
+        JsonNode refund = ok(retry(number));
+
+        assertThat(refund.path("status").asString()).isEqualTo("SUCCEEDED");
+        assertThat(refund.path("items"))
+                .singleElement()
+                .satisfies(
+                        item -> assertThat(item.path("orderItemId").asString()).isNotEmpty());
+        assertThat(status(number)).isEqualTo("CANCELLED");
+    }
+
     /** Acceptance criterion 8. */
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
@@ -130,6 +165,22 @@ class RefundFlowTest extends RefundApiTest {
         assertThat(history(number).getLast()).isEqualTo("DELIVERED>REFUNDED ADMIN other");
         assertThat(stock(variant)).isEqualTo(restock ? 5 : 3);
         assertThat(subjects(number)).last().isEqualTo("Siparişiniz iade edildi: " + number);
+    }
+
+    /** The order does not wait for the mail server, and the customer is told when it is back. */
+    @Test
+    void theMailIsNotLost() {
+        String number = paid(GOOD_CARD);
+        tasks.awaitIdle();
+        mails.failWith(new MailSendException("down"));
+
+        ok(cancellation(number));
+
+        assertThat(status(number)).isEqualTo("CANCELLED");
+        assertThat(subjects(number)).isEmpty();
+        mails.reset();
+        maintenance.retryFailed();
+        assertThat(subjects(number)).containsExactly("Siparişiniz iptal edildi: " + number);
     }
 
     // --- it does not ---
@@ -211,6 +262,23 @@ class RefundFlowTest extends RefundApiTest {
         assertThat(refundOpen(number)).isTrue();
     }
 
+    /** Acceptance criterion 10: only an admin asks again, however long it takes. */
+    @Test
+    void noJobAsksForTheMoney() {
+        String number = paid(GOOD_CARD);
+        gateway.onRefund(number + "-R1", TIMEOUT);
+        ok(cancellation(number));
+        nextDay();
+
+        reconciliation.run();
+        expiry.run();
+        maintenance.retryFailed();
+
+        assertThat(gateway.refundCalls(number + "-R1")).hasSize(1);
+        assertThat(refunds(number)).containsExactly("1 CANCEL PENDING -");
+        assertThat(status(number)).isEqualTo("PAID");
+    }
+
     /** Acceptance criterion 18; the adapter decides what it trusts (IyzicoPaymentGatewayTest). */
     @Test
     void anAnswerThatIsNotTrustedClosesNothing() {
@@ -270,6 +338,31 @@ class RefundFlowTest extends RefundApiTest {
         assertThat(status(number)).isEqualTo("CANCELLED");
     }
 
+    /** Acceptance criterion 12: the application stopped before the answer was there. */
+    @Test
+    void aRequestInterruptedByACrashCountsAsSent() {
+        String number = threeItems();
+        nextDay();
+        gateway.onRefund(
+                number + "-R1",
+                () -> {
+                    throw new OutOfMemoryError("crash");
+                },
+                REFUSAL);
+        assertThat(cancellation(number)).hasStatus(500);
+
+        JsonNode left = ok(payments(number)).path("refunds").get(0);
+        assertThat(left.path("status").asString()).isEqualTo("PENDING");
+        assertThat(itemStates(left)).containsExactly("UNCLEAR", "PENDING", "PENDING");
+        assertThat(refundOpen(number)).isTrue();
+
+        // The refusal may mean that the money is already back.
+        aMinuteLater();
+        JsonNode refund = ok(retry(number));
+        assertThat(refund.path("status").asString()).isEqualTo("PENDING");
+        assertThat(itemStates(refund)).containsExactly("UNCLEAR", "PENDING", "PENDING");
+    }
+
     /** Acceptance criterion 13. */
     @Test
     void anAdminSaysHowItEnded() {
@@ -323,6 +416,30 @@ class RefundFlowTest extends RefundApiTest {
 
         assertThat(status(number)).isEqualTo("CANCELLED");
         assertThat(subjects(number)).isEmpty();
+        assertThat(jdbc.sql("""
+                        SELECT p.status FROM shop.event_publication p
+                        JOIN shop.orders o ON p.serialized_event::jsonb ->> 'orderId' = o.id::text
+                        WHERE o.order_number = :number
+                        """).param("number", number).query(String.class).list())
+                .as("the mails nobody gets are no failures")
+                .isNotEmpty()
+                .containsOnly("COMPLETED");
+    }
+
+    /** Spec §5.3: a ban does not keep the customer's money. */
+    @Test
+    void theOrderOfABannedAccountIsRefunded() {
+        String number = paid(GOOD_CARD);
+        tasks.awaitIdle();
+        jdbc.sql("UPDATE shop.users SET status = 'BANNED' WHERE id = :id")
+                .param("id", buyer.id())
+                .update();
+
+        ok(cancellation(number));
+
+        assertThat(status(number)).isEqualTo("CANCELLED");
+        assertThat(stock(variant)).isEqualTo(5);
+        assertThat(subjects(number)).containsExactly("Siparişiniz iptal edildi: " + number);
     }
 
     /** Acceptance criterion 17. */
@@ -338,6 +455,25 @@ class RefundFlowTest extends RefundApiTest {
         assertThat(refunds(number)).isEmpty();
         assertThat(refundOpen(number)).isFalse();
         assertThat(logs(number)).isEmpty();
+    }
+
+    /** Acceptance criterion 17: the provider was exchanged while a refund was open. */
+    @Test
+    void anotherProviderIsNotAskedAgain() {
+        String number = paid(GOOD_CARD);
+        gateway.onRefund(number + "-R1", TIMEOUT);
+        ok(cancellation(number));
+        aMinuteLater();
+        jdbc.sql("UPDATE shop.payments SET provider = 'IYZICO' WHERE conversation_id = :id")
+                .param("id", number + "-1")
+                .update();
+
+        assertProblem(retry(number), 409, "REFUND_PROVIDER_MISMATCH");
+
+        assertThat(gateway.refundCalls(number + "-R1")).hasSize(1);
+        // The admin can still look it up and say how it ended.
+        ok(resolve(number, "REFUNDED"));
+        assertThat(status(number)).isEqualTo("CANCELLED");
     }
 
     /** Part of acceptance criterion 2. */

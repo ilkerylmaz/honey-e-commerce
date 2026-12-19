@@ -110,6 +110,9 @@ function Detail({ order }: { order: AdminOrderResponse }) {
           onDone={done}
         />
       )}
+      {order.refundOpen && !payments.data && payments.isError && (
+        <ErrorNotice>{t('adminOrders.openRefund.notLoaded')}</ErrorNotice>
+      )}
       {actions.length > 0 && (
         <div
           role="group"

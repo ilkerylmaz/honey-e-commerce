@@ -196,14 +196,19 @@ class OrderTest {
         assertThat(order.getDeliveredAt()).isNull();
     }
 
-    /** Only an admin ships, also if the order is their own. */
+    /** Only an admin ships or cancels a paid order, also if it is their own. */
     @Test
     void anAdminMayBeTheCustomer() {
-        Order order = order();
-        ReflectionTestUtils.setField(order, "status", OrderStatus.PAID);
+        Order order = paid();
 
         order.prepare(userId, NOW);
 
+        assertThat(order.getHistory().getLast().actor()).isEqualTo(OrderActor.ADMIN);
+
+        order.startRefund(RefundPurpose.CANCELLATION, NOW);
+        order.finishRefund(userId, NOW);
+
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.CANCELLED);
         assertThat(order.getHistory().getLast().actor()).isEqualTo(OrderActor.ADMIN);
     }
 

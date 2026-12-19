@@ -990,6 +990,7 @@
     "openRefund": {
       "title": "İadenin sonucu belli değil",
       "text": "Ödeme kuruluşu kesin bir yanıt vermedi ya da para daha önce iade edilmiş. Sonuç belli olana kadar sipariş ilerletilemez. Önce iyzico panelinde ödemenin durumuna bak.",
+      "notLoaded": "Bu siparişin iadesi sonuçlanmadı, sipariş ilerletilemez. Ne yapabileceğini görmek için aşağıdaki ödeme bilgilerini yeniden yükle.",
       "partly": "{{total}} kalemden {{done}} tanesinin parası iade edildi.",
       "wait": "Son isteğin üzerinden 1 dakika geçmeli: {{count}} saniye kaldı.",
       "retry": {

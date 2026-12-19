@@ -231,6 +231,13 @@ class RefundTest {
 
         refund.succeeded(first, "late", TOMORROW);
         assertThat(items(refund)).isEqualTo("SUCCEEDED PENDING PENDING");
+
+        // The second request is refused because the money is already back: that stays known.
+        refund.refused(second, RefundFailure.REFUSED, "10245", TOMORROW);
+        refund.unclear(second, "10219");
+        assertThat(items(refund)).isEqualTo("SUCCEEDED PENDING PENDING");
+        assertThatThrownBy(() -> refund.resolve(false, UUID.randomUUID(), TOMORROW))
+                .isInstanceOf(DomainException.class);
     }
 
     @Test

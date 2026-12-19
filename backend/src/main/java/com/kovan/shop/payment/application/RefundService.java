@@ -12,6 +12,7 @@ import com.kovan.shop.payment.domain.Payment;
 import com.kovan.shop.payment.domain.PaymentStatus;
 import com.kovan.shop.payment.domain.Refund;
 import com.kovan.shop.payment.domain.RefundCall;
+import com.kovan.shop.payment.domain.RefundItem;
 import com.kovan.shop.payment.domain.RefundMethod;
 import com.kovan.shop.payment.domain.RefundStatus;
 import com.kovan.shop.payment.infrastructure.PaymentRepository;
@@ -286,8 +287,8 @@ public class RefundService {
     }
 
     private RefundView view(Refund refund) {
-        // Loads the items while there is a transaction.
-        refund.getItems();
+        // Loads the items and what was charged for them while there is a transaction.
+        refund.getItems().forEach(RefundItem::getOrderItemId);
         return new RefundView(refund, email(refund.getCreatedBy()), email(refund.getResolvedBy()));
     }
 

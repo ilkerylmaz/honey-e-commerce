@@ -165,7 +165,7 @@ Yanıt her üç durumda da `200` ve güncel iadedir; sonuç `status`'tan okunur.
 - `retry`: yalnızca `SUCCEEDED` olmayan kalemleri yeniden gönderir. `REFUND`'da her kalem tam tutarıyla istendiği için iyzico ikinci iadeyi tutar sınırıyla reddeder. `CANCEL` aynı yöntemle yeniden gönderilir; ertesi güne kalmışsa da `REFUND`'a çevrilmez.
 - `resolution`: `{outcome: REFUNDED | NOT_REFUNDED}`. Admin iyzico panelinde gördüğünü işaretler. `REFUNDED` siparişi yukarıdaki gibi kapatır. `NOT_REFUNDED` iadeyi `FAILED` yapar; bir kalem iade edilmişse kabul edilmez (`409 REFUND_PARTLY_DONE`).
 - Açık iade yoksa ikisi de `409 REFUND_NOT_OPEN`.
-- Zamanlanmış bir iş yoktur: iyzico, iadenin sonucunu soracak bir uç belgelemiyor (§13). 1 saatten uzun açık kalan iade özet sayfasında uyarı olarak kalır.
+- Zamanlanmış bir iş yoktur: iyzico, iadenin sonucunu soracak bir uç belgelemiyor (§13). Açık iade, sonuçlanana kadar özet sayfasında uyarı olarak kalır.
 
 **İade başarısızlık kodları** (`refunds.failure_code`): `TRY_TOMORROW` (`10223`, gün sonu bekleniyor), `NOT_REFUNDABLE` (`10237`), `REFUSED` (diğer açık retler), `MARKED_NOT_REFUNDED` (admin işaretledi). Sağlayıcının kodu ayrıca gösterilir, metni ne loglanır ne gösterilir.
 
@@ -308,7 +308,7 @@ Rotalar (`RequirePermission` ile, istendikçe yüklenir): `/admin` · `/admin/si
 12. **Yeniden denemede hata.** *Given* uygulama çağrı sırasında kapandı, *then* kalem belirsiz sayılır, gönderilmemiş değil. *Given* belirsiz kalem, *when* yeniden deneme hata döner, *then* iade açık kalır, `FAILED` olmaz.
 13. **Elle işaretleme.** "İade edildi" siparişi, stoğu ve e-postayı 6'daki gibi tamamlar; "iade edilmedi" siparişi serbest bırakır. Son çağrıdan 1 dakika geçmeden ikisi de `409`.
 14. **Çift tıklama.** Eşzamanlı iki iptal isteğinde sağlayıcı bir kez çağrılır, stok bir kez döner.
-15. **Yarış.** İptal ile "hazırlanıyor" ya da "kargoda" aynı anda gelirse yalnızca biri başarılı olur; iptal edilmiş sipariş kargoda görünmez.
+15. **Yarış.** İptal ile "kargoda" aynı anda gelirse yalnızca biri başarılı olur. İptal ile "hazırlanıyor" aynı anda gelirse sipariş her durumda iptal olur (hazırlanan sipariş de iptal edilebilir). İptal edilmiş sipariş ilerletilmez.
 16. **Silinmiş üye.** Hesabı silinmiş müşterinin siparişi iade edilir; e-posta gitmez, hata da oluşmaz.
 17. **Sağlayıcı farkı.** Mock ile ödenmiş sipariş, iyzico seçiliyken `409 REFUND_PROVIDER_MISMATCH`.
 18. **Sahte yanıt.** Tutarı ya da iade imzası yanlış başarı yanıtı siparişi kapatmaz.

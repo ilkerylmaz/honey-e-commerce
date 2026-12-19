@@ -191,6 +191,41 @@ describe('OrderPage', () => {
     expect(actionButtons()).toEqual([text.deliver.button, text.correctShipment.button]);
   });
 
+  it('reloads the order if it was cancelled before it could be shipped', async () => {
+    const { state, user } = await open(order({ status: 'PREPARING' }));
+    post('shipment', () => {
+      state.order = order({ status: 'CANCELLED' });
+      return problem(409, 'ORDER_INVALID_TRANSITION');
+    });
+
+    await user.click(button(text.ship.button));
+    await user.click(button(text.ship.confirm));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      `${tr.errors.ORDER_INVALID_TRANSITION} ${text.reloaded}`,
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(actionButtons()).toEqual([]);
+  });
+
+  it('reloads the order if it was shipped before it could be cancelled', async () => {
+    const { state, user } = await open(order({ status: 'PREPARING' }));
+    post('cancellation', () => {
+      state.order = order({ status: 'SHIPPED', shipment });
+      return problem(409, 'ORDER_INVALID_TRANSITION');
+    });
+
+    await user.click(button(text.cancel.button));
+    await user.type(screen.getByLabelText(text.refund.reason), 'Müşteri vazgeçti');
+    await user.click(button(text.cancel.confirm));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      `${tr.errors.ORDER_INVALID_TRANSITION} ${text.reloaded}`,
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(actionButtons()).toEqual([text.deliver.button, text.correctShipment.button]);
+  });
+
   it('keeps the dialog open if a step failed for another reason', async () => {
     const { user } = await open(order({ status: 'SHIPPED', shipment }));
     post('delivery', () => problem(500, 'INTERNAL_ERROR'));
@@ -263,6 +298,7 @@ describe('OrderPage', () => {
 
     await user.click(button(text.cancel.button));
     const dialog = screen.getByRole('dialog', { name: text.cancel.title });
+    expect(dialog).toHaveTextContent('Bu işlem geri alınamaz.');
     expect(dialog).toHaveTextContent('₺767,00');
     expect(dialog).toHaveTextContent('Visa •••• 2187');
     expect(within(dialog).queryByRole('checkbox')).not.toBeInTheDocument();
@@ -286,12 +322,23 @@ describe('OrderPage', () => {
     const bodies = post('refund', () => HttpResponse.json(refund({ purpose: 'RETURN' })));
 
     await user.click(button(text.refund.button));
+    const dialog = screen.getByRole('dialog', { name: text.refund.title });
+    expect(dialog).toHaveTextContent('Bu işlem geri alınamaz.');
+    expect(dialog).toHaveTextContent('₺767,00');
+    expect(dialog).toHaveTextContent('Visa •••• 2187');
     expect(screen.getByRole('checkbox', { name: text.refund.restock })).not.toBeChecked();
     await user.type(screen.getByLabelText(text.refund.reason), 'Kavanoz kırık');
     await user.click(button(text.refund.confirm));
 
     expect(await screen.findByText(/^Sipariş iade edildi\./)).toBeInTheDocument();
     expect(bodies).toEqual([{ reason: 'Kavanoz kırık', restock: false }]);
+
+    await user.click(button(text.refund.button));
+    await user.type(screen.getByLabelText(text.refund.reason), 'Yanlış ürün');
+    await user.click(screen.getByRole('checkbox', { name: text.refund.restock }));
+    await user.click(button(text.refund.confirm));
+    await waitFor(() => expect(bodies).toHaveLength(2));
+    expect(bodies[1]).toEqual({ reason: 'Yanlış ürün', restock: true });
   });
 
   it('says why the bank refused, and lets the order go on', async () => {
@@ -476,5 +523,16 @@ describe('OrderPage', () => {
     await loaded();
     expect(await screen.findByText(text.payments.loadFailed)).toBeInTheDocument();
     expect(screen.getByText('deniz@example.com')).toBeInTheDocument();
+    expect(screen.queryByText(text.openRefund.notLoaded)).not.toBeInTheDocument();
+  });
+
+  it('says that a refund is open even if the payments can not be loaded', async () => {
+    orderApi(order({ refundOpen: true }));
+    server.use(http.get(`${ONE}/payments`, () => problem(403, 'ACCESS_DENIED')));
+    renderAdminOrders(PAGE);
+
+    await loaded();
+    expect(await screen.findByText(text.openRefund.notLoaded)).toBeInTheDocument();
+    expect(actionButtons()).toEqual([]);
   });
 });

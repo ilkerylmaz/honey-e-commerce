@@ -56,6 +56,21 @@ class PaymentReconciliationTest extends PaymentApiTest {
         assertThat(gateway.charges(number + "-1")).isEqualTo(1);
     }
 
+    /** Acceptance criterion 19 of spec F5: the ban came while the bank was deciding. */
+    @Test
+    void aChargedPaymentOfABannedAccountIsPaid() {
+        String number = openPayment(GOOD_CARD);
+        jdbc.sql("UPDATE shop.users SET status = 'BANNED' WHERE id = :id")
+                .param("id", buyer.id())
+                .update();
+        clock.advance(Duration.ofMinutes(2));
+
+        reconciliation.run();
+
+        assertThat(status(number)).isEqualTo("PAID");
+        assertThat(stock(variant)).isEqualTo(3);
+    }
+
     @Test
     void aDeclinedPaymentMakesTheOrderPayableAgain() {
         String number = openPayment(NO_FUNDS_CARD);
