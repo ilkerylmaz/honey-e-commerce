@@ -7,7 +7,7 @@ import type { CategoryResponse, ProductSort } from '@/shared/api/generated/model
 import { cn } from '@/shared/lib/utils';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { Breadcrumb } from '@/shared/ui/breadcrumb';
-import { CatalogNotFound } from '../components/CatalogNotFound';
+import { NotFoundNotice } from '../components/NotFoundNotice';
 import { ProductListingView } from '../components/ProductListingView';
 import { categoryImage } from '../lib/category-images';
 import { useProductListing } from '../lib/use-product-listing';
@@ -32,7 +32,7 @@ function CategoryListing({ slug }: { slug: string }) {
   // Only the products API decides that a category does not exist: the category list may be a few
   // minutes old (the header caches it), so a missing entry just means its name is not known yet.
   if (listing.notFound) {
-    return <CatalogNotFound />;
+    return <NotFoundNotice text={t('catalog.notFound')} />;
   }
 
   const name = category?.name ?? (categories.isPending ? undefined : t('catalog.category.title'));

@@ -14,7 +14,7 @@ import { cn } from '@/shared/lib/utils';
 import { variantLabel } from '@/shared/lib/variant-label';
 import { useFreeShipping } from '@/shared/shipping/use-free-shipping';
 import { Skeleton } from '@/shared/ui/skeleton';
-import { CatalogNotFound } from '../components/CatalogNotFound';
+import { NotFoundNotice } from '../components/NotFoundNotice';
 import { LoadError } from '@/shared/ui/load-error';
 import { PriceTag } from '@/shared/product/PriceTag';
 import { ProductDescription } from '../components/ProductDescription';
@@ -34,7 +34,7 @@ export function ProductPage() {
   }
   if (product.isError) {
     if (product.error instanceof ApiError && product.error.status === 404) {
-      return <CatalogNotFound />;
+      return <NotFoundNotice text={t('catalog.notFound')} />;
     }
     return (
       <>

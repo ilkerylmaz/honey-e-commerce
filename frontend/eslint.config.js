@@ -43,7 +43,35 @@ const packageZod = {
   message: "Import z from '@/shared/forms/zod': it keeps to the Content Security Policy.",
 };
 
-const ADMIN_TEXTS = 'Only the admin panel loads the texts of tr-admin.json (src/i18n/admin.ts).';
+/** Forbids the keys and the file of texts that only some pages load: they would show as bare keys elsewhere. */
+function lazyTexts(name, keys, message) {
+  return {
+    imports: { group: [`**/i18n/${name}`, `**/tr-${name}.json`], message },
+    syntax: ['Literal[value', 'TemplateElement[value.raw'].map((node) => ({
+      selector: `${node}=/^${keys}[.]/]`,
+      message,
+    })),
+  };
+}
+
+const adminTexts = lazyTexts(
+  'admin',
+  'admin([A-Z][A-Za-z]*)?',
+  'Only the admin panel loads the texts of tr-admin.json (src/i18n/admin.ts).',
+);
+const infoTexts = lazyTexts(
+  'info',
+  'info',
+  'Only src/features/info loads the texts of tr-info.json (src/i18n/info.ts).',
+);
+
+const forbidTexts = (...texts) => ({
+  'no-restricted-imports': [
+    'error',
+    { paths: [packageCn, packageZod], patterns: texts.map(({ imports }) => imports) },
+  ],
+  'no-restricted-syntax': ['error', ...texts.flatMap(({ syntax }) => syntax)],
+});
 
 export default defineConfig([
   // Generated (by orval and by the cn plugin in vite.config.ts) and never edited by hand.
@@ -68,32 +96,23 @@ export default defineConfig([
     },
   },
   {
-    // Everything a customer can open: an admin text would show as its bare key here.
     files: ['src/**/*.{ts,tsx}'],
-    ignores: [
-      'src/features/admin-*/**',
-      'src/shared/admin/**',
+    ignores: ['src/i18n/**', 'src/**/*.test.{ts,tsx}'],
+    rules: forbidTexts(adminTexts, infoTexts),
+  },
+  {
+    files: [
+      'src/features/admin-*/**/*.{ts,tsx}',
+      'src/shared/admin/**/*.{ts,tsx}',
       'src/app/layouts/AdminLayout.tsx',
-      'src/i18n/**',
-      'src/**/*.test.{ts,tsx}',
     ],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [packageCn, packageZod],
-          patterns: [{ group: ['**/i18n/admin', '**/tr-admin.json'], message: ADMIN_TEXTS }],
-        },
-      ],
-      'no-restricted-syntax': [
-        'error',
-        { selector: 'Literal[value=/^admin([A-Z][A-Za-z]*)?[.]/]', message: ADMIN_TEXTS },
-        {
-          selector: 'TemplateElement[value.raw=/^admin([A-Z][A-Za-z]*)?[.]/]',
-          message: ADMIN_TEXTS,
-        },
-      ],
-    },
+    ignores: ['src/**/*.test.{ts,tsx}'],
+    rules: forbidTexts(infoTexts),
+  },
+  {
+    files: ['src/features/info/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.{ts,tsx}'],
+    rules: forbidTexts(adminTexts),
   },
   {
     files: ['src/shared/forms/zod.ts'],

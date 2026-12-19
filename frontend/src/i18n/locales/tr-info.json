@@ -1,0 +1,169 @@
+{
+  "info": {
+    "about": {
+      "lead": "Kovan, bal ve arı ürünlerini yetiştikleri yöreyle birlikte anlatan bir mağaza örneği.",
+      "sections": {
+        "shop": {
+          "title": "Ne satıyoruz?",
+          "text": "Çiçek ve kestane balı, polen, propolis gibi arı ürünleri. Her üründe menşe yöresini, biliniyorsa hasat yılını da yazıyoruz; çünkü aynı arının balı bile yöresine göre değişir."
+        },
+        "project": {
+          "title": "Bu gerçek bir mağaza değil",
+          "text": "Kovan, bir yazılım portföy çalışmasıdır. Ürünler ve fiyatlar örnektir, hiçbir sipariş gönderilmez. Ödeme adımı yalnızca deneme kartlarıyla çalışır; lütfen gerçek kartını girme."
+        },
+        "contact": {
+          "title": "Aklına takılan mı var?",
+          "text": "Önce <faq>sık sorulan sorulara</faq> göz at. Yanıtını bulamazsan <contact>İletişim</contact> sayfasına bak."
+        }
+      }
+    },
+    "faq": {
+      "lead": "Alışveriş, ödeme ve ürünler hakkında en çok merak edilenler.",
+      "sections": {
+        "account": {
+          "title": "Üye olmadan alışveriş yapabilir miyim?",
+          "text": "Ürünleri gezmek ve sepete eklemek için üye olman gerekmez. Sipariş vermek için hesabının olması ve e-posta adresini doğrulamış olman gerekir. Giriş yaptığında sepetindekiler hesabına taşınır."
+        },
+        "payment": {
+          "title": "Nasıl ödeme yapabilirim?",
+          "text": "Banka ya da kredi kartıyla, tek çekim olarak. Ödemeyi bankanın 3D Secure sayfasında onaylarsın. Kart numaranı ve güvenlik kodunu saklamayız."
+        },
+        "unfinished": {
+          "title": "Ödemem yarım kaldı, ne olacak?",
+          "text": "Siparişindeki ürünleri kısa bir süre senin için ayırırız; kalan süreyi ödeme sayfasında görürsün. Bu süre içinde <orders>Siparişlerim</orders> sayfasından ödemeyi tamamlayabilirsin. Süre dolarsa sipariş kapanır ve kartından para çekilmez."
+        },
+        "shipping": {
+          "title": "Kargo ücreti ne kadar?",
+          "text": "Kargo ücretini ve ücretsiz kargoya ne kadar kaldığını sepetinde görürsün. Ödemeden önce sipariş özetinde de ayrıca gösteririz."
+        },
+        "tracking": {
+          "title": "Siparişim nerede?",
+          "text": "Siparişinin durumunu <orders>Siparişlerim</orders> sayfasında görürsün. Kargoya verdiğimizde sana e-posta göndeririz; takip numarası varsa sipariş detayında yer alır."
+        },
+        "cancel": {
+          "title": "Siparişimi iptal edebilir miyim?",
+          "text": "Ödemediğin siparişi ödeme sayfasından kendin iptal edebilirsin. Ödediysen ve sipariş henüz kargoya verilmediyse sipariş numaranla birlikte <contact>bize yaz</contact>; iptal ettiğimizde tutarın tamamı kartına iade edilir."
+        },
+        "returns": {
+          "title": "Ürünü iade edebilir miyim?",
+          "text": "Evet, ama bazı gıda ürünlerinde iade hakkı yoktur. Ayrıntılar <returns>iade koşullarında</returns>."
+        },
+        "crystallised": {
+          "title": "Balım kristalleşti, bozuldu mu?",
+          "text": "Hayır. Kristalleşme balın doğal halidir ve çoğu balda zamanla görülür. Kavanozu ılık suda bekletirsen yeniden akışkan olur; kaynatma."
+        },
+        "storage": {
+          "title": "Balı nasıl saklamalıyım?",
+          "text": "Kapağı kapalı, oda sıcaklığında ve güneş görmeyen bir yerde. Buzdolabına koyman gerekmez; soğuk, kristalleşmeyi hızlandırır. Diğer arı ürünlerinde ürün sayfasındaki ve ambalajdaki bilgiye uy."
+        },
+        "warnings": {
+          "title": "Kimler arı ürünü tüketmemeli?",
+          "text": "Bir yaşından küçük bebeklere bal verilmemelidir. Polen, propolis ve diğer arı ürünleri alerjiye yol açabilir; arı ürünlerine alerjin varsa, hamileysen ya da düzenli ilaç kullanıyorsan önce doktoruna danış."
+        }
+      }
+    },
+    "contact": {
+      "lead": "Siparişin, iade ya da kişisel verilerin hakkında bize e-postayla ulaşabilirsin.",
+      "sections": {
+        "email": {
+          "title": "E-posta",
+          "text": "<address>destek@kovan.example</address>"
+        },
+        "portfolio": {
+          "title": "Bu adres örnektir",
+          "text": "Kovan bir yazılım portföy çalışmasıdır. Yukarıdaki adres uydurmadır; yazdığın e-posta kimseye ulaşmaz."
+        },
+        "order": {
+          "title": "Siparişin hakkında yazarken",
+          "text": "Sipariş numaranı ekle; <orders>Siparişlerim</orders> sayfasında bulabilirsin. Kart numaranı, güvenlik kodunu ya da şifreni hiçbir zaman yazma, bunları senden istemeyiz."
+        },
+        "before": {
+          "title": "Yanıtı hazır olabilir",
+          "text": "Kargo, ödeme ve ürünler için <faq>sık sorulan sorulara</faq>, iade için <returns>iade koşullarına</returns> bakabilirsin."
+        }
+      }
+    },
+    "returns": {
+      "lead": "Siparişini hangi durumda ve nasıl iade edebileceğin.",
+      "sections": {
+        "period": {
+          "title": "İade süresi",
+          "text": "Ürünü teslim aldığın günden itibaren 14 gün içinde, gerekçe göstermeden cayma hakkını kullanabilirsin."
+        },
+        "exceptions": {
+          "title": "İade edilemeyen ürünler",
+          "text": "Çabuk bozulabilen veya son kullanma tarihi geçebilecek ürünler ile ambalajı teslimden sonra açılmış olup iadesi sağlık ve hijyen açısından uygun olmayan ürünlerde cayma hakkı yoktur. Bu yüzden iade edeceğin ürünün ambalajını açma."
+        },
+        "scope": {
+          "title": "Siparişin tamamı iade edilir",
+          "text": "Siparişin içinden tek bir ürünü iade alamıyoruz. İade, kargo ücreti dahil siparişin tamamı için yapılır."
+        },
+        "how": {
+          "title": "Nasıl iade ederim?",
+          "text": "<contact>İletişim</contact> sayfasındaki adrese sipariş numaranla birlikte yaz. Ürünleri nasıl göndereceğini yanıtımızda anlatırız."
+        },
+        "refund": {
+          "title": "Param ne zaman döner?",
+          "text": "Cayma bildirimin bize ulaştıktan sonra 14 gün içinde, ödediğin tutarı ödemede kullandığın karta iade ederiz ve sana e-posta göndeririz. Tutarın hesabına yansıması bankana göre birkaç gün sürebilir."
+        },
+        "beforeShipping": {
+          "title": "Sipariş kargoya verilmediyse",
+          "text": "Bize yazman yeterli: siparişini iptal ederiz ve tutarın tamamı kartına döner. Kargoya verilmiş bir sipariş iptal edilemez, teslim edildikten sonra iade edilebilir."
+        },
+        "damaged": {
+          "title": "Ürün hasarlı ya da yanlış geldiyse",
+          "text": "Teslim alırken hasar görürsen kargo görevlisine tutanak tuttur. Sonra sipariş numaran ve ürünün fotoğrafıyla <contact>bize yaz</contact>."
+        },
+        "contract": {
+          "title": "Sözleşme",
+          "text": "Cayma hakkının tam metni <sale>mesafeli satış sözleşmesindedir</sale>."
+        }
+      }
+    },
+    "privacyNotice": {
+      "lead": "Hangi kişisel verilerini, neden işlediğimiz ve bu konudaki hakların.",
+      "sections": {
+        "controller": {
+          "title": "Veri sorumlusu",
+          "text": "Veri sorumlusu Kovan’dır. Unvanı, adresi ve sicil bilgileri gerçek satış başlamadan önce bu bölüme yazılacaktır."
+        },
+        "data": {
+          "title": "Hangi verileri işliyoruz?",
+          "text": "Hesabın için adını, soyadını, e-posta adresini ve eklersen telefon numaranı; kaydettiğin adresleri; sepetini ve favorilerini; siparişlerini, sipariş notunu ve kartının markasıyla son dört hanesini. Onayladığın metinleri onay zamanı ve IP adresinle, açık oturumlarını IP adresin ve tarayıcı bilginle birlikte saklarız. Şifreni okunabilir halde saklamayız."
+        },
+        "purposes": {
+          "title": "Neden işliyoruz?",
+          "text": "Hesabını açmak ve korumak, siparişini hazırlayıp teslim etmek, ödeme ve iade almak, sorularını yanıtlamak ve yasal yükümlülüklerimizi yerine getirmek için. Kampanya e-postalarını yalnızca izin verdiysen göndeririz; iznini <profile>Hesabım</profile> sayfasından geri alabilirsin."
+        },
+        "grounds": {
+          "title": "Hukuki sebepler",
+          "text": "Verilerini 6698 sayılı Kanun’un 5. maddesine göre işleriz: sözleşmenin kurulması ve ifası, hukuki yükümlülüklerimiz, bir hakkın tesisi ve korunması, meşru menfaatimiz (ör. hesap güvenliği). Kampanya e-postaları açık rızana dayanır."
+        },
+        "collection": {
+          "title": "Nasıl topluyoruz?",
+          "text": "Siteye girdiğin bilgilerden ve siteyi kullanırken elektronik ortamda kendiliğinden oluşan kayıtlardan."
+        },
+        "sharing": {
+          "title": "Kimlerle paylaşıyoruz?",
+          "text": "Ödeme kuruluşu iyzico ile: ödemeyi almak için adını, e-posta adresini, telefonunu, adreslerini, IP adresini, sepetini ve kart bilgilerini iletiriz; kart numaranı ve güvenlik kodunu biz saklamayız. Kargo firmasıyla: teslimat için adını, telefonunu ve teslimat adresini. Barındırma ve e-posta hizmeti aldığımız firmalar, yurt dışındakilerle birlikte, gerçek satıştan önce bu bölüme yazılacaktır. Yasa gereği istendiğinde yetkili kurumlarla da paylaşırız."
+        },
+        "cookies": {
+          "title": "Çerezler ve tarayıcıdaki kayıtlar",
+          "text": "Yalnızca sitenin çalışması için gerekenleri kullanırız: oturumunu açık tutan bir çerez ve üye girişi yapmadan doldurduğun sepetin tarayıcındaki kaydı. Reklam ya da izleme çerezi kullanmayız."
+        },
+        "retention": {
+          "title": "Ne kadar saklıyoruz?",
+          "text": "Hesabın açık olduğu sürece. Hesabını <security>Güvenlik</security> sayfasından sildiğinde adın, e-posta adresin, telefonun, adreslerin, sepetin, favorilerin ve oturumların silinir. Siparişlerin, içlerindeki adreslerle birlikte, ve onay kayıtların yasal yükümlülükler nedeniyle kalır. Kesin süreler gerçek satıştan önce bu bölüme yazılacaktır."
+        },
+        "rights": {
+          "title": "Hakların",
+          "text": "Kanun’un 11. maddesine göre verilerinin işlenip işlenmediğini öğrenebilir, bilgi isteyebilir, amacına uygun kullanılıp kullanılmadığını ve yurt içinde veya yurt dışında kimlere aktarıldığını sorabilirsin. Yanlış ya da eksik verinin düzeltilmesini, silinmesini veya yok edilmesini ve bunun verinin aktarıldığı kişilere bildirilmesini isteyebilir; yalnızca otomatik analizle aleyhine çıkan bir sonuca itiraz edebilir, kanuna aykırı işleme yüzünden zarara uğrarsan zararının giderilmesini talep edebilirsin."
+        },
+        "apply": {
+          "title": "Nasıl başvurursun?",
+          "text": "<contact>İletişim</contact> sayfasındaki adrese yaz. Başvurunu en geç 30 gün içinde ücretsiz olarak yanıtlarız. Yanıtımız seni tatmin etmezse Kişisel Verileri Koruma Kurulu’na şikâyette bulunabilirsin."
+        }
+      }
+    }
+  }
+}

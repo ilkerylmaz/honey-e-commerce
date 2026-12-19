@@ -6,8 +6,15 @@ import { BrandLogo } from '@/shared/ui/brand-logo';
 export function SiteFooter() {
   const { t } = useTranslation();
 
-  const links = [...useCategoryLinks(), { to: '/hesabim', label: t('nav.account') }];
+  const links = [
+    ...useCategoryLinks(),
+    { to: '/hesabim', label: t('nav.account') },
+    { to: '/hakkimizda', label: t('pages.about.title') },
+    { to: '/sss', label: t('pages.faq.title') },
+    { to: '/iletisim', label: t('pages.contact.title') },
+  ];
   const legal = [
+    { to: '/iade-kosullari', label: t('pages.returns.title') },
     { to: '/kvkk', label: t('pages.privacyNotice.title') },
     { to: '/mesafeli-satis', label: t('pages.distanceSales.title') },
   ];
