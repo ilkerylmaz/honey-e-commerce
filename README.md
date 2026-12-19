@@ -34,6 +34,18 @@ cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 cd frontend && npm ci && npm run dev
 ```
 
+### E2E testleri
+
+Gerçek tarayıcıda, üretim derlemesine karşı çalışır. Kendi veritabanını (`kovan_e2e`) ve portlarını (8090, 5190) kullanır; `.env` dosyasını okumaz, ödeme simülasyondur.
+
+```bash
+docker compose up -d
+cd backend && ./mvnw package -DskipTests
+cd frontend && npm ci
+cd e2e && npm ci && npm run browser:install
+npm test                           # sonra: npm run report
+```
+
 Sağlık sayfası: http://localhost:5173/durum · Claude Code kuralları: [CLAUDE.md](CLAUDE.md)
 
 ## Dokümanlar

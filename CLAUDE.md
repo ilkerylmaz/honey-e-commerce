@@ -9,6 +9,7 @@ Komutlar Git Bash içindir; PowerShell'de `.\mvnw`. Testler ve lokal çalıştı
 - Backend tüm kontroller: `cd backend && ./mvnw verify` · format: `./mvnw spotless:apply`
 - Tek test sınıfı: `cd backend && ./mvnw test -Dtest=ModularityTest`
 - Frontend: `cd frontend && npm run dev | lint | typecheck | test | build | format`
+- E2E (Docker açık, jar güncel: `cd backend && ./mvnw package -DskipTests`): `cd e2e && npm test | run lint | run typecheck` · ilk sefer: `npm ci && npm run browser:install`
 - API client yenile (backend çalışırken): `cd frontend && npm run api:generate`
 - Sağlık sayfası: http://localhost:5173/durum
 
