@@ -74,6 +74,7 @@ Var olan özelliklerin birlikte çalıştığı gerçek bir tarayıcıda, her PR
 
 - **N+1:** liste uçlarının (ürün listesi, kategoriler, sepet, favoriler, siparişlerim, admin ürün, sipariş, üye ve işlem kaydı listeleri, özet) çalıştırdığı SQL sayısı satır sayısından bağımsız olmalıdır. Test aynı isteği 2 ve 10 kayıtla yapar ve sayıları karşılaştırır.
 - **İndeks:** geçici bir veritabanına yaklaşık 5.000 ürün, 20.000 üye, 100.000 sipariş yazılır, yukarıdaki uçların sorgu planlarına (`EXPLAIN ANALYZE`) bakılır. Büyük tabloda gereksiz tam tarama çıkarsa `V17` ile indeks eklenir. Sonuçlar PR açıklamasına yazılır; veri üretme betiği repoya girmez.
+- **Sonuç (6.2a, 2026-12-19):** `V17` yazılmadı. Üye listesine `(created_at DESC, id)` indeksi denendi: ilk sayfanın sorgusu 4,8 ms'den 0,2 ms'ye indi, ama rol filtresinin sorgusu 2,6 ms'den 33 ms'ye çıktı. Kalan tam taramalar toplam sayıyı bulmak ve metnin ortasında aramak içindir; en yavaş uç (sipariş no ile admin araması) 100.000 siparişte yaklaşık 160 ms sürer.
 
 ### 5.2 HTTP önbelleği
 

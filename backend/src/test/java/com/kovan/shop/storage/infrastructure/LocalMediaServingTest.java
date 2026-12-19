@@ -48,6 +48,8 @@ class LocalMediaServingTest extends IntegrationTest {
                 .hasStatusOk()
                 .hasContentType(MediaType.IMAGE_JPEG)
                 .hasHeader("X-Content-Type-Options", "nosniff")
+                // The name is never used for another file (spec F6 §5.2).
+                .hasHeader("Cache-Control", "max-age=31536000, public, immutable")
                 // Even if a browser rendered the file as a document, it could load nothing and run no script.
                 .hasHeader("Content-Security-Policy", "default-src 'none'; sandbox");
         assertThat(result.getResponse().getContentAsByteArray()).isEqualTo(JPEG);
@@ -78,7 +80,10 @@ class LocalMediaServingTest extends IntegrationTest {
         String key = store("jpg");
         storage.delete(key);
 
-        assertThat(mvc.get().uri("/media/" + key).exchange()).hasStatus(404);
+        MvcTestResult result = mvc.get().uri("/media/" + key).exchange();
+
+        assertThat(result).hasStatus(404);
+        assertThat(result.getResponse().getHeader("Cache-Control")).contains("no-store");
     }
 
     /** A file in the root that is not a valid key (here a leftover temporary file) is never served. */

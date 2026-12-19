@@ -16,6 +16,13 @@
 { "content": [], "page": { "number": 0, "size": 20, "totalElements": 0, "totalPages": 0 } }
 ```
 
+## Önbellek
+Varsayılan `no-store`'dur (Spring Security). İstisnalar (F6 spec §5.2):
+- Ürün listesi ve ürün: `no-cache` ve `ETag`. Tarayıcı her seferinde sorar, yanıt aynıysa gövdesiz `304` alır.
+- Kategoriler ve filtre değerleri: 60 saniye ve `ETag`. İller ve ilçeler: 1 gün. `/media/**`: 1 yıl.
+
+Hata yanıtları hiçbir uçta saklanmaz. Kullanıcıya özel bir yanıta `Cache-Control` yazma.
+
 ## Idempotency
 `POST /checkout` ve `POST /orders/{number}/payments` için `Idempotency-Key` başlığı (uuid) zorunlu (F4 spec §5).
 - Checkout, aynı anahtar + aynı gövde: yeni sipariş oluşmaz, aynı siparişin güncel hâli döner. Farklı gövde: `422`.

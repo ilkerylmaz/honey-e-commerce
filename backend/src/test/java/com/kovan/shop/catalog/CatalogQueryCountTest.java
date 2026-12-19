@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Acceptance criterion 26 (spec F2 §5.1 "Sorgu sayısı", §11): a list request runs the same small number of SQL
@@ -106,6 +107,19 @@ class CatalogQueryCountTest extends CatalogApiTest {
         assertThat(large).isEqualTo(small).isBetween(2, LIST_LIMIT);
     }
 
+    /** The admin's categories come from JPA, each with its translations and number of products (spec F6 §5.1). */
+    @Test
+    void adminCategoriesCostTheSameForAnyNumber() {
+        int few = adminStatements("/categories", 1);
+        for (int i = 0; i < 10; i++) {
+            fixtures.product(fixtures.category().id())
+                    .variant(250, "GLASS", "100.00")
+                    .create();
+        }
+
+        assertThat(adminStatements("/categories", 11)).isEqualTo(few).isEqualTo(2);
+    }
+
     private int statements(String uri, int expectedItems) {
         MvcTestResult[] result = new MvcTestResult[1];
         int count = StatementCounter.count(() -> result[0] = get(uri));
@@ -118,7 +132,8 @@ class CatalogQueryCountTest extends CatalogApiTest {
         MvcTestResult[] result = new MvcTestResult[1];
         int count = StatementCounter.count(() -> result[0] = adminGet(path));
         assertThat(result[0]).hasStatusOk();
-        assertThat(body(result[0]).path("content").size()).isGreaterThanOrEqualTo(expectedItems);
+        JsonNode body = body(result[0]);
+        assertThat((body.isArray() ? body : body.path("content")).size()).isGreaterThanOrEqualTo(expectedItems);
         return count;
     }
 }
