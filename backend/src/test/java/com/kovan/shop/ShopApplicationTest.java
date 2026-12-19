@@ -40,7 +40,16 @@ class ShopApplicationTest extends IntegrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/actuator", "/actuator/env", "/actuator/beans", "/actuator/info", "/actuator/heapdump"})
+    @ValueSource(
+            strings = {
+                "/actuator",
+                "/actuator/env",
+                "/actuator/beans",
+                "/actuator/info",
+                "/actuator/heapdump",
+                "/actuator/health/db",
+                "/actuator/health/readiness/db"
+            })
     void onlyHealthIsExposed(String path) {
         assertThat(mvc.get().uri(path))
                 .hasStatus(404)
