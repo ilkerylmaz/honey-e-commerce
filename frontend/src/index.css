@@ -5,11 +5,14 @@
 @import '@fontsource-variable/fraunces/opsz.css';
 @import '@fontsource-variable/fraunces/opsz-italic.css';
 
+/* Generated rules, not markup: without this Tailwind takes the words in it for classes in use. */
+@source not './shared/lib/cn-tables.ts';
+
 @custom-variant dark (&:is(.dark *));
 
 /*
  * Kovan design: Figma file "kovan", frame "Tasarım temeli".
- * New text sizes or radii must also be registered in src/shared/lib/utils.ts so `cn` merges them.
+ * `cn` learns new text sizes and radii from here: commit the cn-tables.ts that Vite then rewrites.
  */
 @theme inline {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;

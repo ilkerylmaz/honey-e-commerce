@@ -23,6 +23,8 @@ export function ProductCard({ product }: { product: ProductSummaryResponse }) {
           <img
             src={cover}
             alt={product.coverImage?.altText ?? ''}
+            width={800}
+            height={600}
             loading="lazy"
             className="size-full object-cover"
           />

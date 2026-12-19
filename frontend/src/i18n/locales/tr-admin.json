@@ -1,0 +1,755 @@
+{
+  "admin": {
+    "eyebrow": "Kovan / Yönetim",
+    "history": "İşlem geçmişi",
+    "pagination": {
+      "label": "Sayfalar",
+      "previous": "Önceki",
+      "next": "Sonraki",
+      "pageOf": "Sayfa {{page}} / {{total}}"
+    },
+    "dialog": {
+      "back": "Vazgeç",
+      "busy": "Bekle…"
+    }
+  },
+  "adminDashboard": {
+    "nav": "Özet",
+    "title": "Özet",
+    "lead": "Bekleyen işler, satışlar ve azalan stoklar.",
+    "loadFailed": "Özet yüklenemedi.",
+    "orders": "{{count}} sipariş",
+    "pieces": "{{count}} adet",
+    "attention": {
+      "title": "Seni bekleyenler",
+      "toPrepare": "Hazırlanacak sipariş",
+      "toShip": "Kargolanacak sipariş",
+      "openRefunds": "Sonucu belli olmayan iade"
+    },
+    "periods": {
+      "title": "Satışlar",
+      "today": "Bugün",
+      "last7Days": "Son 7 gün",
+      "last30Days": "Son 30 gün",
+      "average": "ortalama {{amount}}",
+      "hint": "Ödendikleri güne göre, kargo ücreti dahil. İptal ve iade edilen siparişler sayılmaz."
+    },
+    "revenue": {
+      "title": "Son 30 günün cirosu",
+      "empty": "Son 30 günde satış olmadı.",
+      "day": "Gün",
+      "orders": "Sipariş",
+      "amount": "Ciro",
+      "asTable": "Tablo olarak göster"
+    },
+    "statuses": {
+      "title": "Sipariş durumları",
+      "hint": "Son 30 günde verilen siparişler, ödenmeden kapananlar dahil."
+    },
+    "top": {
+      "title": "En çok satanlar",
+      "hint": "Son 30 günde, adete göre.",
+      "empty": "Son 30 günde satış olmadı."
+    },
+    "stock": {
+      "title": "Azalan stoklar",
+      "all": "Satıştaki {{total}} ürün boyutunun stoğu azaldı.",
+      "some": "Satıştaki {{total}} ürün boyutunun stoğu azaldı. Stoğu en az olan {{shown}} tanesi:",
+      "empty": "Satıştaki tüm ürünlerin stoğu yeterli.",
+      "left": "{{count}} adet kaldı",
+      "soldOut": "Tükendi",
+      "threshold": "Uyarı sınırı {{count}}"
+    },
+    "recent": {
+      "title": "Son siparişler",
+      "empty": "Henüz sipariş yok.",
+      "all": "Tüm siparişler"
+    }
+  },
+  "adminOrders": {
+    "nav": "Siparişler",
+    "reloaded": "Siparişin güncel hâli yüklendi.",
+    "list": {
+      "title": "Siparişler",
+      "lead": "Siparişleri ara, filtrele ve durumlarını ilerlet.",
+      "filters": "Sipariş filtreleri",
+      "searchLabel": "Sipariş no veya alıcı adı",
+      "searchPlaceholder": "Örn. KV-2026 veya Kaya",
+      "search": "Ara",
+      "status": "Durum",
+      "anyStatus": "Ödenen ve bekleyenler",
+      "from": "Başlangıç günü",
+      "to": "Bitiş günü",
+      "refundOpenOnly": "Yalnızca iadesi sonuçlanmamış siparişler",
+      "refundOpen": "İade açık",
+      "oneCustomer": "Yalnızca bir üyenin siparişleri gösteriliyor.",
+      "allCustomers": "Tüm üyeleri göster",
+      "loadFailed": "Siparişler yüklenemedi.",
+      "noResults": "Bu filtrelere uyan sipariş yok.",
+      "empty": "Henüz sipariş yok.",
+      "clearFilters": "Filtreleri temizle",
+      "count": "{{count}} sipariş",
+      "pieces": "{{count}} adet",
+      "column": {
+        "number": "Sipariş",
+        "placedAt": "Tarih",
+        "recipient": "Alıcı",
+        "items": "Ürün",
+        "status": "Durum",
+        "total": "Toplam"
+      }
+    },
+    "detail": {
+      "notFoundTitle": "Sipariş bulunamadı",
+      "notFound": "Bu numarayla bir sipariş yok. Numarayı kontrol et.",
+      "loadFailed": "Sipariş yüklenemedi.",
+      "actions": "Sipariş işlemleri",
+      "items": "Ürünler",
+      "customer": "Müşteri",
+      "customerPage": "Üye sayfası",
+      "customerOrders": "Bu üyenin siparişleri",
+      "customerDeleted": "Bu siparişi veren üye hesabını silmiş.",
+      "note": "Sipariş notu",
+      "addresses": "Adresler",
+      "shipping": "Teslimat adresi",
+      "billing": "Fatura adresi",
+      "shipment": "Kargo",
+      "carrier": "Kargo firması",
+      "trackingNumber": "Takip numarası",
+      "shippedAt": "Kargoya verildi",
+      "deliveredAt": "Teslim edildi",
+      "notGiven": "Girilmedi"
+    },
+    "prepare": {
+      "button": "Hazırlanıyor yap",
+      "title": "Sipariş hazırlanıyor mu?",
+      "text": "Durum “Hazırlanıyor” olur. Müşteri bunu hesabında görür, e-posta gitmez.",
+      "confirm": "Hazırlanıyor yap",
+      "done": "Sipariş hazırlanıyor."
+    },
+    "ship": {
+      "button": "Kargoya ver",
+      "title": "Kargoya ver",
+      "text": "Müşteriye kargo e-postası gider. Kargo bilgilerini sonra da ekleyebilirsin, ama o zaman yeni e-posta gitmez.",
+      "confirm": "Kargoya ver",
+      "carrier": "Kargo firması (isteğe bağlı)",
+      "trackingNumber": "Takip numarası (isteğe bağlı)",
+      "done": "Sipariş kargoya verildi. Müşteriye e-posta gönderiliyor."
+    },
+    "correctShipment": {
+      "button": "Kargo bilgisini düzelt",
+      "title": "Kargo bilgisini düzelt",
+      "text": "Müşteri yeni bilgiyi hesabında görür. Yeni e-posta gitmez.",
+      "confirm": "Kaydet",
+      "done": "Kargo bilgisi güncellendi."
+    },
+    "deliver": {
+      "button": "Teslim edildi yap",
+      "title": "Sipariş teslim edildi mi?",
+      "text": "Müşteriye teslim e-postası gider. Bu adım geri alınamaz.",
+      "confirm": "Teslim edildi yap",
+      "done": "Sipariş teslim edildi. Müşteriye e-posta gönderiliyor."
+    },
+    "cancel": {
+      "button": "Siparişi iptal et",
+      "title": "Siparişi iptal et",
+      "text": "Ödemenin tamamı karta geri gönderilir ve ürünler stoğa döner. Bu işlem geri alınamaz.",
+      "confirm": "İptal et ve parayı iade et"
+    },
+    "refund": {
+      "button": "İade et",
+      "title": "Siparişi iade et",
+      "text": "Ödemenin tamamı, kargo ücreti dahil, karta geri gönderilir. Bu işlem geri alınamaz.",
+      "confirm": "Parayı iade et",
+      "amount": "Tutar",
+      "to": "İade edilecek kart",
+      "card": "müşterinin kartı",
+      "reason": "Neden",
+      "reasonHint": "3–500 karakter. Yalnızca yönetim panelinde görünür, müşteriye gösterilmez.",
+      "restock": "Ürünleri stoğa geri ekle",
+      "restockHint": "Yalnızca ürünler yeniden satılabilecek durumdaysa işaretle.",
+      "done": {
+        "CANCELLATION": "Sipariş iptal edildi. İade edilen: {{amount}} ({{card}}).",
+        "RETURN": "Sipariş iade edildi. İade edilen: {{amount}} ({{card}})."
+      },
+      "failed": "Para iade edilmedi. {{reason}}",
+      "failure": {
+        "TRY_TOMORROW": "Banka bugün iadeye izin vermedi, yarın yeniden dene.",
+        "NOT_REFUNDABLE": "Bu karta iade yapılamıyor.",
+        "REFUSED": "Banka ya da ödeme kuruluşu iadeyi reddetti.",
+        "MARKED_NOT_REFUNDED": "Bir yönetici “iade edilmedi” olarak işaretledi."
+      },
+      "unclear": "İadenin sonucu belli değil. Yeniden göndermeden önce aşağıdaki uyarıyı oku.",
+      "noAnswer": "Sunucudan yanıt alınamadı, işlem başlamış olabilir. Siparişin güncel durumunu kontrol etmeden tekrar deneme.",
+      "listTitle": "İptal ve iadeler",
+      "purpose": {
+        "CANCELLATION": "{{no}}. işlem, iptal",
+        "RETURN": "{{no}}. işlem, iade"
+      },
+      "status": {
+        "PENDING": "Sonuç belli değil",
+        "SUCCEEDED": "Para iade edildi",
+        "FAILED": "Para iade edilmedi"
+      },
+      "itemStatus": {
+        "PENDING": "Gönderilmedi",
+        "UNCLEAR": "Belli değil",
+        "SUCCEEDED": "İade edildi",
+        "FAILED": "Reddedildi"
+      },
+      "items": "İade kalemleri",
+      "itemNumber": "iyzico kalem no: {{number}}",
+      "shipping": "Kargo ücreti",
+      "reference": "İade referansı",
+      "stock": "Stok",
+      "stockBack": "İade tamamlanınca ürünler stoğa eklenir",
+      "stockNotBack": "Ürünler stoğa eklenmez",
+      "createdBy": "Başlatan",
+      "resolvedBy": "Sonucu işaretleyen",
+      "lastRequest": "Son istek"
+    },
+    "openRefund": {
+      "title": "İadenin sonucu belli değil",
+      "text": "Ödeme kuruluşu kesin bir yanıt vermedi ya da para daha önce iade edilmiş. Sonuç belli olana kadar sipariş ilerletilemez. Önce iyzico panelinde ödemenin durumuna bak.",
+      "notLoaded": "Bu siparişin iadesi sonuçlanmadı, sipariş ilerletilemez. Ne yapabileceğini görmek için aşağıdaki ödeme bilgilerini yeniden yükle.",
+      "partly": "{{total}} kalemden {{done}} tanesinin parası iade edildi.",
+      "wait": "Son isteğin üzerinden 1 dakika geçmeli: {{count}} saniye kaldı.",
+      "retry": {
+        "button": "Yeniden dene",
+        "title": "İade yeniden gönderilsin mi?",
+        "text": "Yalnızca sonucu belli olmayan kısım yeniden gönderilir. Para daha önce iade edildiyse ödeme kuruluşu ikinci kez iade etmez."
+      },
+      "REFUNDED": {
+        "button": "İade edildi olarak işaretle",
+        "title": "Paranın tamamı iade edildi mi?",
+        "text": "iyzico panelinde tutarın tamamının iade edildiğini gördüysen onayla. Sipariş kapanır ve müşteriye e-posta gider. Bu işlem geri alınamaz."
+      },
+      "NOT_REFUNDED": {
+        "button": "İade edilmedi olarak işaretle",
+        "title": "Para iade edilmedi mi?",
+        "text": "iyzico panelinde hiç iade olmadığını gördüysen onayla. Sipariş kaldığı yerden devam eder.",
+        "done": "İade edilmedi olarak işaretlendi. Sipariş yeniden ilerletilebilir."
+      }
+    },
+    "payments": {
+      "title": "Ödeme",
+      "none": "Ödeme denemesi yok.",
+      "loadFailed": "Ödeme bilgileri yüklenemedi.",
+      "attempt": "{{no}}. deneme",
+      "status": {
+        "INITIATED": "Başlatıldı",
+        "THREEDS_PENDING": "3D Secure bekleniyor",
+        "AUTHORIZING": "Sonuç bekleniyor",
+        "SUCCEEDED": "Ödendi",
+        "FAILED": "Başarısız"
+      },
+      "card": "Kart",
+      "provider": "Ödeme kuruluşu",
+      "name": {
+        "MOCK": "Simülasyon",
+        "IYZICO": "iyzico"
+      },
+      "providerNumber": "iyzico ödeme no",
+      "failure": "Sonuç nedeni",
+      "errorCode": "iyzico hata kodu",
+      "startedAt": "Başladı",
+      "completedAt": "Sonuçlandı",
+      "failureText": {
+        "THREEDS_FAILED": "3D Secure doğrulaması tamamlanmadı",
+        "INSUFFICIENT_FUNDS": "Bakiye veya limit yetersiz",
+        "CARD_EXPIRED": "Kartın son kullanma tarihi geçmiş",
+        "CVC_INVALID": "Güvenlik kodu hatalı",
+        "CARD_NOT_PERMITTED": "Kart bu işleme kapalı",
+        "CARD_DECLINED": "Banka onaylamadı",
+        "SUPERSEDED": "Müşteri yeni bir deneme başlattı",
+        "ORDER_EXPIRED": "Siparişin ödeme süresi doldu",
+        "PROVIDER_UNAVAILABLE": "Ödeme kuruluşuna ulaşılamadı"
+      }
+    },
+    "history": {
+      "title": "Durum geçmişi",
+      "actor": {
+        "CUSTOMER": "Müşteri",
+        "ADMIN": "Yönetici",
+        "SYSTEM": "Sistem"
+      },
+      "reason": {
+        "RESERVATION_EXPIRED": "Ödeme süresi doldu",
+        "CUSTOMER": "Müşteri vazgeçti",
+        "REPLACED": "Müşteri yeni bir sipariş verdi",
+        "ACCOUNT_DELETED": "Üye hesabını sildi",
+        "ACCOUNT_BANNED": "Üye engellendi"
+      }
+    },
+    "legal": {
+      "title": "Onaylanan metinler",
+      "PRE_INFO_FORM": "Ön bilgilendirme formu",
+      "DISTANCE_SALES": "Mesafeli satış sözleşmesi",
+      "accepted": "Sürüm {{version}}, {{date}}"
+    }
+  },
+  "adminUsers": {
+    "nav": "Üyeler",
+    "reloaded": "Üyenin güncel hâli yüklendi.",
+    "noName": "Adı girilmemiş",
+    "noEmail": "E-posta silinmiş",
+    "status": {
+      "ACTIVE": "Etkin",
+      "PENDING_VERIFICATION": "E-postası doğrulanmadı",
+      "BANNED": "Engelli",
+      "DELETED": "Silinmiş"
+    },
+    "role": {
+      "ADMIN": "Yönetici",
+      "CUSTOMER": "Müşteri"
+    },
+    "list": {
+      "title": "Üyeler",
+      "lead": "Üyeleri ara, engelle ya da yönetici yap.",
+      "filters": "Üye filtreleri",
+      "searchLabel": "Ad, soyad veya e-posta",
+      "searchPlaceholder": "Örn. Deniz Kaya",
+      "search": "Ara",
+      "status": "Durum",
+      "anyStatus": "Silinmemiş olanlar",
+      "role": "Rol",
+      "anyRole": "Hepsi",
+      "loadFailed": "Üyeler yüklenemedi.",
+      "noResults": "Bu filtrelere uyan üye yok.",
+      "clearFilters": "Filtreleri temizle",
+      "count": "{{count}} üye",
+      "column": {
+        "name": "Ad soyad",
+        "email": "E-posta",
+        "role": "Rol",
+        "status": "Durum",
+        "createdAt": "Üyelik tarihi"
+      }
+    },
+    "detail": {
+      "title": "Üye",
+      "notFoundTitle": "Üye bulunamadı",
+      "notFound": "Bu adreste bir üye yok. Adresi kontrol et.",
+      "loadFailed": "Üye yüklenemedi.",
+      "actions": "Üye işlemleri",
+      "own": "Bu senin hesabın. Kendini engelleyemez, kendi yönetici rolünü alamazsın.",
+      "account": "Hesap bilgileri",
+      "phone": "Telefon",
+      "roles": "Rol",
+      "createdAt": "Üyelik tarihi",
+      "emailVerifiedAt": "E-posta doğrulaması",
+      "notVerified": "Doğrulanmadı",
+      "lockedUntil": "Giriş kilidinin bitişi",
+      "commercialMessages": "Ticari ileti izni",
+      "yes": "Var",
+      "no": "Yok",
+      "ban": "Engel bilgisi",
+      "banReason": "Neden",
+      "bannedAt": "Engellenme zamanı",
+      "bannedBy": "Engelleyen",
+      "adminDeleted": "Hesabı silinmiş bir yönetici"
+    },
+    "orders": {
+      "title": "Son siparişler",
+      "loadFailed": "Siparişler yüklenemedi.",
+      "empty": "Gösterilecek sipariş yok.",
+      "all": "Bu üyenin tüm siparişleri ({{count}})"
+    },
+    "ban": {
+      "button": "Üyeyi engelle",
+      "title": "Üyeyi engelle",
+      "text": "Üyenin oturumları kapanır ve yeniden giriş yapamaz. Ödenmemiş siparişi iptal olur, ödenmiş siparişleri sürer. Üyeye e-posta gitmez.",
+      "confirm": "Engelle",
+      "reason": "Neden",
+      "reasonHint": "3–500 karakter. Yalnızca yönetim panelinde görünür, üyeye gösterilmez.",
+      "done": "Üye engellendi."
+    },
+    "unban": {
+      "button": "Engeli kaldır",
+      "title": "Engel kaldırılsın mı?",
+      "text": "Üye yeniden giriş yapabilir. Yönetici rolü varsa geri kazanır. İptal edilen siparişi geri gelmez.",
+      "confirm": "Engeli kaldır",
+      "done": "Engel kaldırıldı."
+    },
+    "grantAdmin": {
+      "button": "Yönetici yap",
+      "title": "Üye yönetici olsun mu?",
+      "text": "Yönetim panelinin tamamına erişir: siparişler, ürünler, üyeler ve ayarlar. Açık oturumunda yetkisi en geç 15 dakika içinde gelir.",
+      "confirm": "Yönetici yap",
+      "done": "Üye artık yönetici."
+    },
+    "revokeAdmin": {
+      "button": "Yönetici rolünü al",
+      "title": "Yönetici rolü alınsın mı?",
+      "text": "Yönetim paneline erişemez ve oturumları kapanır. Hesabı müşteri olarak kalır.",
+      "confirm": "Rolü al",
+      "done": "Yönetici rolü alındı."
+    }
+  },
+  "adminAudit": {
+    "nav": "İşlem kayıtları",
+    "title": "İşlem kayıtları",
+    "lead": "Yöneticilerin panelde neyi, ne zaman değiştirdiği.",
+    "filters": "Kayıt filtreleri",
+    "entityTypeLabel": "Kayıt türü",
+    "anyEntityType": "Hepsi",
+    "actionLabel": "İşlem",
+    "anyAction": "Hepsi",
+    "from": "Başlangıç günü",
+    "to": "Bitiş günü",
+    "oneAdmin": "Yalnızca bir yöneticinin işlemleri gösteriliyor.",
+    "oneAdminNamed": "Yalnızca {{email}} hesabının işlemleri gösteriliyor.",
+    "allAdmins": "Tüm yöneticileri göster",
+    "oneEntity": "Yalnızca tek bir kaydın geçmişi gösteriliyor.",
+    "oneEntityNamed": "Yalnızca {{name}} kaydının geçmişi gösteriliyor.",
+    "allEntities": "Tüm kayıtları göster",
+    "loadFailed": "İşlem kayıtları yüklenemedi.",
+    "noResults": "Bu filtrelere uyan işlem yok.",
+    "empty": "Henüz kaydedilmiş bir işlem yok.",
+    "clearFilters": "Filtreleri temizle",
+    "count": "{{count}} işlem",
+    "column": {
+      "createdAt": "Zaman",
+      "actor": "Yapan",
+      "action": "İşlem",
+      "entity": "Kayıt"
+    },
+    "adminDeleted": "Hesabı silinmiş bir yönetici",
+    "onlyThisAdmin": "Yalnızca bu yöneticinin işlemlerini göster: {{email}}",
+    "userPage": "Üye sayfası",
+    "details": "Ayrıntılar",
+    "detailsOf": "Ayrıntılar: {{action}}",
+    "before": "Önce",
+    "after": "Sonra",
+    "emptyValue": "Boş",
+    "yes": "Evet",
+    "no": "Hayır",
+    "ip": "IP adresi",
+    "entityId": "Kayıt no",
+    "history": "Bu kaydın geçmişi",
+    "entityType": {
+      "CATEGORY": "Kategori",
+      "PRODUCT": "Ürün",
+      "VARIANT": "Varyant",
+      "IMAGE": "Görsel",
+      "ORDER": "Sipariş",
+      "USER": "Üye",
+      "SHIPPING_SETTINGS": "Kargo ayarları"
+    },
+    "action": {
+      "CATEGORY_CREATED": "Kategori eklendi",
+      "CATEGORY_UPDATED": "Kategori düzenlendi",
+      "CATEGORY_DELETED": "Kategori silindi",
+      "PRODUCT_CREATED": "Ürün eklendi",
+      "PRODUCT_UPDATED": "Ürün düzenlendi",
+      "PRODUCT_ACTIVATED": "Ürün yayına alındı",
+      "PRODUCT_DEACTIVATED": "Ürün yayından kaldırıldı",
+      "VARIANT_CREATED": "Varyant eklendi",
+      "VARIANT_UPDATED": "Varyant düzenlendi",
+      "VARIANT_STOCK_CHANGED": "Stok değiştirildi",
+      "IMAGE_ADDED": "Görsel eklendi",
+      "IMAGE_UPDATED": "Görsel metni düzenlendi",
+      "IMAGE_REORDERED": "Görsel sırası değiştirildi",
+      "IMAGE_DELETED": "Görsel silindi",
+      "ORDER_PREPARING": "Sipariş hazırlanmaya başlandı",
+      "ORDER_SHIPPED": "Sipariş kargoya verildi",
+      "ORDER_SHIPMENT_CORRECTED": "Kargo bilgisi düzeltildi",
+      "ORDER_DELIVERED": "Sipariş teslim edildi",
+      "ORDER_CANCELLED": "Sipariş iptal edildi",
+      "ORDER_REFUNDED": "Sipariş iade edildi",
+      "REFUND_STARTED": "Para iadesi başlatıldı",
+      "REFUND_FAILED": "Para iadesi yapılamadı",
+      "REFUND_RETRIED": "Para iadesi yeniden denendi",
+      "REFUND_RESOLVED": "Para iadesinin sonucu işaretlendi",
+      "USER_BANNED": "Üye engellendi",
+      "USER_UNBANNED": "Üyenin engeli kaldırıldı",
+      "ADMIN_ROLE_GRANTED": "Yönetici yapıldı",
+      "ADMIN_ROLE_REVOKED": "Yöneticilik alındı",
+      "SHIPPING_SETTINGS_CHANGED": "Kargo ayarları değiştirildi"
+    },
+    "field": {
+      "name": "Ad",
+      "slug": "Adres",
+      "description": "Açıklama",
+      "shortDescription": "Kısa açıklama",
+      "sortOrder": "Sıra",
+      "isActive": "Aktif",
+      "isFeatured": "Öne çıkan",
+      "categoryId": "Kategori no",
+      "productId": "Ürün no",
+      "productType": "Ürün tipi",
+      "taxRate": "KDV oranı (%)",
+      "originRegion": "Menşe bölgesi",
+      "harvestYear": "Hasat yılı",
+      "usageWarnings": "Kullanım uyarıları",
+      "storageInfo": "Saklama koşulları",
+      "sku": "SKU",
+      "weightGrams": "Ağırlık (g)",
+      "volumeMl": "Hacim (ml)",
+      "packaging": "Ambalaj",
+      "price": "Fiyat",
+      "compareAtPrice": "Eski fiyat",
+      "stockQuantity": "Stok",
+      "lowStockThreshold": "Az stok eşiği",
+      "storageKey": "Dosya",
+      "altText": "Alternatif metin",
+      "imageIds": "Görsel sırası",
+      "status": "Durum",
+      "carrier": "Kargo firması",
+      "trackingNumber": "Takip numarası",
+      "refundNo": "İade sırası",
+      "purpose": "Neden başlatıldı",
+      "method": "Yöntem",
+      "amount": "Tutar",
+      "restock": "Ürünler stoğa döner",
+      "refundStatus": "İade sonucu",
+      "failureCode": "Olmama nedeni",
+      "roles": "Roller",
+      "flatFee": "Kargo ücreti",
+      "freeThreshold": "Ücretsiz kargo eşiği"
+    },
+    "purpose": {
+      "CANCELLATION": "Sipariş iptali",
+      "RETURN": "Sipariş iadesi"
+    },
+    "method": {
+      "CANCEL": "Ödemenin iptali",
+      "REFUND": "Karta iade"
+    }
+  },
+  "adminSettings": {
+    "nav": "Ayarlar",
+    "title": "Ayarlar",
+    "lead": "Mağazanın genel ayarları.",
+    "shipping": {
+      "title": "Kargo",
+      "text": "Kaydettiğin değerler sepette, ödemede ve mağazadaki yazılarda hemen geçerli olur. Verilmiş siparişler değişmez.",
+      "loadFailed": "Kargo ayarları yüklenemedi.",
+      "flatFee": "Kargo ücreti (₺, KDV dahil)",
+      "flatFeeHint": "Ara toplamı eşiğin altında kalan her siparişe eklenir.",
+      "freeThreshold": "Ücretsiz kargo eşiği (₺)",
+      "freeThresholdHint": "Ara toplam bu tutara ulaşınca kargo ücretsiz olur. 0 yazarsan tüm siparişlerde ücretsizdir.",
+      "submit": "Kaydet",
+      "saved": "Kargo ayarları kaydedildi."
+    }
+  },
+  "adminCatalog": {
+    "nav": {
+      "products": "Ürünler",
+      "categories": "Kategoriler"
+    },
+    "reload": "Yeniden yükle",
+    "reloadHint": "Yeniden yükleyince kaydetmediğin değişiklikler kaybolur.",
+    "invalidForm": "Bazı alanlar eksik ya da hatalı. İşaretli alanları düzelt.",
+    "cancel": "Vazgeç",
+    "products": {
+      "title": "Ürünler",
+      "lead": "Ürünleri ara, filtrele ve vitrinde görünüp görünmeyeceklerini yönet.",
+      "new": "Yeni ürün",
+      "filters": "Ürün filtreleri",
+      "searchLabel": "Ürün adı veya SKU",
+      "searchPlaceholder": "Örn. kestane veya BAL-250",
+      "search": "Ara",
+      "category": "Kategori",
+      "allCategories": "Tüm kategoriler",
+      "status": "Durum",
+      "statusOption": {
+        "all": "Tümü",
+        "active": "Yayında",
+        "inactive": "Pasif",
+        "out_of_stock": "Tükenenler"
+      },
+      "clearFilters": "Filtreleri temizle",
+      "count": "{{count}} ürün",
+      "empty": "Henüz ürün yok. İlk ürününü ekleyerek başla.",
+      "noResults": "Bu filtrelere uyan ürün yok.",
+      "column": {
+        "image": "Görsel",
+        "name": "Ürün",
+        "type": "Tip",
+        "category": "Kategori",
+        "stock": "Stok",
+        "active": "Yayında",
+        "actions": "İşlemler"
+      },
+      "noImage": "Görsel yok",
+      "stockTotal": "{{count}} adet",
+      "variantCount": "{{count}} varyant",
+      "outOfStockVariants": "{{count}} varyant tükendi",
+      "edit": "Düzenle",
+      "activeLabel": "{{name}} yayında",
+      "activated": "{{name}} yayına alındı.",
+      "deactivated": "{{name}} yayından kaldırıldı."
+    },
+    "productNew": {
+      "title": "Yeni ürün",
+      "lead": "Ürün bilgilerini ve varyantlarını gir. Ürün pasif kaydedilir; görselleri ekledikten sonra yayına alabilirsin."
+    },
+    "productEdit": {
+      "title": "Ürünü düzenle",
+      "notFound": "Bu ürün bulunamadı.",
+      "created": "Ürün kaydedildi. Görsel ekleyip yayına alabilirsin.",
+      "saved": "Değişiklikler kaydedildi.",
+      "active": "Yayında",
+      "activeHint": "Yayındaki ürün, en az bir aktif varyantı varsa ve kategorisi aktifse vitrinde görünür.",
+      "activated": "Ürün yayına alındı.",
+      "deactivated": "Ürün yayından kaldırıldı."
+    },
+    "productForm": {
+      "backToList": "Ürünlere dön",
+      "sections": "Ürün formu bölümleri",
+      "tabs": {
+        "general": "Genel",
+        "details": "Ürün bilgisi",
+        "variants": "Varyantlar",
+        "images": "Görseller"
+      },
+      "name": "Ürün adı",
+      "namePlaceholder": "Örn. Kestane balı",
+      "slug": "Ürün adresi",
+      "slugHintNew": "Ürün adından oluşur, istersen düzenleyebilirsin. Küçük harf, rakam ve tire kullan.",
+      "slugHintEdit": "Adı değiştirmek adresi değiştirmez. Adresi değiştirirsen eski bağlantı çalışmaz.",
+      "category": "Kategori",
+      "categoryPlaceholder": "Kategori seç",
+      "categoryInactive": "{{name}} (pasif)",
+      "categoriesFailed": "Kategoriler yüklenemedi. Sayfayı yenileyip tekrar dene.",
+      "type": "Ürün tipi",
+      "typePlaceholder": "Tip seç",
+      "taxRate": "KDV oranı",
+      "taxRatePlaceholder": "Oran seç",
+      "taxRateOption": "%{{rate}}",
+      "taxRateHint": "Tipe göre öneri gelir. Oranları gerçek satıştan önce muhasebecinle doğrula.",
+      "featured": "Öne çıkan ürün",
+      "featuredHint": "Ana sayfada ve listelerde önce gösterilir.",
+      "shortDescription": "Kısa açıklama",
+      "shortDescriptionHint": "Ürün kartında görünür. En fazla 300 karakter.",
+      "description": "Açıklama",
+      "descriptionHint": "Markdown kullanabilirsin: **kalın**, listeler, bağlantılar. HTML işlenmez.",
+      "detailsLead": "Bu alanlar isteğe bağlı. Ürün sayfasında yalnızca doldurdukların görünür.",
+      "originRegion": "Menşe bölgesi",
+      "originRegionPlaceholder": "Örn. Zonguldak, Devrek",
+      "harvestYear": "Hasat yılı",
+      "harvestYearPlaceholder": "Örn. 2026",
+      "storageInfo": "Saklama koşulları",
+      "usageWarnings": "Kullanım uyarıları",
+      "usageWarningsHint": "Doluysa ürün sayfasında belirgin gösterilir.",
+      "hintTitle": "{{type}} için öneri",
+      "hint": {
+        "HONEY": "Menşe bölgesini ve hasat yılını gir. Saklama için oda sıcaklığı ve kapalı kap öner, kristalleşmenin doğal olduğunu belirt. Uyarılara 1 yaşından küçük bebeklere verilmemesi gerektiğini yaz.",
+        "POLLEN": "Hasat yılını gir. Serin ve kuru yerde ya da buzdolabında saklanmasını öner. Arı ürünlerine alerjisi olanları uyar.",
+        "PROPOLIS": "Kullanım şeklini ve dozu uyarılara yaz. Arı ürünlerine alerjisi olanların ve hamilelerin doktora danışmasını öner.",
+        "ROYAL_JELLY": "Buzdolabında (+2 ile +6 °C arası) saklanması gerektiğini belirt. Arı ürünlerine alerjisi olanları uyar.",
+        "BEESWAX": "Kullanım alanını belirt, yenmeyecekse bunu uyarılara yaz.",
+        "OTHER": "Ürüne uyan alanları doldur, diğerlerini boş bırak."
+      },
+      "imagesSaveFirst": "Görsel eklemek için önce ürünü kaydet.",
+      "submitCreate": "Ürünü kaydet",
+      "submitUpdate": "Değişiklikleri kaydet",
+      "saving": "Kaydediliyor…"
+    },
+    "variants": {
+      "leadNew": "Her ağırlık, hacim ve ambalaj için bir varyant ekle. İstersen ürünü kaydettikten sonra da ekleyebilirsin.",
+      "leadEdit": "Fiyat ve özellikleri satırda düzenleyip kaydet. Stok ayrı kaydedilir.",
+      "empty": "Henüz varyant yok. Ürünü yayına almak için en az bir aktif varyant gerekir.",
+      "add": "Varyant ekle",
+      "addTitle": "Yeni varyant",
+      "remove": "Varyant {{number}} kaldır",
+      "number": "Varyant {{number}}",
+      "sku": "SKU",
+      "skuHint": "Büyük harf, rakam ve tire. Örn. BAL-KST-250",
+      "weightGrams": "Ağırlık (g)",
+      "volumeMl": "Hacim (ml)",
+      "packaging": "Ambalaj",
+      "packagingNone": "Belirtilmemiş",
+      "price": "Fiyat (₺, KDV dahil)",
+      "pricePlaceholder": "349,90",
+      "compareAtPrice": "Eski fiyat (₺)",
+      "compareAtPriceHint": "İndirim yoksa boş bırak.",
+      "stockQuantity": "Stok",
+      "lowStockThreshold": "Az stok eşiği",
+      "isActive": "Aktif",
+      "inactive": "Pasif",
+      "save": "Varyantı kaydet",
+      "saved": "Varyant kaydedildi.",
+      "created": "Varyant eklendi.",
+      "stockSave": "Stoğu güncelle",
+      "stockSaved": "Stok {{quantity}} adet olarak güncellendi.",
+      "lastActiveTitle": "Son aktif varyant pasife alınsın mı?",
+      "lastActiveText": "Bu, ürünün son aktif varyantı. Pasife alırsan ürün vitrinden kalkar ve satın alınamaz.",
+      "lastActiveConfirm": "Yine de pasife al"
+    },
+    "images": {
+      "lead": "İlk görsel kapak olur. Sırayı sürükleyip bırakarak ya da ok düğmeleriyle değiştir.",
+      "file": "Görsel dosyası",
+      "fileHint": "JPEG, PNG veya WebP; en fazla 5 MB.",
+      "altText": "Alternatif metin",
+      "altTextHint": "Görseli göremeyenler için kısa açıklama. Örn. Cam kavanozda kestane balı.",
+      "upload": "Görseli yükle",
+      "uploading": "Yükleniyor…",
+      "uploaded": "Görsel yüklendi.",
+      "limitReached": "Bu üründe 8 görsel var. Yeni görsel eklemek için önce birini sil.",
+      "empty": "Henüz görsel yok.",
+      "list": "Ürün görselleri",
+      "cover": "Kapak",
+      "position": "{{position}}. görsel",
+      "dragHandle": "{{position}}. görseli taşı",
+      "moveUp": "{{position}}. görseli öne al",
+      "moveDown": "{{position}}. görseli geriye al",
+      "saveAlt": "Metni kaydet",
+      "altSaved": "Alternatif metin kaydedildi.",
+      "delete": "{{position}}. görseli sil",
+      "deleteTitle": "Görsel silinsin mi?",
+      "deleteText": "Görsel kalıcı olarak silinir, bu işlem geri alınamaz.",
+      "deleteConfirm": "Görseli sil",
+      "deleted": "Görsel silindi.",
+      "reordered": "Görsel sırası kaydedildi.",
+      "dnd": {
+        "instructions": "Taşımak için boşluk ya da Enter tuşuna bas. Ok tuşlarıyla yerini değiştir; bırakmak için yine boşluk ya da Enter, vazgeçmek için Escape tuşuna bas.",
+        "picked": "{{position}}. görsel taşınmak için seçildi.",
+        "over": "Görsel {{position}}. sıranın üzerinde.",
+        "dropped": "Görsel {{position}}. sıraya bırakıldı.",
+        "cancelled": "Taşıma iptal edildi."
+      }
+    },
+    "categories": {
+      "title": "Kategoriler",
+      "lead": "Vitrindeki kategorileri, sıralarını ve görünürlüklerini yönet.",
+      "new": "Yeni kategori",
+      "empty": "Henüz kategori yok. Ürün eklemeden önce bir kategori oluştur.",
+      "column": {
+        "name": "Ad",
+        "slug": "Adres",
+        "sortOrder": "Sıra",
+        "status": "Durum",
+        "productCount": "Ürün",
+        "actions": "İşlemler"
+      },
+      "active": "Aktif",
+      "inactive": "Pasif",
+      "edit": "Düzenle",
+      "delete": "Sil",
+      "deleteDisabled": "İçinde ürün olan kategori silinemez. İstersen pasife alabilirsin.",
+      "deleteTitle": "{{name}} silinsin mi?",
+      "deleteText": "Kategori kalıcı olarak silinir, bu işlem geri alınamaz.",
+      "deleteConfirm": "Kategoriyi sil",
+      "deleted": "{{name}} kategorisi silindi.",
+      "saved": "{{name}} kategorisi kaydedildi.",
+      "form": {
+        "createTitle": "Yeni kategori",
+        "editTitle": "Kategoriyi düzenle",
+        "name": "Kategori adı",
+        "namePlaceholder": "Örn. Çiçek balları",
+        "slug": "Kategori adresi",
+        "slugHintNew": "Kategori adından oluşur, istersen düzenleyebilirsin.",
+        "slugHintEdit": "Adresi değiştirirsen eski bağlantı çalışmaz.",
+        "description": "Açıklama",
+        "sortOrder": "Sıra",
+        "sortOrderHint": "Küçük sayı önce gösterilir.",
+        "isActive": "Aktif",
+        "isActiveHint": "Pasif kategori ve içindeki ürünler vitrinde görünmez.",
+        "submit": "Kaydet",
+        "saving": "Kaydediliyor…"
+      }
+    }
+  }
+}

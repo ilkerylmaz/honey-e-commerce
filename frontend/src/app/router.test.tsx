@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import trAdmin from '@/i18n/locales/tr-admin.json';
 import tr from '@/i18n/locales/tr.json';
 import { API, guestHandlers, problem, signedInHandlers } from '@/test/auth';
 import { server } from '@/test/server';
@@ -200,7 +201,7 @@ describe('routes', () => {
     );
     renderAt('/admin');
 
-    expect(await heading(tr.adminDashboard.title)).toBeInTheDocument();
+    expect(await heading(trAdmin.adminDashboard.title)).toBeInTheDocument();
     expect(menu(tr.nav.adminMenu)).toBeInTheDocument();
     expect(menu(tr.nav.main)).not.toBeInTheDocument();
   });
@@ -214,9 +215,9 @@ describe('routes', () => {
   });
 
   it.each([
-    ['/admin/urunler', tr.adminCatalog.products.title],
-    ['/admin/urunler/yeni', tr.adminCatalog.productNew.title],
-    ['/admin/kategoriler', tr.adminCatalog.categories.title],
+    ['/admin/urunler', trAdmin.adminCatalog.products.title],
+    ['/admin/urunler/yeni', trAdmin.adminCatalog.productNew.title],
+    ['/admin/kategoriler', trAdmin.adminCatalog.categories.title],
   ])('opens %s in the admin layout with catalog:write', async (path, title) => {
     server.use(
       ...signedInHandlers({ roles: ['ADMIN'], permissions: ['dashboard:read', 'catalog:write'] }),
@@ -235,7 +236,7 @@ describe('routes', () => {
     );
     renderAt('/admin/siparisler');
 
-    expect(await heading(tr.adminOrders.list.title)).toBeInTheDocument();
+    expect(await heading(trAdmin.adminOrders.list.title)).toBeInTheDocument();
     expect(menu(tr.nav.adminMenu)).toBeInTheDocument();
   });
 
@@ -259,7 +260,7 @@ describe('routes', () => {
     );
     renderAt('/admin/uyeler');
 
-    expect(await heading(tr.adminUsers.list.title)).toBeInTheDocument();
+    expect(await heading(trAdmin.adminUsers.list.title)).toBeInTheDocument();
     expect(menu(tr.nav.adminMenu)).toBeInTheDocument();
   });
 
@@ -283,7 +284,7 @@ describe('routes', () => {
     );
     renderAt('/admin/islem-kayitlari');
 
-    expect(await heading(tr.adminAudit.title)).toBeInTheDocument();
+    expect(await heading(trAdmin.adminAudit.title)).toBeInTheDocument();
     expect(menu(tr.nav.adminMenu)).toBeInTheDocument();
   });
 
@@ -305,7 +306,7 @@ describe('routes', () => {
     );
     renderAt('/admin/ayarlar');
 
-    expect(await heading(tr.adminSettings.title)).toBeInTheDocument();
+    expect(await heading(trAdmin.adminSettings.title)).toBeInTheDocument();
     expect(menu(tr.nav.adminMenu)).toBeInTheDocument();
   });
 
@@ -324,7 +325,7 @@ describe('routes', () => {
 
     expect(await heading(tr.pages.forbidden.title)).toBeInTheDocument();
     expect(
-      screen.queryByRole('heading', { name: tr.adminCatalog.products.title }),
+      screen.queryByRole('heading', { name: trAdmin.adminCatalog.products.title }),
     ).not.toBeInTheDocument();
   });
 

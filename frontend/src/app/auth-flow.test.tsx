@@ -4,6 +4,7 @@ import { delay, http, HttpResponse } from 'msw';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { describe, expect, it } from 'vitest';
+import trAdmin from '@/i18n/locales/tr-admin.json';
 import tr from '@/i18n/locales/tr.json';
 import { useAuthStore } from '@/shared/auth/auth-store';
 import { API, guestHandlers, problem, profile, signedInHandlers } from '@/test/auth';
@@ -57,7 +58,7 @@ describe('auth guards and session start-up', () => {
       expect(router.state.location.pathname).toBe('/giris');
       expect(new URLSearchParams(router.state.location.search).get('next')).toBe(path);
       expect(
-        screen.queryByRole('heading', { name: tr.adminCatalog.products.title }),
+        screen.queryByRole('heading', { name: trAdmin.adminCatalog.products.title }),
       ).not.toBeInTheDocument();
     },
   );

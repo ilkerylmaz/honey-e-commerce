@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { trAdmin } from '@/i18n/admin';
 import tr from '@/i18n/locales/tr.json';
 import type {
   AdminProductSummaryResponse,
@@ -22,7 +23,7 @@ import {
 // the first test does not spend its time budget on that.
 import './ProductListPage';
 
-const text = tr.adminCatalog.products;
+const text = trAdmin.adminCatalog.products;
 
 /** GET /admin/products answers with `list()`; records the query of every call. */
 function listApi(list: () => AdminProductSummaryResponse[]) {
@@ -150,8 +151,8 @@ describe('ProductListPage', () => {
     const { router } = renderAdminCatalog('/admin/urunler');
 
     await screen.findByText('Sayfa 1 / 3');
-    expect(screen.getByRole('button', { name: tr.admin.pagination.previous })).toBeDisabled();
-    await user.click(screen.getByRole('button', { name: tr.admin.pagination.next }));
+    expect(screen.getByRole('button', { name: trAdmin.admin.pagination.previous })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: trAdmin.admin.pagination.next }));
 
     await screen.findByText('Sayfa 2 / 3');
     expect(router.state.location.search).toBe('?page=2');

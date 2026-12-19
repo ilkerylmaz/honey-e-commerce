@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { trAdmin } from '@/i18n/admin';
 import tr from '@/i18n/locales/tr.json';
 import type {
   AdminCategoryResponse,
@@ -16,7 +17,7 @@ import { ADMIN_API, category, fill, renderAdminCatalog, validationFailed } from 
 // the first test does not spend its time budget on that.
 import './CategoriesPage';
 
-const text = tr.adminCatalog.categories;
+const text = trAdmin.adminCatalog.categories;
 
 const honey = category({ productCount: 3 });
 const pollen = category({
@@ -258,7 +259,7 @@ describe('CategoriesPage', () => {
     const alert = await within(screen.getByRole('dialog')).findByRole('alert');
     expect(alert).toHaveTextContent(tr.errors.CONCURRENT_MODIFICATION);
 
-    await user.click(within(alert).getByRole('button', { name: tr.adminCatalog.reload }));
+    await user.click(within(alert).getByRole('button', { name: trAdmin.adminCatalog.reload }));
     await waitFor(() => expect(dialogField(text.form.name)).toHaveValue('Taze Polen'));
     expect(within(screen.getByRole('dialog')).queryByRole('alert')).not.toBeInTheDocument();
   });

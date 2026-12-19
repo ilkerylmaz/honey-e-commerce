@@ -14,6 +14,8 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet } from 'react-router';
+// Adds the admin texts to t() before any page below this layout renders.
+import '@/i18n/admin';
 import {
   ADMIN_AUDIT_PATH,
   ADMIN_PRODUCTS_PATH,

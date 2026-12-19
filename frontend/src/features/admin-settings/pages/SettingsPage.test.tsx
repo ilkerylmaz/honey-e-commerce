@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { trAdmin } from '@/i18n/admin';
 import tr from '@/i18n/locales/tr.json';
 import type { ShippingResponse } from '@/shared/api/generated/model';
 import { useAuthStore } from '@/shared/auth/auth-store';
@@ -11,7 +12,7 @@ import { server } from '@/test/server';
 import { adminSettingsRoutes } from '../routes';
 
 const SETTINGS_API = `${API}/admin/settings/shipping`;
-const text = tr.adminSettings.shipping;
+const text = trAdmin.adminSettings.shipping;
 
 /** Stores what is sent, as the backend does, and keeps the requests. */
 function settingsApi(initial: ShippingResponse = { flatFee: '49.00', freeThreshold: '750.00' }) {
@@ -145,7 +146,7 @@ describe('SettingsPage', () => {
     settingsApi();
     renderSettings(['audit:read']);
 
-    expect(await screen.findByRole('link', { name: tr.admin.history })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: trAdmin.admin.history })).toHaveAttribute(
       'href',
       '/admin/islem-kayitlari?type=SHIPPING_SETTINGS',
     );

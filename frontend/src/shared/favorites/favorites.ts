@@ -1,5 +1,4 @@
 import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
-import { z } from 'zod';
 import i18n from '@/i18n';
 import { errorMessageKey } from '@/shared/api/error-message-key';
 import {
@@ -10,6 +9,7 @@ import {
   useListFavoriteIds,
 } from '@/shared/api/generated/endpoints/favorites/favorites';
 import { useAuthStore } from '@/shared/auth/auth-store';
+import { isUuid } from '@/shared/lib/uuid';
 import { showToast } from '@/shared/ui/toast-store';
 
 /*
@@ -78,7 +78,7 @@ export function useToggleFavorite() {
 
 /** The `favorite` parameter of the login page if it can be a product id, otherwise null. */
 export function safeFavoriteId(raw: string | null): string | null {
-  return z.uuid().safeParse(raw).data ?? null;
+  return isUuid(raw) ? raw : null;
 }
 
 /**

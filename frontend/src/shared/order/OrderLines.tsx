@@ -61,6 +61,8 @@ export function OrderLines({ lines, size = 'sm' }: OrderLinesProps) {
                 <img
                   src={cover}
                   alt={line.coverImage?.altText ?? ''}
+                  width={72}
+                  height={72}
                   loading="lazy"
                   className="size-full object-cover"
                 />
@@ -81,7 +83,7 @@ export function OrderLines({ lines, size = 'sm' }: OrderLinesProps) {
               <p className="text-sm text-muted-foreground">{details}</p>
               {line.sku && (
                 <p className="text-sm break-all text-muted-foreground">
-                  {t('adminOrders.detail.sku', { sku: line.sku })}
+                  {t('order.sku', { sku: line.sku })}
                 </p>
               )}
             </div>

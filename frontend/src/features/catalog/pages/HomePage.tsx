@@ -178,6 +178,8 @@ function CategoryCard({ category, tone }: { category: CategoryResponse; tone: 'c
         src={image.src}
         srcSet={image.srcSet}
         sizes="(min-width: 768px) 286px, 100vw"
+        width={image.width}
+        height={image.height}
         alt=""
         loading="lazy"
         className="aspect-[5/3] size-full object-cover sm:aspect-auto sm:min-h-[172px]"

@@ -2,6 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { trAdmin } from '@/i18n/admin';
 import tr from '@/i18n/locales/tr.json';
 import { type DashboardResponse, OrderStatus } from '@/shared/api/generated/model';
 import { useAuthStore } from '@/shared/auth/auth-store';
@@ -10,7 +11,7 @@ import { renderRoutes } from '@/test/render';
 import { server } from '@/test/server';
 import { adminDashboardRoutes } from '../routes';
 
-const text = tr.adminDashboard;
+const text = trAdmin.adminDashboard;
 const PRODUCT_ID = '11111111-2222-3333-4444-555555555555';
 
 /** 19 November to 18 December 2026; only the last two days have sales. */

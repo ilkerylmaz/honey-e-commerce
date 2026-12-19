@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import tr from '@/i18n/locales/tr.json';
+import { trAdmin } from '@/i18n/admin';
 import type {
   AdminProductResponse,
   ProductActiveRequest,
@@ -23,9 +23,9 @@ import {
 // The route loads this page lazily; importing it here transforms it before the tests start.
 import './ProductFormPage';
 
-const form = tr.adminCatalog.productForm;
-const variantText = tr.adminCatalog.variants;
-const imageText = tr.adminCatalog.images;
+const form = trAdmin.adminCatalog.productForm;
+const variantText = trAdmin.adminCatalog.variants;
+const imageText = trAdmin.adminCatalog.images;
 
 /**
  * A backend that keeps the product it was given: POST creates it, GET reads it, the upload adds
@@ -155,7 +155,7 @@ describe('Admin product flow (spec F2 §10 criterion 28)', () => {
       slug: 'kestane-bali',
       name: 'Kestane Balı',
     });
-    expect(await screen.findByText(tr.adminCatalog.productEdit.created)).toBeInTheDocument();
+    expect(await screen.findByText(trAdmin.adminCatalog.productEdit.created)).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: form.tabs.images })).toHaveAttribute(
       'aria-selected',
       'true',
@@ -174,11 +174,11 @@ describe('Admin product flow (spec F2 §10 criterion 28)', () => {
     expect(screen.getByRole('img', { name: 'Kavanoz' })).toBeInTheDocument();
 
     // Publish with the version the product was read with.
-    const active = screen.getByRole('switch', { name: tr.adminCatalog.productEdit.active });
+    const active = screen.getByRole('switch', { name: trAdmin.adminCatalog.productEdit.active });
     expect(active).not.toBeChecked();
     await user.click(active);
 
-    expect(await screen.findByText(tr.adminCatalog.productEdit.activated)).toBeInTheDocument();
+    expect(await screen.findByText(trAdmin.adminCatalog.productEdit.activated)).toBeInTheDocument();
     expect(active).toBeChecked();
     expect(backend.activations).toEqual([{ isActive: true, version: 0 }]);
     expect(backend.current()?.isActive).toBe(true);

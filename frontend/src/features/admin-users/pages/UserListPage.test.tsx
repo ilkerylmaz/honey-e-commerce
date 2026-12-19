@@ -2,13 +2,14 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { trAdmin } from '@/i18n/admin';
 import tr from '@/i18n/locales/tr.json';
 import type { AdminUserSummaryResponse } from '@/shared/api/generated/model';
 import { problem } from '@/test/auth';
 import { server } from '@/test/server';
 import { PAGE, renderAdminUsers, summary, USERS_API } from '../test-utils';
 
-const text = tr.adminUsers.list;
+const text = trAdmin.adminUsers.list;
 const LIST = '/admin/uyeler';
 
 describe('UserListPage', () => {
@@ -52,14 +53,14 @@ describe('UserListPage', () => {
     const [first, second, third] = within(await rows()).getAllByRole('listitem');
     expect(within(first!).getByRole('link', { name: 'Deniz Kaya' })).toHaveAttribute('href', PAGE);
     expect(first).toHaveTextContent('deniz@example.com');
-    expect(first).toHaveTextContent(tr.adminUsers.role.CUSTOMER);
-    expect(first).toHaveTextContent(tr.adminUsers.status.ACTIVE);
+    expect(first).toHaveTextContent(trAdmin.adminUsers.role.CUSTOMER);
+    expect(first).toHaveTextContent(trAdmin.adminUsers.status.ACTIVE);
     expect(first).toHaveTextContent('1 Aralık 2026');
-    expect(second).toHaveTextContent(tr.adminUsers.noName);
-    expect(second).toHaveTextContent(tr.adminUsers.noEmail);
-    expect(third).toHaveTextContent(tr.adminUsers.status.BANNED);
+    expect(second).toHaveTextContent(trAdmin.adminUsers.noName);
+    expect(second).toHaveTextContent(trAdmin.adminUsers.noEmail);
+    expect(third).toHaveTextContent(trAdmin.adminUsers.status.BANNED);
     // A role this page does not know is shown by its code.
-    expect(third).toHaveTextContent(`${tr.adminUsers.role.ADMIN}, SUPPORT`);
+    expect(third).toHaveTextContent(`${trAdmin.adminUsers.role.ADMIN}, SUPPORT`);
     expect(lastAsked()).toEqual({ page: '0', size: '20' });
   });
 
@@ -101,7 +102,7 @@ describe('UserListPage', () => {
     await waitFor(() => expect(search()).toEqual({ status: 'ACTIVE', role: 'ADMIN' }));
     await user.type(screen.getByLabelText(text.searchLabel), ' kaya {Enter}');
     await waitFor(() => expect(search()).toEqual({ status: 'ACTIVE', role: 'ADMIN', q: 'kaya' }));
-    await user.click(screen.getByRole('button', { name: tr.admin.pagination.next }));
+    await user.click(screen.getByRole('button', { name: trAdmin.admin.pagination.next }));
     await waitFor(() => expect(search()).toMatchObject({ q: 'kaya', page: '2' }));
   });
 

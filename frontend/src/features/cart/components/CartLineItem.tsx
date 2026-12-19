@@ -51,6 +51,8 @@ export function CartLineItem({ line, compact = false, onRemoved }: CartLineItemP
           <img
             src={cover}
             alt={line.coverImage?.altText ?? ''}
+            width={112}
+            height={95}
             loading="lazy"
             className="size-full object-cover"
           />
