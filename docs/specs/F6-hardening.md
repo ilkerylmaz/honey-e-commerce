@@ -151,6 +151,10 @@ Bu paketin sonunda akış **iyzico sandbox'ında elle** denenir. Aynı oturumda 
 - E2E'ye `axe` taraması eklenir: WCAG 2.1 A ve AA, `serious` ve `critical` bulgu sıfır. Taranan sayfalar: ana sayfa, kategori, ürün, sepet (sayfa ve çekmece), giriş, kayıt, ödemenin üç adımı, sonuç, Hesabım sayfaları, bilgi sayfaları, 404, adminin liste ve form sayfaları.
 - Taramanın göremediği üç şey elle denenir: klavyeyle baştan sona sipariş, çekmece ve pencerelerde odağın içeride kalıp kapanınca geri dönmesi, sayfa değişince odağın ve başlığın değişmesi.
 - Giriş yapılmışken 1280 px genişlikte iki satıra bölünen üst menü tek satıra sığar.
+- **Sonuç (6.3c, 2026-12-19):**
+  - Tarama iki kontrast hatası buldu. "Tükendi" yazısı saydamlıkla soluklaştırılıyordu. `text-control` sınıfı da 15 px yazı boyutu yerine aynı adlı çerçeve rengini veriyordu; renk artık yalnızca çerçevelerde kullanılabilir (`--border-color-control`), düğmeler ve küçük metinler tasarımdaki 15 px'e indi.
+  - Elle denenecek üç şey de E2E'ye yazıldı (`keyboard.spec.ts`). Sayfa değişince odak yeni sayfanın başlığına gider (`PageContent`). Pencere ve çekmeceler odağı kendilerini açan düğmeye geri verir; düğme kaybolduysa ya da başka sayfaya geçildiyse başlığa (`useModalFocus`). Gerçek bir ekran okuyucuyla denenmedi.
+  - Üst menü, eklenen dördüncü kategori yüzünden bölünüyordu. Arama kutusu artık menüden kalan yere sığar. 1024 px'in altında menü düğmesi görünür (önceden 768 px).
 
 ## 7. Gözlemlenebilirlik (6.4)
 

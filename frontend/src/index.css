@@ -39,7 +39,6 @@
   --color-honey: var(--kovan-honey);
   --color-cream: var(--kovan-cream);
   --color-sage: var(--kovan-sage);
-  --color-control: var(--kovan-control);
   --color-danger: var(--kovan-danger);
   --color-surface: var(--kovan-surface);
   --color-link: var(--kovan-link);
@@ -47,6 +46,9 @@
   --color-line: var(--kovan-line);
   --color-focus: var(--kovan-focus);
   --color-night: var(--kovan-night);
+
+  /* For borders only: as a colour it would take `text-control` from the text size above. */
+  --border-color-control: var(--kovan-control);
 
   --radius-control: 12px;
   --radius-card: 24px;
@@ -186,6 +188,12 @@
   :focus-visible {
     outline: 2px solid var(--kovan-focus);
     outline-offset: 2px;
+  }
+  /* Only scripts focus these, so that reading goes on there; nothing can be operated. */
+  main:focus,
+  h1:focus,
+  h2:focus {
+    outline: none;
   }
   body {
     @apply bg-background text-foreground;

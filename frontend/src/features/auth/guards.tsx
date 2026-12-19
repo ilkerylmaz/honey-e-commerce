@@ -4,6 +4,7 @@ import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
 import { useAuthStore } from '@/shared/auth/auth-store';
 import { useCurrentUser } from '@/shared/auth/use-current-user';
 import { LoadingScreen } from '@/shared/ui/loading-screen';
+import { PageContent } from '@/shared/ui/page-content';
 import { loginPathFor, safeNextPath } from '@/shared/auth/next-path';
 
 /*
@@ -34,11 +35,11 @@ export function RequirePermission({ permission }: { permission: string }) {
   }
   if (!profile?.permissions.includes(permission)) {
     return (
-      <main id="content" className="mx-auto max-w-5xl p-6">
+      <PageContent className="mx-auto max-w-5xl p-6">
         <title>{`${t('pages.forbidden.title')} · ${t('app.name')}`}</title>
         <h1 className="mb-2 text-section">{t('pages.forbidden.title')}</h1>
         <p className="text-muted-foreground">{t('pages.forbidden.description')}</p>
-      </main>
+      </PageContent>
     );
   }
   return <Outlet />;

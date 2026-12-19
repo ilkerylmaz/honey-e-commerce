@@ -25,6 +25,7 @@ import {
 import { useCurrentUser } from '@/shared/auth/use-current-user';
 import { ADMIN_ORDERS_PATH } from '@/shared/order/paths';
 import { Button } from '@/shared/ui/button';
+import { PageContent } from '@/shared/ui/page-content';
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/shared/ui/sheet';
 
 type MenuItem = { to: string; end?: boolean; icon: LucideIcon; label: string };
@@ -47,9 +48,9 @@ export function AdminLayout() {
         <HomeLink />
         <MenuList items={items} />
       </aside>
-      <main id="content" className="mx-auto w-full max-w-6xl min-w-0 px-4 py-8 md:px-6">
+      <PageContent className="mx-auto w-full max-w-6xl min-w-0 px-4 py-8 md:px-6">
         <Outlet />
-      </main>
+      </PageContent>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/utils';
+import { PAGE_HEADING } from '@/shared/ui/page-focus';
 
 type AccountSectionProps = {
   title: string;
@@ -49,6 +50,7 @@ export function AccountSection({
             id="account-section-title"
             ref={headingRef}
             tabIndex={-1}
+            {...PAGE_HEADING}
             className="text-[2.25rem] leading-[1.1] tracking-[-0.015em] break-words text-ink outline-none md:text-section"
           >
             {title}
