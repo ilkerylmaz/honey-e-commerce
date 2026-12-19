@@ -1,7 +1,6 @@
 package com.kovan.shop.catalog.infrastructure.seed;
 
 import com.kovan.shop.catalog.application.image.ImageKeys;
-import com.kovan.shop.catalog.application.image.ImageType;
 import com.kovan.shop.catalog.domain.Category;
 import com.kovan.shop.catalog.domain.Product;
 import com.kovan.shop.catalog.domain.ProductImage;
@@ -13,6 +12,7 @@ import com.kovan.shop.catalog.infrastructure.ProductVariantRepository;
 import com.kovan.shop.catalog.infrastructure.seed.SeedCatalog.SeedCategory;
 import com.kovan.shop.catalog.infrastructure.seed.SeedCatalog.SeedProduct;
 import com.kovan.shop.catalog.infrastructure.seed.SeedCatalog.SeedVariant;
+import com.kovan.shop.catalog.infrastructure.seed.SeedImages.SeedImage;
 import com.kovan.shop.storage.FileStorage;
 import java.io.ByteArrayInputStream;
 import java.time.Clock;
@@ -49,7 +49,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  *   <li>Everything else is created, so a second run creates nothing.
  * </ul>
  *
- * Each product is one transaction: its rows, and its placeholder images written through {@link FileStorage} with
+ * Each product is one transaction: its rows, and its pictures written through {@link FileStorage} with
  * {@link ImageKeys} keys like an admin upload. If the transaction rolls back, its files are deleted again. A product
  * that fails is logged and the others are still seeded. No {@code CatalogAdminAction} is published: there is no admin
  * behind the seed.
@@ -230,16 +230,20 @@ class LocalCatalogSeeder implements ApplicationRunner {
 
         List<String> storedKeys = new ArrayList<>();
         deleteFilesUnlessCommitted(storedKeys);
-        List<String> altTexts = seed.imageAltTexts();
-        for (int position = 0; position < altTexts.size(); position++) {
-            byte[] png = PlaceholderImages.png(seed.categorySlug(), position);
-            String key = ImageKeys.newKey(product.getId(), ImageType.PNG);
+        List<SeedImage> pictures = SeedImages.of(seed);
+        for (int position = 0; position < pictures.size(); position++) {
+            SeedImage picture = pictures.get(position);
+            String key = ImageKeys.newKey(product.getId(), picture.type());
             storedKeys.add(key);
-            storage.put(key, new ByteArrayInputStream(png), png.length, ImageType.PNG.mediaType());
-            images.save(ProductImage.of(product, key, altTexts.get(position), position, createdAt));
+            storage.put(
+                    key,
+                    new ByteArrayInputStream(picture.bytes()),
+                    picture.bytes().length,
+                    picture.type().mediaType());
+            images.save(ProductImage.of(product, key, picture.altText(), position, createdAt));
         }
         images.flush();
-        return altTexts.size();
+        return pictures.size();
     }
 
     /** The rows roll back with the transaction, the files do not: remove them then, as the upload path does. */

@@ -54,7 +54,7 @@ class LocalCatalogSeederTest extends IntegrationTest {
             .sum();
 
     private static final int IMAGE_COUNT = SeedCatalog.PRODUCTS.stream()
-            .mapToInt(product -> product.imageAltTexts().size())
+            .mapToInt(product -> SeedImages.of(product).size())
             .sum();
 
     @Autowired
@@ -164,11 +164,11 @@ class LocalCatalogSeederTest extends IntegrationTest {
         assertThat(rows).hasSize(IMAGE_COUNT);
         for (Map<String, Object> row : rows) {
             String key = (String) row.get("storage_key");
-            assertThat(key).matches("products/" + row.get("product_id") + "/[0-9a-f-]{36}\\.png");
             InMemoryFileStorage.StoredFile file = storage.get(key).orElseThrow();
-            assertThat(file.contentType()).isEqualTo("image/png");
-            assertThat(ImageType.detect(Arrays.copyOf(file.bytes(), ImageType.HEADER_LENGTH)))
-                    .contains(ImageType.PNG);
+            ImageType type = ImageType.detect(Arrays.copyOf(file.bytes(), ImageType.HEADER_LENGTH))
+                    .orElseThrow();
+            assertThat(key).matches("products/" + row.get("product_id") + "/[0-9a-f-]{36}\\." + type.extension());
+            assertThat(file.contentType()).isEqualTo(type.mediaType());
             assertThat((String) row.get("alt_text")).isNotBlank();
         }
         // Dense positions from 0 (the cover) in every product.
@@ -274,7 +274,7 @@ class LocalCatalogSeederTest extends IntegrationTest {
                                 + ":" + variant.path("stockStatus").asString())
                         .toList())
                 .containsExactly("20:true:IN_STOCK", "50:true:LOW_STOCK");
-        assertThat(drop.path("images")).hasSize(2);
+        assertThat(drop.path("images")).hasSize(imagesOf("propolis-damla"));
         assertThat(drop.path("usageWarnings").asString()).isNotBlank();
 
         JsonNode filters = getOk("/api/v1/products/filters?category=bal");
@@ -309,7 +309,7 @@ class LocalCatalogSeederTest extends IntegrationTest {
         Set<String> wanted = Set.of(slugs);
         return SeedCatalog.PRODUCTS.stream()
                 .filter(product -> wanted.contains(product.slug()))
-                .mapToInt(product -> product.imageAltTexts().size())
+                .mapToInt(product -> SeedImages.of(product).size())
                 .sum();
     }
 

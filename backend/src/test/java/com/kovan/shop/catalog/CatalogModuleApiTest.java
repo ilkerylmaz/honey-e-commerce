@@ -145,6 +145,17 @@ class CatalogModuleApiTest extends CatalogApiTest {
     }
 
     @Test
+    void variantsAreFoundBySku() {
+        ProductRow product = fixtures.product(fixtures.category().id())
+                .variant(250, null, "10.00")
+                .create();
+        VariantSnapshot variant = catalog.variants(product.variantIds()).getFirst();
+
+        assertThat(catalog.variantsBySku(List.of(variant.sku(), "NO-SUCH-SKU"))).containsExactly(variant);
+        assertThat(catalog.variantsBySku(List.of())).isEmpty();
+    }
+
+    @Test
     void unknownAndRepeatedIdsAreHandled() {
         ProductRow product = fixtures.product(fixtures.category().id())
                 .variant(250, null, "10.00")

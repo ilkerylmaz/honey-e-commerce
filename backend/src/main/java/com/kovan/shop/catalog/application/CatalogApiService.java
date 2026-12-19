@@ -67,6 +67,17 @@ class CatalogApiService implements CatalogApi {
 
     @Override
     @Transactional(readOnly = true)
+    public List<VariantSnapshot> variantsBySku(Collection<String> skus) {
+        if (skus.isEmpty()) {
+            return List.of();
+        }
+        return queries.findVariantsBySku(Set.copyOf(skus)).stream()
+                .map(this::snapshot)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<ProductCard> productCards(Collection<UUID> productIds) {
         if (productIds.isEmpty()) {
             return List.of();

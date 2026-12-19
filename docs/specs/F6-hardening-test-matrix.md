@@ -26,7 +26,7 @@ Durum: VAR, ELLE (testi yok, elle doğrulandı), AÇIK (henüz bitmedi).
 | 16 Log gizliliği | RequestIdTest#theLineLeavesOutWhatTheClientSent; payment/CardDataTest#cardDataIsNeitherLoggedNorStored. Hiçbir ucun yolunda e-posta ya da token yoktur | VAR |
 | 17 Sağlık | DatabaseOutageTest#withoutItsDatabaseTheShopIsAliveButNotReady | VAR |
 | 18 Kontrol listesi | PLAN §12 ve aşağıdaki §2 | VAR |
-| 19 Kurulum | Paket 6.6 (README) | AÇIK |
+| 19 Kurulum | README adımları temiz bir kopyada elle izlendi (2026-12-19). Örnek veri: SampleDataTest, common/infrastructure/seed/SampleDataConditionTest | VAR |
 
 ## 2. PLAN §12 kontrol listesi
 

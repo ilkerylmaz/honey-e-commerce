@@ -196,6 +196,15 @@ public class StorefrontQueries {
 
     /** These variants with their products, also inactive ones, in no particular order. At least one id. */
     public List<VariantSnapshotRow> findVariants(Collection<UUID> ids) {
+        return findVariantsWhere("v.id IN (:values)", ids);
+    }
+
+    /** Like {@link #findVariants}. At least one SKU. */
+    public List<VariantSnapshotRow> findVariantsBySku(Collection<String> skus) {
+        return findVariantsWhere("v.sku IN (:values)", skus);
+    }
+
+    private List<VariantSnapshotRow> findVariantsWhere(String condition, Collection<?> values) {
         return jdbc.sql("""
                         SELECT v.id, v.product_id, v.sku, p.product_type, pt.slug, pt.name, v.weight_grams, v.volume_ml,
                                v.packaging, p.origin_region, v.price, p.tax_rate, v.stock_quantity,
@@ -205,9 +214,10 @@ public class StorefrontQueries {
                         + VISIBLE_FROM
                         + "JOIN shop.product_variants v ON v.product_id = p.id\n"
                         + COVER_LATERAL
-                        + "WHERE v.id IN (:ids)")
+                        + "WHERE "
+                        + condition)
                 .param("locale", LOCALE)
-                .param("ids", ids)
+                .param("values", values)
                 .query((rs, row) -> new VariantSnapshotRow(
                         rs.getObject("id", UUID.class),
                         rs.getObject("product_id", UUID.class),

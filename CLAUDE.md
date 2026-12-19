@@ -1,5 +1,5 @@
 # Kovan — arı ürünleri e-ticaret (monorepo)
-Plan: docs/PLAN.md · Kararlar: docs/adr/ · Spec'ler: docs/specs/ · Terimler: docs/glossary.md · API: docs/api-conventions.md
+Plan: docs/PLAN.md · Mimari: docs/architecture.md · Kararlar: docs/adr/ · Spec'ler: docs/specs/ · Terimler: docs/glossary.md · API: docs/api-conventions.md
 Kullanıcıyla Türkçe konuş.
 
 # Commands
@@ -11,6 +11,7 @@ Komutlar Git Bash içindir; PowerShell'de `.\mvnw`. Testler ve lokal çalıştı
 - Frontend: `cd frontend && npm run dev | lint | typecheck | test | build | format`
 - E2E (Docker açık, jar güncel: `cd backend && ./mvnw package -DskipTests`): `cd e2e && npm test | run lint | run typecheck` · ilk sefer: `npm ci && npm run browser:install`
 - API client yenile (backend çalışırken): `cd frontend && npm run api:generate`
+- Örnek hesap ve siparişler: backend'i `APP_SEED_ORDERS=true` ile başlat (yalnızca `local`) · README görüntüleri: `cd e2e && npm run screenshots`
 - Sağlık sayfası: http://localhost:5173/durum
 
 # Git
