@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 /**
- * The pictures of a sample product: its photo {@code seed/products/<slug>.webp} (generated with AI, 1000 x 1000), or
+ * The pictures of a sample product: its photo {@code seed/products/<slug>.webp} (computer generated, 1000 x 1000), or
  * {@link PlaceholderImages} as long as there is none. A product with a photo has no other picture: next to it a
  * placeholder would look broken.
  */

@@ -6,6 +6,11 @@ Bal, polen ve propolis satan eksiksiz bir mağaza: katalog, sepet, 3D Secure'lu 
 
 > **Gerçek para yok.** Ödemeler taklit bir bankayla ya da iyzico'nun *test ortamıyla* (sandbox) çalışır. Backend başka bir ödeme adresiyle açılmaz. Mağaza, ürünleri ve müşterileri uydurmadır.
 
+<p align="center">
+  <img src="docs/images/home.jpg" width="72%" alt="Mağazanın ana sayfası">
+  <img src="docs/images/home-phone.jpg" width="25%" alt="Telefonda ana sayfa">
+</p>
+
 Arayüz ve `docs/` altındaki dokümanlar Türkçe, kod ve commit mesajları İngilizcedir.
 
 ## Neler var
@@ -14,6 +19,16 @@ Arayüz ve `docs/` altındaki dokümanlar Türkçe, kod ve commit mesajları İn
 - **Hesap:** e-posta doğrulamalı kayıt, şifre sıfırlama, adresler, sipariş geçmişi
 - **Ödeme:** stok ayırma, 3D Secure'lu kart ödemesi, reddedilen karttan sonra yeniden deneme, sipariş e-postaları
 - **Yönetim:** ürün ve stok, görseller, sipariş hazırlama ve kargolama, iptal ve iade, üyeler, satış özeti, işlem kayıtları
+
+## Ekranlar
+
+| | |
+|---|---|
+| ![Bal kategorisi ve filtreleri](docs/images/category.jpg)<br>Kategori ve filtreler | ![Kestane balının ürün sayfası](docs/images/product.jpg)<br>Ürün |
+| ![Ücretsiz kargoya kalan tutarı gösteren sepet](docs/images/cart.jpg)<br>Sepet | ![Müşteri hesabında kargoya verilmiş bir sipariş](docs/images/order.jpg)<br>Sipariş geçmişi |
+| ![Satış rakamları ve grafikle yönetim özeti](docs/images/admin-dashboard.jpg)<br>Yönetim: özet | ![Yönetim panelinde bir sipariş](docs/images/admin-order.jpg)<br>Yönetim: sipariş |
+
+Görüntüler yerel örnek veriden alındı; `cd e2e && npm run screenshots` ile yenilenir. Ürün görselleri bilgisayarda üretilmiştir.
 
 ## Öne çıkanlar
 
