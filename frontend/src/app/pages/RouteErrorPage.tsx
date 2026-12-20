@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useRouteError } from 'react-router';
 import { BrandLogo } from '@/shared/ui/brand-logo';
 import { Button } from '@/shared/ui/button';
-import { PageLoader } from '@/shared/ui/page-loader';
+import { LoadingScreen } from '@/shared/ui/loading-screen';
 import { canReloadFor, reloadOnce } from '../stale-chunk';
 
 /**
@@ -22,7 +22,7 @@ export function RouteErrorPage() {
   }, [reloading]);
 
   if (reloading) {
-    return <PageLoader />;
+    return <LoadingScreen />;
   }
 
   return (

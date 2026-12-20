@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
 import { useAuthStore } from '@/shared/auth/auth-store';
 import { useCurrentUser } from '@/shared/auth/use-current-user';
-import { PageLoader } from '@/shared/ui/page-loader';
+import { LoadingScreen } from '@/shared/ui/loading-screen';
 import { PageContent } from '@/shared/ui/page-content';
 import { loginPathFor, safeNextPath } from '@/shared/auth/next-path';
 
@@ -17,7 +17,7 @@ export function RequireAuth() {
   const location = useLocation();
 
   if (status === 'unknown') {
-    return <PageLoader />;
+    return <LoadingScreen />;
   }
   if (status === 'anonymous') {
     return <Navigate replace to={loginPathFor(`${location.pathname}${location.search}`)} />;
@@ -31,7 +31,7 @@ export function RequirePermission({ permission }: { permission: string }) {
   const { profile, isProfileLoading } = useCurrentUser();
 
   if (isProfileLoading) {
-    return <PageLoader />;
+    return <LoadingScreen />;
   }
   if (!profile?.permissions.includes(permission)) {
     return (
@@ -70,7 +70,7 @@ export function GuestOnly() {
   }
 
   if (arrivedSignedIn === null) {
-    return <PageLoader />;
+    return <LoadingScreen />;
   }
   if (arrivedSignedIn) {
     return <Navigate replace to={safeNextPath(searchParams.get('next')) ?? '/hesabim'} />;
