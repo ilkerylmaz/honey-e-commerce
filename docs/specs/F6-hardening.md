@@ -135,7 +135,7 @@ Bu paketin sonunda akış **iyzico sandbox'ında elle** denenir. Aynı oturumda 
 - iyzico'nun HTML'inde tek form var; `POST` ile `https://sandbox-api.iyzipay.com/payment/mock/init3ds` adresine gidiyor, alanlarının hepsi gizli. Banka sayfası da aynı kökende, başka kökene yönlendirme yok. Hiç CSP ihlali olmadı.
 - Başarılı ödeme, yetersiz bakiye, yanlış SMS kodu ve ardından yeniden ödeme tamamlandı.
 - Aynı gün iptal (`CANCEL`) kabul edildi. `5406670000000009` ile ödeme geçti, iptal ve iade `10220` ile reddedildi, sipariş `PAID` kaldı.
-- Ertesi gün iade: ödemenin tarihi veritabanında bir gün geri alınarak denendi, kalem kalem iade (`REFUND`) kabul edildi. Gerçekten ertesi güne kalmış bir ödemeyle deneme sürüyor.
+- Ertesi gün iade: ödemenin tarihi veritabanında bir gün geri alınarak denendi, kalem kalem iade (`REFUND`) kabul edildi. Gerçekten ertesi güne kalmış bir ödeme de 2026-12-20'de iade edildi: yine `REFUND`, sipariş `CANCELLED`, stok geri geldi, müşteriye e-posta gitti.
 
 ### 6.3 Sayfalar (6.3b)
 
@@ -245,6 +245,5 @@ Sırayla; her biri ayrı PR.
 
 | Konu | Ne zaman |
 |---|---|
-| Gerçekten ertesi güne kalmış bir ödemenin iadesi | 2026-12-20, sandbox'ta elle |
 | Veritabanı kapalıyken `readiness` yanıtı, bağlantı havuzunun bekleme süresi (30 saniye) kadar gecikebilir. Platformun yoklama süresiyle birlikte ayarlanmalı | Faz 7 |
 | Ürün fotoğrafları: yerel katalog yer tutucu görsellerle geliyor, ekran görüntülerinde zayıf durur | 7'si üretildi. Kalan 6'sı (`ihlamur-bali`, `taze-polen`, `kurutulmus-polen`, `propolis-damla`, `ham-propolis`, `propolis-sprey`) eklenince ekran görüntüleri alınır |
