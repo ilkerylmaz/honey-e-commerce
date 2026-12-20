@@ -6,6 +6,11 @@ A complete online shop for honey, pollen and propolis: catalog, cart, checkout w
 
 > **No real money.** Payments run against a simulated bank or the iyzico *sandbox*. The backend refuses to start with any other payment address. The shop, its products and its customers are made up.
 
+<p align="center">
+  <img src="docs/images/home.jpg" width="72%" alt="Home page of the shop">
+  <img src="docs/images/home-phone.jpg" width="25%" alt="Home page on a phone">
+</p>
+
 The user interface is Turkish, code and commit messages are English, and the documents in `docs/` are Turkish.
 
 ## What it does
@@ -14,6 +19,16 @@ The user interface is Turkish, code and commit messages are English, and the doc
 - **Account:** registration with e-mail verification, password reset, addresses, order history
 - **Checkout:** stock reservation, 3D Secure card payment, retry after a declined card, order e-mails
 - **Admin:** products and stock, images, order fulfilment, cancellations and refunds, members, a sales dashboard, an audit log
+
+## Screens
+
+| | |
+|---|---|
+| ![Honey category with its filters](docs/images/category.jpg)<br>Category with filters | ![Product page of a chestnut honey](docs/images/product.jpg)<br>Product |
+| ![Cart drawer with the way to free shipping](docs/images/cart.jpg)<br>Cart | ![A shipped order in the customer account](docs/images/order.jpg)<br>Order history |
+| ![Admin dashboard with sales figures and a chart](docs/images/admin-dashboard.jpg)<br>Admin: dashboard | ![An order in the admin panel](docs/images/admin-order.jpg)<br>Admin: order |
+
+These are the sample data of a local run; `cd e2e && npm run screenshots` takes them again. The product pictures are computer generated.
 
 ## Worth a look
 

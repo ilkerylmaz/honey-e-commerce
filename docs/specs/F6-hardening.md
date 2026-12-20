@@ -192,8 +192,8 @@ Bu paketin sonunda akış **iyzico sandbox'ında elle** denenir. Aynı oturumda 
 
 - Örnek siparişler `APP_SEED_ORDERS=true` ile açılır. Her modül yalnızca kendi verisini yazar: `identity` hesapları, `ordering` siparişleri, `payment` ödeme ve iadeleri; aralarında event gider, hepsi tek transaction'dır. Siparişler gerçek durum geçişlerinden geçer, yalnızca zamanları geçmiştedir. Stok düşmez, e-posta gitmez, işlem kaydı yazılmaz.
 - Örnek yöneticinin şifresi README'de açıktır; bileşenler `local` dışında hiç oluşmaz (test: `SampleDataConditionTest`).
-- Ekran görüntüleri `cd e2e && npm run screenshots` ile `docs/images/` altına yazılır. Görüntüler ve README'deki yerleri, eksik altı ürün fotoğrafından sonra ayrı bir PR'da eklenir.
-- Ürün fotoğrafları yapay zekâyla üretilir (kullanıcı kararı, 2026-12-19) ve `backend/src/main/resources/seed/products/<slug>.webp` olarak durur. Fotoğrafı olan ürünün tek görseli odur; olmayan yer tutucuyla gelir.
+- Ekran görüntüleri `cd e2e && npm run screenshots` ile `docs/images/` altına yazılır. İki README de bu dosyaları gösterir.
+- 13 ürünün görselleri üretilmiştir: 7'si yapay zekâyla (Figma, 2026-12-19), 6'sı 3B sahneden ışın izlemeyle (2026-12-20; `ihlamur-bali`, `taze-polen`, `kurutulmus-polen`, `propolis-damla`, `ham-propolis`, `propolis-sprey`). Dosyalar `backend/src/main/resources/seed/products/<slug>.webp` altındadır. Fotoğrafı olan ürünün tek görseli odur; olmayan yer tutucuyla gelir.
 
 ## 10. Kabul kriterleri
 
@@ -246,4 +246,3 @@ Sırayla; her biri ayrı PR.
 | Konu | Ne zaman |
 |---|---|
 | Veritabanı kapalıyken `readiness` yanıtı, bağlantı havuzunun bekleme süresi (30 saniye) kadar gecikebilir. Platformun yoklama süresiyle birlikte ayarlanmalı | Faz 7 |
-| Ürün fotoğrafları: yerel katalog yer tutucu görsellerle geliyor, ekran görüntülerinde zayıf durur | 7'si üretildi. Kalan 6'sı (`ihlamur-bali`, `taze-polen`, `kurutulmus-polen`, `propolis-damla`, `ham-propolis`, `propolis-sprey`) eklenince ekran görüntüleri alınır |
