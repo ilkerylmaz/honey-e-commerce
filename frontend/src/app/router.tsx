@@ -12,7 +12,7 @@ import { catalogRoutes } from '@/features/catalog/routes';
 import { checkoutRoutes, legalRoutes } from '@/features/checkout/routes';
 import { GuestOnly, RequireAuth, RequirePermission } from '@/features/auth/guards';
 import { infoRoutes } from '@/features/info/routes';
-import { PageLoader } from '@/shared/ui/page-loader';
+import { LoadingScreen } from '@/shared/ui/loading-screen';
 import { AppRoot } from './AppRoot';
 import { RouteErrorPage } from './pages/RouteErrorPage';
 
@@ -25,7 +25,7 @@ export const routes: RouteObject[] = [
     path: '/',
     Component: AppRoot,
     ErrorBoundary: RouteErrorPage,
-    HydrateFallback: PageLoader,
+    HydrateFallback: LoadingScreen,
     children: [
       {
         lazy: async () => ({ Component: (await import('./layouts/StoreLayout')).StoreLayout }),
