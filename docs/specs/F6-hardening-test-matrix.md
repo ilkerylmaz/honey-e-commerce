@@ -18,7 +18,7 @@ Durum: VAR, ELLE (testi yok, elle doğrulandı), AÇIK (henüz bitmedi).
 | 8 Banka formu | features/checkout/lib/open-bank-page.test.ts "sends the fields of iyzico’s form, and nothing else of its page" | VAR |
 | 9 Beklenmeyen banka HTML'i | open-bank-page.test.ts "sends nothing for ..." (11 durum); features/checkout/pages/CardPage.test.tsx "says so when the bank’s page cannot be opened ..."; security.spec.ts "the card page sends no form of an unexpected bank page" | VAR |
 | 10 CSP | shared/lib/content-security-policy.test.ts; security.spec.ts "the built shop has a Content Security Policy"; ihlalde her E2E testi düşer (`e2e/support/browser-problems.ts`) | VAR |
-| 11 Sandbox | Ödeme, ret ve aynı gün iptal denendi (F6 §6.2). Gerçekten ertesi güne kalmış ödemenin iadesi bekliyor (F6 §13) | AÇIK |
+| 11 Sandbox | Elle denendi: ödeme, ret, aynı gün iptal, ertesi gün iade (F6 §6.2) | ELLE |
 | 12 Eski paket | stale-tab.spec.ts (2 test); app/pages/RouteErrorPage.test.tsx "reloads by itself when the file of a page is gone, but only once" | VAR |
 | 13 Bilgi sayfaları | features/info/InfoPage.test.tsx "shows ... with its title and every section"; stale-tab.spec.ts (altbilgiden açılış) | VAR |
 | 14 Erişilebilirlik | accessibility.spec.ts, keyboard.spec.ts, header.spec.ts; shared/ui/page-content.test.tsx | VAR |
